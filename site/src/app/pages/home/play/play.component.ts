@@ -13,20 +13,17 @@ import { GameSettingsModalComponent, GameShellComponent, RefreshableContentCompo
 	styleUrl: './play.component.scss',
 })
 export class PlayComponent {
-	private readonly url = inject(UrlService);
-	private readonly gameService = inject(GameService);
+	public readonly game = inject(GameService);
 
-	public readonly gameId = computed(() => this.url.current().segments['gameId'] as GameId);
-	public readonly descriptor = computed(() => GAME_REGISTRY[this.gameId()]);
 	public readonly isPlaying = computed(() => this.gameState()?.phase == 'playing');
 	public readonly gameState = signal<GameState>(null!);
 
 	public readonly showSettingsModal = signal(false);
 
 	public async fetchGame() {
-		let gameState = await this.gameService.getGameState(this.gameId());
+		let gameState = await this.game.getGameState(this.game.gameId());
 		if (!gameState) {
-			gameState = await this.gameService.reset(this.gameId());
+			gameState = await this.game.reset(this.game.gameId());
 		}
 		this.gameState.set(gameState!);
 		return gameState;

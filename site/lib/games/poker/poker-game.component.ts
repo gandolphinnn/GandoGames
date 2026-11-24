@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, effect, inject, input, output, signal,
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { IonButton, IonInput, IonRange } from '@ionic/angular';
 import { type Card } from '@gandogames/shared/common/cards';
-import { type PokerGameState, type PokerPlayer, describeHand, estimateAllInEquities, evaluateHand } from '@gandogames/shared/poker';
+import { BLINDS_DOUBLING_MINUTES, type PokerGameState, type PokerPlayer, describeHand, evaluateHand } from '@gandogames/shared/poker';
 import { GameComponent } from '@gandogames/lib/game-registry';
 import { buildTableSeats, GameTableComponent, GameTableSeatDef, TableSeat } from '@gandogames/lib/common/game-table';
 import { ChipCountComponent } from '@gandogames/lib/common/chips';
@@ -105,9 +105,9 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 	/** Milliseconds left on the current level, or null when the level is terminal (no next increase). */
 	private readonly blindCountdownMs = computed<number | null>(() => {
 		const gs = this.gameState();
-		if (!gs?.settings?.blindsDoublingMinutes || !gs.startedAt)
+		if (!BLINDS_DOUBLING_MINUTES || !gs?.startedAt)
 			return null;
-		const nextDoubling = new Date(gs.startedAt).getTime() + (gs.settings.blindsDoublingMinutes * 60_000);
+		const nextDoubling = new Date(gs.startedAt).getTime() + (BLINDS_DOUBLING_MINUTES * 60_000);
 		return nextDoubling - this.now();
 	});
 
@@ -232,24 +232,6 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 				if (++i < steps.length) handle = setTimeout(tick, REVEAL_DELAY_MS);
 			};
 			handle = setTimeout(tick, REVEAL_DELAY_MS);
-			onCleanup(() => clearTimeout(handle));
-		});
-
-		// Per-seat all-in equity for the currently-shown board. A few thousand Monte-Carlo trials, deferred
-		// off the reveal's critical path so the UI never janks (exact once the board is complete).
-		effect(onCleanup => {
-			const contenders = this.allInContenders();
-			const board = this.displayedCommunity();
-			if (!contenders.length) { this.equityPercent.set({}); return; }
-			// The hand was dealt from a deck sized to the players at the table for this hand.
-			const numPlayers = untracked(() => this.gameState()?.players.length) ?? 0;
-			const hands = contenders.map(c => c.cards);
-			const handle = setTimeout(() => {
-				const eq = estimateAllInEquities(hands, board, 1500);
-				const map: Record<string, number> = {};
-				contenders.forEach((c, i) => map[c.id] = Math.round((eq[i] ?? 0) * 100));
-				this.equityPercent.set(map);
-			});
 			onCleanup(() => clearTimeout(handle));
 		});
 

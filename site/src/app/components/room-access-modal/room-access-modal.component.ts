@@ -7,7 +7,7 @@ import { RoomService, ToastService } from '@gandogames/services';
 
 /**
  * Lets the host pick a room's access policy (public / friends-only / with-link / closed).
- * Everyone else sees the current choice read-only. Mirrors the game-settings modal pattern.
+ * Everyone else sees the current choice read-only.
  */
 @Component({
 	selector: 'gg-room-access-modal',

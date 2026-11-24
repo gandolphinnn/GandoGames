@@ -1,5 +1,5 @@
 import { computed, inject, Service } from '@angular/core';
-import { API, GameActionRequest, GameId, GameSettings, GameSettingsSetRequest, GameState, GameRequest, RoomData } from '@gandogames/shared/dto';
+import { API, GameActionRequest, GameId, GameState, GameRequest, RoomData } from '@gandogames/shared/dto';
 import { BackendService, SignalRService, UrlService, UserService } from '@gandogames/services';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 
@@ -21,11 +21,6 @@ export class GameService {
 	public gameAction(gameId: GameId, action: string, data?: unknown, roomId?: string): Promise<GameState | null> {
 		const request: GameActionRequest = { action, data: data ?? null, roomId };
 		return this.backend.call(API.game.action, { params: { gameId }, body: request });
-	}
-
-	public setGameSettings(gameId: GameId, settings: GameSettings, roomId?: string): Promise<RoomData> {
-		const request: GameSettingsSetRequest = { settings, roomId };
-		return this.backend.call(API.game.setSettings, { params: { gameId }, body: request });
 	}
 
 	public reset(gameId: GameId, roomId?: string) {

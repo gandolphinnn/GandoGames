@@ -1,4 +1,6 @@
-import { GamePlayer, GameSettings, GameSettingsSchema, GameState, resolveSettings } from "../dto";
+import { GamePlayer, GameState } from "../dto";
+
+export const INITIAL_LIVES = 8;
 
 export type RollValue =
 	| 31 | 32 | 41 | 42 | 43 | 51 | 52 | 53 | 54 | 61 | 62 | 63 | 64 | 65
@@ -18,15 +20,6 @@ export interface RevealResult {
 	livesLost: number;
 }
 
-export interface PankovSettings extends GameSettings {
-	/** Lives each player starts with. */
-	initialLives: number;
-	/** When on, a wrongly-challenged player loses 2^(pankovStreak-1) lives during a Pankov run. */
-	suddenDeath: boolean;
-	/** When off, the first player is always the host */
-	randomStartingPlayer: boolean;
-}
-
 export interface PankovTurn {
 	playerIndex: number;
 	declaration: RollValue;
@@ -36,7 +29,7 @@ export interface PankovTurn {
 	actualRoll: RollValue | null;
 }
 
-export interface PankovGameState extends GameState<PankovPlayer, PankovSettings> {
+export interface PankovGameState extends GameState<PankovPlayer> {
 	gamePhase: 'turn-start' | 'rolled' | 'result' | 'game-over';
 	previousTurn: PankovTurn | null;
 	/** Hidden: current player's roll. Null for all other players. */
@@ -46,21 +39,8 @@ export interface PankovGameState extends GameState<PankovPlayer, PankovSettings>
 	revealResult?: RevealResult;
 }
 
-export const INITIAL_LIVES = 8;
-
 /** The Pankov roll (2-1) — the single strongest value; nothing outranks it. */
 export const PANKOV_VALUE: RollValue = 21;
-
-export const PANKOV_SETTINGS_SCHEMA: GameSettingsSchema = [
-	{ key: 'initialLives', type: 'number', label: 'Lives', default: INITIAL_LIVES, min: 1, max: 20, step: 1, hint: 'Lives each player starts with.' },
-	{ key: 'suddenDeath', type: 'toggle', label: 'Sudden death', default: false, hint: 'On a Pankov run, a wrong challenge costs double each consecutive turn (1, 2, 4, …).' },
-	{ key: 'randomStartingPlayer', type: 'toggle', label: 'Random starting player', default: false, hint: 'The first player to roll is chosen at random' },
-];
-
-/** Normalize raw settings into a fully-typed, validated PankovSettings (defaults + clamping). */
-export function resolvePankovSettings(raw?: GameSettings): PankovSettings {
-	return resolveSettings(PANKOV_SETTINGS_SCHEMA, raw) as unknown as PankovSettings;
-}
 
 /** All roll values, ordered weakest → strongest (Pankov is the highest). */
 export const ROLL_VALUES: readonly RollValue[] = [

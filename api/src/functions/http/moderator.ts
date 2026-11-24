@@ -12,7 +12,6 @@ async function roomList() {
 	const rooms = await PlayfabCtx.rooms.list();
 	return rooms
 		.map(r => {
-			r.settings = {};
 			r.kickedPlayers = [];
 			r.chat = [];
 			return r as RoomData;

@@ -1,8 +1,10 @@
-import { GamePlayer, GameSettings, GameSettingsSchema, GameState, resolveSettings } from "../dto";
+import { GamePlayer, GameState } from "../dto";
 import { type Card, Deck, type Rank } from "./common/cards";
 
 /** The amount of chips for the default initial big blind. */
 export const DEFAULT_BIG_BLIND = 1024;
+export const BLINDS_DOUBLING_MINUTES = 5;
+export const STARTING_BLINDS = 25;
 
 export interface PokerPlayer extends GamePlayer {
 	chips: number;
@@ -19,12 +21,7 @@ export interface PokerHandResult {
 	potAmount: number;
 }
 
-export interface PokerSettings extends GameSettings {
-	startingBlinds: number;
-	blindsDoublingMinutes: number;
-}
-
-export interface PokerGameState extends GameState<PokerPlayer, PokerSettings> {
+export interface PokerGameState extends GameState<PokerPlayer> {
 	gamePhase: 'pre-flop' | 'flop' | 'turn' | 'river' | 'showdown' | 'game-over';
 	communityCards: Card[];
 	/** The cards that have not yet been dealt. */
@@ -34,23 +31,6 @@ export interface PokerGameState extends GameState<PokerPlayer, PokerSettings> {
 	dealerIndex: number;
 	bigBlind: number;
 	result?: PokerHandResult;
-}
-
-const STARTING_BLINDS = 25;
-const BLINDS_DOUBLING_MINUTES = 10;
-export const POKER_SETTINGS_SCHEMA: GameSettingsSchema = [
-	{ key: 'startingBlinds', type: 'number', label: 'Starting blinds', default: STARTING_BLINDS, min: 10, max: 50, step: 1, hint: 'Starting blinds per player.' },
-	{ key: 'blindsDoublingMinutes', type: 'number', label: 'Blinds doubling minutes', default: BLINDS_DOUBLING_MINUTES, min: 2, max: 20, step: 1, hint: 'How many minutes do the blinds doubles.' },
-];
-
-/** Normalize raw settings into a fully-typed, validated PokerSettings (defaults + clamping). */
-export function resolvePokerSettings(raw?: GameSettings): PokerSettings {
-	return resolveSettings(POKER_SETTINGS_SCHEMA, raw) as unknown as PokerSettings;
-}
-
-/** Small blind for a given big blind: always half, floored. */
-export function smallBlindFor(bigBlind: number): number {
-	return Math.floor(bigBlind / 2);
 }
 
 export function blindForElapsed(doublingMinutes: number, elapsedMs: number): number {
@@ -169,41 +149,4 @@ export function describeHand(rank: HandRank): string {
 		case 1: return `Pair: ${rankLabel(tb[0]!)}`;
 		default: return `High Card: ${rankLabel(tb[0]!)}`;
 	}
-}
-
-/**
- * All-in equity for a showdown where every contender's hole cards are KNOWN (their hands are tabled).
- * Returns each hand's share of the pot (0-1, summing to ~1) given the current `community` cards, by
- * running out the remaining board. When the board is already complete the result is exact; otherwise
- * it's a Monte-Carlo estimate over the undealt board. Ties split the pot. Used to show the live win %
- * at each seat during an all-in run-out. `deck` lets short-deck games draw from the right card pool.
- */
-export function estimateAllInEquities(hands: Card[][], community: Card[], iterations = 1500): number[] {
-	const n = hands.length;
-	if (n === 0) return [];
-	if (n === 1) return [1];
-
-	const used: Card[] = [...hands.flat(), ...community];
-	const deck = new Deck().remove(used);
-	const boardNeeded = 5 - community.length;
-	const equity = new Array<number>(n).fill(0);
-
-	const award = (board: Card[]): void => {
-		const ranks = hands.map(h => evaluateHand([...h, ...board]));
-		let best = ranks[0]!;
-		for (const r of ranks) if (compareHandRanks(r, best) > 0) best = r;
-		const winners = ranks.reduce((c, r) => c + (compareHandRanks(r, best) === 0 ? 1 : 0), 0);
-		ranks.forEach((r, i) => { if (compareHandRanks(r, best) === 0) equity[i]! += 1 / winners; });
-	};
-
-	// Board already out → the outcome is deterministic; evaluate once.
-	if (boardNeeded <= 0) {
-		award(community);
-		return equity;
-	}
-
-	for (let iter = 0; iter < iterations; iter++) {
-		award([...community, ...deck.shuffle().draw(boardNeeded)]);
-	}
-	return equity.map(e => e / iterations);
 }

@@ -1,16 +1,14 @@
-import type { GamePlayer, GameSettings } from '@gandogames/shared/dto';
-import { type MastermindGameState, MastermindGuess, MastermindScore, resolveMastermindSettings } from '@gandogames/shared/mastermind';
+import type { GamePlayer } from '@gandogames/shared/dto';
+import { type MastermindGameState, MastermindGuess, MastermindScore } from '@gandogames/shared/mastermind';
 import { Game } from './game';
 
 export class MastermindGame extends Game<MastermindGameState> {
 	constructor() {super('mastermind')}
-	public override initialize(players: GamePlayer[], settings?: GameSettings): void {
+	public override initialize(players: GamePlayer[]): void {
 		throw new Error('Not implemented');
-		const resolved = resolveMastermindSettings(settings);
 		this.state = {
 			players: players,
 			currentPlayerIndex: 0,
-			settings: resolved,
 			turns: [],
 			phase: 'playing',
 			startedAt: new Date(),

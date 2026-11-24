@@ -157,8 +157,6 @@
 		"STARTING": "Starting…",
 		"NEED_PLAYERS": "Need at least {{count}} players to start.",
 		"WAITING_FOR_HOST": "Waiting for the host to start…",
-		"GAME_SETTINGS": "Game settings",
-		"VIEW_SETTINGS": "View settings",
 		"GAME_OVER": "Game Over",
 		"FIND_ANOTHER": "Find another room",
 		"BLOCKED_KICKED": "You have been kicked from this room.",
@@ -205,38 +203,6 @@
 			"DESCRIPTION": "No one new can join."
 		}
 	},
-	"SETTINGS_MODAL": {
-		"HOST_ONLY": "Only the host can change these settings.",
-		"RESET": "Reset to defaults",
-		"SAVED": "Game settings saved",
-		"BIG_BLIND": "BB",
-		"DURATION": "Duration (min)",
-		"LAST_LEVEL_HINT": "The last level runs until the game ends",
-		"REMOVE_LEVEL": "Remove level",
-		"ADD_LEVEL": "+ Add level"
-	},
-	"GAME_SETTINGS": {
-		"PANKOV": {
-			"INITIAL_LIVES": {
-				"LABEL": "Lives",
-				"HINT": "Lives each player starts with."
-			},
-			"SUDDEN_DEATH": {
-				"LABEL": "Sudden death",
-				"HINT": "On a Pankov run, a wrong challenge costs double each consecutive turn (1, 2, 4, …)."
-			}
-		},
-		"POKER": {
-			"STARTING_BLINDS": {
-				"LABEL": "Starting blinds",
-				"HINT": "Starting blinds per player."
-			},
-			"BLINDS_DOUBLING_MINUTES": {
-				"LABEL": "Blinds doubling minutes",
-				"HINT": "How often the blinds double."
-			}
-		}
-	},
 	"PANKOV": {
 		"CURRENT_CLAIM": "Current claim",
 		"BY": "by {{name}}",
@@ -245,8 +211,6 @@
 		"YOUR_TURN_FIRST": "Your turn, go first",
 		"ROLL_DICE": "Roll dice",
 		"CHALLENGE": "Challenge!",
-		"CHALLENGE_STAKE": "Challenge! (-{{count}} lives)",
-		"SUDDEN_DEATH_HINT": "Sudden death! a wrong challenge now costs {{count}} lives.",
 		"YOU_ROLLED": "You rolled",
 		"DECLARE_HIGHER": "Must beat or equal {{value}}",
 		"CHOOSE_DECLARE": "Choose what to declare",

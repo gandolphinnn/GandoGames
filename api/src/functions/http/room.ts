@@ -14,7 +14,6 @@ const roomCreateInner: InnerFunction<typeof API.rooms.create> = async (body, _pa
 		chat: [],
 		lastUpdate: new Date(),
 		phase: 'waiting',
-		settings: {},
 	};
 	await PlayfabCtx.rooms.upsert(roomId, room);
 	notifier.addToGroup(player.id, roomId);
@@ -130,7 +129,7 @@ const roomStartInner: InnerFunction<typeof API.rooms.start> = async (_body, para
 	await PlayfabCtx.rooms.upsert(params.roomId, room);
 
 	const game = Game.Factory(room.gameId);
-	game.initialize(room.players, room.settings);
+	game.initialize(room.players);
 	await PlayfabCtx.game[room.gameId].upsert(params.roomId, game.state!);
 	notifier.gameStateUpdatedForAll(room, game);
 

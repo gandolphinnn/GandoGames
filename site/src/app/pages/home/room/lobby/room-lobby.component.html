@@ -69,15 +69,6 @@
 						} @else {
 							<p class="status-msg">{{ 'LOBBY.WAITING_FOR_HOST' | translate }}</p>
 						}
-
-						@if (hasSettings()) {
-							<div class="lobby-config-actions">
-								<ion-button fill="outline" size="small" (click)="openSettings()">
-									<ion-icon name="settings-outline" slot="start" />
-									{{ (isHost() ? 'LOBBY.GAME_SETTINGS' : 'LOBBY.VIEW_SETTINGS') | translate }}
-								</ion-button>
-							</div>
-						}
 					}
 					@case ('ended') {
 						<div class="game-over">
@@ -98,15 +89,6 @@
 				[maxPlayers]="gameInfo()?.maxPlayers ?? 0"
 				[memberIds]="memberIds()"
 				(closed)="showInviteModal.set(false)" />
-		}
-
-		@if (showSettingsModal() && room()) {
-			<gg-game-settings-modal
-				[gameId]="room()!.gameId"
-				[roomId]="roomId()"
-				[settings]="room()!.settings ?? {}"
-				[editable]="isHost() && room()!.phase === 'waiting'"
-				(closed)="showSettingsModal.set(false)" />
 		}
 	}
 

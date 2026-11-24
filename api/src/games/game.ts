@@ -1,4 +1,4 @@
-import { GamePlayer, GameSettings, GameState, GameId, GAMES_CONFIG } from '@gandogames/shared/dto';
+import { GamePlayer, GameState, GameId, GAMES_CONFIG } from '@gandogames/shared/dto';
 
 export abstract class Game<TState extends GameState = GameState> {
 
@@ -6,7 +6,7 @@ export abstract class Game<TState extends GameState = GameState> {
 	protected constructor(public name: GameId) {
 	}
 
-	public abstract initialize(players: GamePlayer[], settings?: GameSettings): void;
+	public abstract initialize(players: GamePlayer[]): void;
 	public abstract getPublicState(requestingPlayerId: string): TState;
 	public abstract action(player: GamePlayer, action: string, data: any): TState;
 	/**

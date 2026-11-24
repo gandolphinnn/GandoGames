@@ -1,8 +1,9 @@
 import type { Card } from '@gandogames/shared/common/cards';
 import type { GamePlayer } from '@gandogames/shared/dto';
-import { resolveSettings } from '@gandogames/shared/dto';
-import { POKER_SETTINGS_SCHEMA, compareHandRanks, describeHand, estimateAllInEquities, evaluateHand, PokerSettings } from '@gandogames/shared/poker';
+import { compareHandRanks, DEFAULT_BIG_BLIND, describeHand, evaluateHand, STARTING_BLINDS } from '@gandogames/shared/poker';
 import { PokerGame } from './poker';
+
+const STARTING_CHIPS = DEFAULT_BIG_BLIND * STARTING_BLINDS;
 
 function buildPlayer(id: string, name: string): GamePlayer {
 	return {
@@ -68,8 +69,8 @@ describe('PokerGame all-in', () => {
 	const me = () => game.state!.players.find(p => p.id === 'p1')!;
 
 	beforeEach(() => {
-		// 3 players (avoids the heads-up special case). Default settings → 500 chips, BB=20, SB=10.
-		// Dealer=p1, SB=p2 (10), BB=p3 (20), so UTG p1 is first to act with currentBet=20 and pot=30.
+		// 3 players (avoids the heads-up special case).
+		// Dealer=p1, SB=p2, BB=p3, so UTG p1 is first to act with currentBet=20 and pot= 1.5 BB.
 		game = new PokerGame();
 		game.initialize([buildPlayer('p1', 'Alice'), buildPlayer('p2', 'Bob'), buildPlayer('p3', 'Charlie')]);
 	});
@@ -78,20 +79,21 @@ describe('PokerGame all-in', () => {
 		game.action(me(), 'all-in', null);
 		expect(me().chips).toBe(0);
 		expect(me().isAllIn).toBe(true);
-		expect(me().streetBet).toBe(500);
-		expect(game.state!.currentBet).toBe(500);
-		expect(game.state!.pot).toBe(530);
+		expect(me().streetBet).toBe(STARTING_CHIPS);
+		expect(game.state!.currentBet).toBe(STARTING_CHIPS);
+		expect(game.state!.pot).toBe(STARTING_CHIPS + DEFAULT_BIG_BLIND * 1.5); // p1 all-in + p2 call + p3 call
 		expect(game.state!.currentPlayerIndex).toBe(1); // action moved on to the SB
 	});
 
 	it('does NOT lower the current bet on a short all-in below the call amount', () => {
-		me().chips = 15; // short stack — can't cover the 20 bet
+		const chips = DEFAULT_BIG_BLIND / 3; // Random short stack below the current bet.
+		me().chips = chips;
 		game.action(me(), 'all-in', null);
 		expect(me().chips).toBe(0);
 		expect(me().isAllIn).toBe(true);
-		expect(me().streetBet).toBe(15);
-		expect(game.state!.currentBet).toBe(20); // unchanged — others still owe 20, not 15
-		expect(game.state!.pot).toBe(45);
+		expect(me().streetBet).toBe(chips);
+		expect(game.state!.currentBet).toBe(DEFAULT_BIG_BLIND); // unchanged — others still owe the BB
+		expect(game.state!.pot).toBe(chips + DEFAULT_BIG_BLIND * 1.5); // p1 all-in + p2 call + p3 call
 	});
 
 	it('is ignored for a player with no chips', () => {
@@ -140,77 +142,5 @@ describe('PokerGame getPublicState (hole-card visibility)', () => {
 		const seen = game.getPublicState('p1').players;
 		expect(seen.find(p => p.id === 'p2')!.cards.length).toBe(2); // contender revealed
 		expect(seen.find(p => p.id === 'p3')!.cards).toEqual([]);     // folded → mucked
-	});
-});
-
-describe('PokerGame settings', () => {
-	const p1 = buildPlayer('p1', 'Alice');
-	const p2 = buildPlayer('p2', 'Bob');
-	const p3 = buildPlayer('p3', 'Charlie');
-
-	it('seeds stacks from startingChips and blinds from the first blind level', () => {
-		const game = new PokerGame();
-		// Dealer=p1, SB=p2, BB=p3. Big blind = first level (200), small blind = half (100).
-		const settings: PokerSettings = { blindsDoublingMinutes: 10, startingBlinds: 200 };
-		game.initialize([p1, p2, p3], settings);
-		const sb = game.state!.players.find(p => p.id === 'p2')!;
-		const bb = game.state!.players.find(p => p.id === 'p3')!;
-		const utg = game.state!.players.find(p => p.id === 'p1')!;
-		expect(utg.chips).toBe(5000);          // dealer/UTG posts nothing pre-deal
-		expect(sb.streetBet).toBe(100);
-		expect(bb.streetBet).toBe(200);
-		expect(sb.chips).toBe(4900);
-		expect(bb.chips).toBe(4800);
-		expect(game.state!.currentBet).toBe(200);
-		expect(game.state!.pot).toBe(300);
-		expect(game.state!.bigBlind).toBe(200);
-	});
-
-	it('defaults to a 52-card deck and 500 chips when no settings are given', () => {
-		const game = new PokerGame();
-		game.initialize([p1, p2, p3]);
-		const dealt = game.state!.players.reduce((n, p) => n + p.cards.length, 0);
-		expect(game.state!.deck.length + dealt).toBe(52);
-		expect(game.state!.players.find(p => p.id === 'p1')!.chips).toBe(500);
-	});
-});
-
-describe('resolveSettings', () => {
-	it('fills defaults for missing keys', () => {
-		const s = resolveSettings(POKER_SETTINGS_SCHEMA, {});
-		expect(s['startingChips']).toBe(500);
-		expect(s['blindLevels']).toEqual(DEFAULT_BLINDS);
-		expect(Object.keys(s).sort()).toEqual(['blindLevels', 'startingChips']);
-	});
-
-	it('clamps numbers into range and drops unknown keys', () => {
-		const s = resolveSettings(POKER_SETTINGS_SCHEMA, { startingChips: 9_999_999, bogus: 5 });
-		expect(s['startingChips']).toBe(100000); // clamped to max
-		expect('bogus' in s).toBe(false);        // unknown key dropped
-	});
-});
-
-describe('estimateAllInEquities', () => {
-	it('is exact and gives the pot to the made hand on a complete board', () => {
-		const aces = [c('A', 'spades'), c('A', 'hearts')];
-		const kings = [c('K', 'spades'), c('K', 'hearts')];
-		const board = [c('A', 'diamonds'), c('5', 'clubs'), c('9', 'diamonds'), c('2', 'spades'), c('7', 'hearts')];
-		expect(estimateAllInEquities([aces, kings], board)).toEqual([1, 0]);
-	});
-
-	it('splits the pot when both play the board', () => {
-		const a = [c('2', 'hearts'), c('3', 'hearts')];
-		const b = [c('4', 'diamonds'), c('6', 'diamonds')];
-		// Royal flush on the board — neither hole card improves it, so it's a dead tie.
-		const board = [c('A', 'spades'), c('K', 'spades'), c('Q', 'spades'), c('J', 'spades'), c('10', 'spades')];
-		expect(estimateAllInEquities([a, b], board)).toEqual([0.5, 0.5]);
-	});
-
-	it('estimates a running-out board and returns equities that sum to ~1', () => {
-		const aces = [c('A', 'spades'), c('A', 'hearts')];
-		const conn = [c('7', 'clubs'), c('8', 'clubs')];
-		const eq = estimateAllInEquities([aces, conn], [], 2000);
-		expect(eq[0]! + eq[1]!).toBeCloseTo(1, 5);
-		expect(eq[0]!).toBeGreaterThan(eq[1]!); // aces are a big favourite pre-flop
 	});
 });

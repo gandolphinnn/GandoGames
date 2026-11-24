@@ -1,20 +1,18 @@
-import type { GamePlayer, GameSettings } from '@gandogames/shared/dto';
-import { type PankovGameState, type RollValue, PANKOV_VALUE, ROLL_VALUES, getRank, getValidDeclarations, resolvePankovSettings, rollPankovDices } from '@gandogames/shared/pankov';
+import type { GamePlayer } from '@gandogames/shared/dto';
+import { type PankovGameState, type RollValue, INITIAL_LIVES, PANKOV_VALUE, ROLL_VALUES, getRank, getValidDeclarations, rollPankovDices } from '@gandogames/shared/pankov';
 import { Game } from './game';
 import { PankovBot } from './bots/pankov';
 
 export class PankovGame extends Game<PankovGameState> {
 	constructor() {super('pankov')}
-	public override initialize(players: GamePlayer[], settings?: GameSettings): void {
-		const resolved = resolvePankovSettings(settings);
-		const firstPlayerToGo = resolved.randomStartingPlayer? Math.floor(Math.random() * players.length) : 0;
+	public override initialize(players: GamePlayer[]): void {
+		const firstPlayerToGo = Math.floor(Math.random() * players.length);
 		this.state = {
 			gamePhase: 'turn-start',
-			players: players.map(p => ({ ...p, lives: resolved.initialLives })),
+			players: players.map(p => ({ ...p, lives: INITIAL_LIVES })),
 			currentPlayerIndex: firstPlayerToGo,
 			previousTurn: null,
 			currentRoll: null,
-			settings: resolved,
 			pankovStreak: 0,
 			phase: 'playing',
 		} as PankovGameState;
@@ -86,11 +84,11 @@ export class PankovGame extends Game<PankovGameState> {
 
 		const wasLying = getRank(state.previousTurn.declaration) !== getRank(state.previousTurn!.actualRoll!);
 		const loserIndex = wasLying ? state.previousTurn.playerIndex : state.currentPlayerIndex;
-		// Sudden death: a wrong challenge during a Pankov run costs double for each consecutive
-		// Pankov (1, 2, 4, …). Only the losing *challenger* pays it — a caught liar still loses one.
+		// Sudden death: a wrong challenge during a Pankov run costs increasing amounts for each consecutive Pankov.
+		// Only the losing *challenger* pays it — a caught liar still loses one.
 		let livesLost = 1;
-		if (state.settings.suddenDeath && !wasLying && state.previousTurn.declaration === PANKOV_VALUE) {
-			livesLost = Math.pow(2, state.pankovStreak - 1);
+		if (!wasLying && state.previousTurn.declaration === PANKOV_VALUE) {
+			livesLost = state.pankovStreak;
 		}
 		state.players[loserIndex].lives = Math.max(0, state.players[loserIndex].lives - livesLost);
 		state.revealResult = {

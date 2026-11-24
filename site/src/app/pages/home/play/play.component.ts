@@ -4,11 +4,11 @@ import { API, GameId, GameState } from '@gandogames/shared/dto';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { BackendService, GameService, UrlService } from '@gandogames/services';
-import { GameSettingsModalComponent, GameShellComponent, RefreshableContentComponent } from '@gandogames/components';
+import { GameShellComponent, RefreshableContentComponent } from '@gandogames/components';
 
 @Component({
 	selector: 'gg-play',
-	imports: [...BASE_IMPORTS, RefreshableContentComponent, GameShellComponent, GameSettingsModalComponent, RouterLink],
+	imports: [...BASE_IMPORTS, RefreshableContentComponent, GameShellComponent, RouterLink],
 	templateUrl: './play.component.html',
 	styleUrl: './play.component.scss',
 })
@@ -17,8 +17,6 @@ export class PlayComponent {
 
 	public readonly isPlaying = computed(() => this.gameState()?.phase == 'playing');
 	public readonly gameState = signal<GameState>(null!);
-
-	public readonly showSettingsModal = signal(false);
 
 	public async fetchGame() {
 		let gameState = await this.game.getGameState(this.game.gameId());

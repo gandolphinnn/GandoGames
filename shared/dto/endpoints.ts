@@ -1,5 +1,5 @@
 import type { AuthResponse, ChatSendRequest, FriendsListResponse, GameActionRequest,
-	GamePlayer, GameRequest, GameSettingsSetRequest, GameState, GuestLoginRequest,
+	GamePlayer, GameRequest, GameState, GuestLoginRequest,
 	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse, ProfileData, ProfileUpdateRequest,
 	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest } from '.';
 
@@ -14,7 +14,7 @@ import type { AuthResponse, ChatSendRequest, FriendsListResponse, GameActionRequ
  * - GET     safe reads whose inputs fit the path (ids) — no body.
  * - QUERY   safe reads that carry a JSON body (the IETF safe-method-with-body draft).
  * - POST    creations and non-idempotent actions (join, start, game moves, invites…).
- * - PUT     idempotent replacement of a sub-resource (room access, game settings).
+ * - PUT     idempotent replacement of a sub-resource (room access).
  * - PATCH   partial updates (profile fields).
  * - DELETE  removals — of a resource (room, profile) or a membership (player, friend).
  *
@@ -106,10 +106,8 @@ export const API = {
 		state: endpoint<GameRequest, GameState | null>()('game_state', 'QUERY', 'game/{gameId}/state'),
 		/** Play a move; returns the caller's updated public state. */
 		action: endpoint<GameActionRequest, GameState | null>()('game_action', 'POST', 'game/{gameId}/action'),
-		/** Host only: replace the room's game settings (server re-validates against the schema). */
-		setSettings: endpoint<GameSettingsSetRequest, RoomData>()('game_settings_set', 'PUT', 'game/{gameId}/settings'),
 		/** Host only: end the current game and return the room to the lobby. */
-		reset: endpoint<GameRequest, GameState>()('game_settings_reset', 'POST', 'game/{gameId}/reset'),
+		reset: endpoint<GameRequest, GameState>()('game_reset', 'POST', 'game/{gameId}/reset'),
 	},
 	moderator: {
 		rooms: {

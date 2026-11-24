@@ -35,19 +35,7 @@ export class PankovGameComponent implements GameComponent<PankovGameState> {
 
 	/** Life-pip slots, sized to the room's configured starting lives. */
 	protected readonly livesRange = computed(() => {
-		const max = this.gameState()?.settings.initialLives ?? INITIAL_LIVES;
-		return Array.from({ length: max }, (_, i) => i);
-	});
-
-	/**
-	 * Lives a wrong challenge would cost right now: 1 normally, or 2^(streak-1) during a Pankov run
-	 * when sudden death is on. Drives the "risk" hint on the Challenge button.
-	 */
-	protected readonly challengeStake = computed(() => {
-		const gs = this.gameState();
-		if (!gs || !gs.settings.suddenDeath) return 1;
-		if (gs.previousTurn?.declaration !== PANKOV_VALUE || gs.pankovStreak < 1) return 1;
-		return Math.pow(2, gs.pankovStreak - 1);
+		return Array.from({ length: INITIAL_LIVES }, (_, i) => i);
 	});
 
 	/** Seat ring: only the seated players, me rotated to bottom-centre — no empty seats in-game. */

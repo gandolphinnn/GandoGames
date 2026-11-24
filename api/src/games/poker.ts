@@ -1,18 +1,17 @@
-import type { GamePlayer, GameSettings } from '@gandogames/shared/dto';
+import type { GamePlayer } from '@gandogames/shared/dto';
 import { type Card, Deck } from '@gandogames/shared/common/cards';
-import { type PokerGameState, type HandRank, compareHandRanks, describeHand, evaluateHand, resolvePokerSettings, blindForElapsed, DEFAULT_BIG_BLIND, PokerPlayer } from '@gandogames/shared/poker';
+import { type PokerGameState, type HandRank, compareHandRanks, describeHand, evaluateHand, blindForElapsed, DEFAULT_BIG_BLIND, PokerPlayer, STARTING_BLINDS, BLINDS_DOUBLING_MINUTES } from '@gandogames/shared/poker';
 import { Game } from './game';
 
 export class PokerGame extends Game<PokerGameState> {
 	constructor() {super('poker')}
-	public override initialize(players: GamePlayer[], settings?: GameSettings): void {
-		const resolved = resolvePokerSettings(settings);
+	public override initialize(players: GamePlayer[]): void {
 		const deck = new Deck().shuffle();
 		this.state = {
 			gamePhase: 'pre-flop',
 			players: players.map(p => ({
 				...p,
-				chips: resolved.startingBlinds * DEFAULT_BIG_BLIND,
+				chips: DEFAULT_BIG_BLIND * STARTING_BLINDS, // Set a default chip count
 				cards: deck.draw(2),
 				streetBet: 0,
 				folded: false,
@@ -25,7 +24,6 @@ export class PokerGame extends Game<PokerGameState> {
 			currentBet: 0,
 			currentPlayerIndex: 0,
 			dealerIndex: 0,
-			settings: resolved,
 			startedAt: new Date(),
 			blindLevel: 0,
 			bigBlind: DEFAULT_BIG_BLIND,
@@ -289,7 +287,7 @@ export class PokerGame extends Game<PokerGameState> {
 		const nPlayers = state.players.length;
 		// Blinds escalate on a real-time clock: pick the level for how long the game's been running and
 		// lock it in for this hand. Big blind = that level's; small blind is half of it (floored).
-		const bigBlind = blindForElapsed(state.settings.blindsDoublingMinutes, Date.now() - new Date(state.startedAt).getTime());
+		const bigBlind = blindForElapsed(BLINDS_DOUBLING_MINUTES, Date.now() - new Date(state.startedAt).getTime());
 		state.bigBlind = bigBlind;
 		const smallBlind = bigBlind / 2;
 

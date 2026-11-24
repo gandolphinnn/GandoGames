@@ -157,8 +157,6 @@
 		"STARTING": "Avvio…",
 		"NEED_PLAYERS": "Servono almeno {{count}} giocatori per iniziare.",
 		"WAITING_FOR_HOST": "In attesa che l'host avvii…",
-		"GAME_SETTINGS": "Impostazioni di gioco",
-		"VIEW_SETTINGS": "Vedi impostazioni",
 		"GAME_OVER": "Partita finita",
 		"FIND_ANOTHER": "Trova un'altra stanza",
 		"BLOCKED_KICKED": "Sei stato espulso da questa stanza.",
@@ -205,38 +203,6 @@
 			"DESCRIPTION": "Nessun altro può entrare."
 		}
 	},
-	"SETTINGS_MODAL": {
-		"HOST_ONLY": "Solo l'host può cambiare queste impostazioni.",
-		"RESET": "Ripristina predefinite",
-		"SAVED": "Impostazioni di gioco salvate",
-		"BIG_BLIND": "BB",
-		"DURATION": "Durata (min)",
-		"LAST_LEVEL_HINT": "L'ultimo livello dura fino alla fine della partita",
-		"REMOVE_LEVEL": "Rimuovi livello",
-		"ADD_LEVEL": "+ Aggiungi livello"
-	},
-	"GAME_SETTINGS": {
-		"PANKOV": {
-			"INITIAL_LIVES": {
-				"LABEL": "Vite",
-				"HINT": "Vite iniziali di ogni giocatore."
-			},
-			"SUDDEN_DEATH": {
-				"LABEL": "Morte improvvisa",
-				"HINT": "Durante una serie di Pankov, un challenge sbagliato costa il doppio a ogni turno consecutivo (1, 2, 4, …)."
-			}
-		},
-		"POKER": {
-			"STARTING_BLINDS": {
-				"LABEL": "Bui iniziali",
-				"HINT": "Bui iniziali per giocatore."
-			},
-			"BLINDS_DOUBLING_MINUTES": {
-				"LABEL": "Minuti per raddoppiare i bui",
-				"HINT": "Quanto spesso i bui si raddoppiano."
-			}
-		}
-	},
 	"PANKOV": {
 		"CURRENT_CLAIM": "Dichiarazione attuale",
 		"BY": "di {{name}}",
@@ -245,8 +211,6 @@
 		"YOUR_TURN_FIRST": "Tocca a te, inizi tu",
 		"ROLL_DICE": "Tira i dadi",
 		"CHALLENGE": "Challenge!",
-		"CHALLENGE_STAKE": "Challenge! (-{{count}} vite)",
-		"SUDDEN_DEATH_HINT": "Morte improvvisa! un challenge sbagliato ora costa {{count}} vite.",
 		"YOU_ROLLED": "Hai tirato",
 		"DECLARE_HIGHER": "Devi battere o pareggiare {{value}}",
 		"CHOOSE_DECLARE": "Scegli cosa dichiarare",

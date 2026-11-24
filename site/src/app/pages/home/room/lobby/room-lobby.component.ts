@@ -6,12 +6,12 @@ import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { roomAccessOption } from '@gandogames/lib/room-access';
 import { buildTableSeats, GameTableComponent, GameTableSeatDef, TableSeat } from '@gandogames/lib/common/game-table';
 import { FriendService, RoomService, ToastService, UserService } from '@gandogames/services';
-import { GameSettingsModalComponent, InviteModalComponent, PlayerAvatarComponent } from '@gandogames/components';
+import { InviteModalComponent, PlayerAvatarComponent } from '@gandogames/components';
 
 /** Lobby body for a waiting/ended room. Header, chat and layout are owned by RoomComponent. */
 @Component({
 	selector: 'gg-room-lobby',
-	imports: [...BASE_IMPORTS, GameTableComponent, GameTableSeatDef, GameSettingsModalComponent, InviteModalComponent, PlayerAvatarComponent],
+	imports: [...BASE_IMPORTS, GameTableComponent, GameTableSeatDef, InviteModalComponent, PlayerAvatarComponent],
 	templateUrl: './room-lobby.component.html',
 	styleUrl: './room-lobby.component.scss',
 })
@@ -34,7 +34,6 @@ export class RoomLobbyComponent {
 
 	public readonly loading = signal(false);
 	public readonly showInviteModal = signal(false);
-	public readonly showSettingsModal = signal(false);
 	public readonly addingFriendId = signal<string | null>(null);
 	
 	public readonly gameInfo = computed(() => GAME_REGISTRY[this.room().gameId]);
@@ -72,9 +71,6 @@ export class RoomLobbyComponent {
 		if (!game) return false;
 		return room.players.length >= game.minPlayers;
 	});
-
-	/** Whether this game exposes any configurable settings — hides the settings button when it doesn't. */
-	public readonly hasSettings = computed(() => (this.gameInfo()?.settingsSchema.length ?? 0) > 0);
 
 	public readonly memberIds = computed(() => this.room().players.map(p => p.id) ?? []);
 
@@ -125,10 +121,6 @@ export class RoomLobbyComponent {
 
 	public invite(): void {
 		if (this.isInRoom() && this.room()?.phase === 'waiting') this.showInviteModal.set(true);
-	}
-
-	public openSettings(): void {
-		this.showSettingsModal.set(true);
 	}
 
 	/** Friend requests target registered players only, and never yourself or existing friends/requests. */

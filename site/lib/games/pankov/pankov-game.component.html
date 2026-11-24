@@ -53,15 +53,10 @@
 								}
 								@if (gs.previousTurn !== null) {
 									<ion-button fill="outline" color="danger" [disabled]="loading()" (click)="challenge()">
-										{{ (challengeStake() > 1
-											? ('PANKOV.CHALLENGE_STAKE' | translate: { count: challengeStake() })
-											: ('PANKOV.CHALLENGE' | translate)) }}
+										{{ 'PANKOV.CHALLENGE' | translate }}
 									</ion-button>
 								}
 							</div>
-							@if (challengeStake() > 1) {
-								<p class="hint">{{ 'PANKOV.SUDDEN_DEATH_HINT' | translate: { count: challengeStake() } }}</p>
-							}
 						</div>
 					} @else {
 						<p class="pv-waiting">{{ 'COMMON.WAITING_FOR' | translate }} <strong>{{ currentPlayer()?.name }}</strong><span class="waiting-dots"> · · ·</span></p>

@@ -123,6 +123,10 @@
 	"GAME": {
 		"PLAYER_COUNT_FIXED": "{{count}} players",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} players",
+		"MASTERMIND": {
+			"TITLE": "Mastermind",
+			"DESCRIPTION": "Guess the color combination"
+		},
 		"PANKOV": {
 			"TITLE": "Pankov",
 			"DESCRIPTION": "Roll two dice and bluff your way to victory. Call out liars or lose a life."

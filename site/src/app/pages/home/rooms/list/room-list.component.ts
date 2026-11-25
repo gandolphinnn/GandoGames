@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { RoomData } from '@gandogames/shared/dto';
+import { GameId, RoomData } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 import { roomAccessOption } from '@gandogames/lib/room-access';
@@ -25,9 +25,13 @@ export class RoomListComponent implements OnInit {
 	public readonly joinCode = signal('');
 	public readonly checkingCode = signal(false);
 
+	/** The gameId specified in the URL query parameters */
+	private readonly queryGameId = computed(() => this.urlService.current().queryParams['gameId'] as GameId);
+
 	public readonly filteredRooms = computed(() => {
+		const filter = this.queryGameId();
 		const active = this.activeGames();
-		return this.browsableRooms().filter((r) => active.includes(r.gameId));
+		return this.browsableRooms().filter((r) => active.includes(r.gameId) && r.gameId === filter);
 	});
 
 	public gameLabel(id: string): string {
@@ -98,7 +102,11 @@ export class RoomListComponent implements OnInit {
 		void this.urlService.buildState('play_room', { roomId: room.id }).navigate();
 	}
 
-	public goToCreate(): void {
-		void this.urlService.buildState('rooms_new').navigate();
+	public async goToCreate(): Promise<void> {
+		if (!this.queryGameId())
+			return void this.urlService.buildState('rooms_new').navigate();
+
+		const room = await this.roomService.createRoom(this.queryGameId());
+		this.urlService.buildState('play_room', { roomId: room.id }).navigate();
 	}
 }

@@ -31,6 +31,7 @@ const roomListInner: InnerFunction<typeof API.rooms.list> = async (_body, _param
 			|| (
 				r.access == 'public'
 				&& r.phase == 'waiting'
+				&& GAMES_CONFIG[r.gameId].category == 'room'
 				&& new Date(r.lastUpdate) >= oneHourAgo // Only recent rooms
 				&& !(r.kickedPlayers ?? []).includes(player.id) // Caller is not kicked
 			)

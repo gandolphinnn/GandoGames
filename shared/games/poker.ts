@@ -2,9 +2,9 @@ import { GamePlayer, GameState } from "../dto";
 import { type Card, Deck, type Rank } from "./common/cards";
 
 /** The amount of chips for the default initial big blind. */
-export const DEFAULT_BIG_BLIND = 1024;
+export const DEFAULT_BIG_BLIND = 20;
 export const BLINDS_DOUBLING_MINUTES = 5;
-export const STARTING_BLINDS = 25;
+export const STARTING_BLINDS = 15;
 
 export interface PokerPlayer extends GamePlayer {
 	chips: number;

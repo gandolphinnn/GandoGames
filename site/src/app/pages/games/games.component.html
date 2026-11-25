@@ -18,8 +18,7 @@
 								{{ game.title | translate }}
 							</span>
 							<span class="game-card-players-list">{{ game.description | translate }}</span>
-							<span class="game-card-players-list">{{ game.category| translate }}</span>
-							<ion-button (click)="play(game.id)">PLAY</ion-button>
+							<ion-button class="game-card-action" (click)="play(game.id)">PLAY</ion-button>
 						</div>
 					</li>
 				}

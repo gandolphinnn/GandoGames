@@ -123,6 +123,10 @@
 	"GAME": {
 		"PLAYER_COUNT_FIXED": "{{count}} giocatori",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} giocatori",
+		"MASTERMIND": {
+			"TITLE": "Mastermind",
+			"DESCRIPTION": "Indovina la combinazione di colori"
+		},
 		"PANKOV": {
 			"TITLE": "Pankov",
 			"DESCRIPTION": "Tira due dadi e bleffa fino alla vittoria. Smaschera i bugiardi o perdi una vita."

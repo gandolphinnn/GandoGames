@@ -12,7 +12,7 @@ export interface SeatContext {
  * both occupied and open seats (branch on `seat.player` inside it). The static
  * `ngTemplateContextGuard` gives the consumer typed `let-seat`/`let-i="index"`.
  */
-@Directive({ selector: '[ggTableSeat]', standalone: true })
+@Directive({ selector: '[ggTableSeat]' })
 export class GameTableSeatDef {
 	public readonly template = inject<TemplateRef<SeatContext>>(TemplateRef);
 

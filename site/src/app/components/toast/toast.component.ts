@@ -20,7 +20,6 @@ const PROGRESSBAR_TYPES: ToastType[] = [
 	imports: [IonIcon, TranslatePipe],
 	templateUrl: './toast.component.html',
 	styleUrl: './toast.component.scss',
-	standalone: true,
 })
 export class ToastComponent {
 	public readonly toastService = inject(ToastService);

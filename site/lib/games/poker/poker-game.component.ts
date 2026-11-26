@@ -15,15 +15,14 @@ const REVEAL_DELAY_MS = 2000;
 
 @Component({
 	selector: 'gg-poker-game',
-	standalone: true,
 	imports: [ChipCountComponent, FrenchCardComponent, GameTableComponent, GameTableSeatDef, PlayerAvatarComponent, IonButton, TranslatePipe, IonRange],
 	templateUrl: './poker-game.component.html',
 	styleUrl: './poker-game.component.scss',
 })
 export class PokerGameComponent implements GameComponent<PokerGameState> {
-	public readonly gameState = input.required<PokerGameState | null>();
+	public readonly gameState = input.required<PokerGameState>();
 	public readonly loading = input.required<boolean>();
-	public readonly myPlayFabId = input.required<string | null>();
+	public readonly myPlayFabId = input.required<string>();
 	public readonly gameAction = output<{ action: string; data?: unknown }>();
 	public readonly playAgain = output<void>();
 

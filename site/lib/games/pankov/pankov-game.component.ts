@@ -8,7 +8,6 @@ import { PlayerAvatarComponent } from '@gandogames/components';
 
 @Component({
 	selector: 'gg-pankov-game',
-	standalone: true,
 	imports: [IonButton, GameTableComponent, GameTableSeatDef, PlayerAvatarComponent, TranslatePipe],
 	templateUrl: './pankov-game.component.html',
 	styleUrl: './pankov-game.component.scss',
@@ -16,9 +15,9 @@ import { PlayerAvatarComponent } from '@gandogames/components';
 export class PankovGameComponent implements GameComponent<PankovGameState> {
 	private readonly translate = inject(TranslateService);
 
-	public readonly gameState = input.required<PankovGameState | null>();
+	public readonly gameState = input.required<PankovGameState>();
 	public readonly loading = input.required<boolean>();
-	public readonly myPlayFabId = input.required<string | null>();
+	public readonly myPlayFabId = input.required<string>();
 	public readonly gameAction = output<{ action: string; data?: unknown }>();
 	public readonly playAgain = output<void>();
 

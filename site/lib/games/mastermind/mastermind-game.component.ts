@@ -16,9 +16,9 @@ import { PlayerAvatarComponent } from '@gandogames/components';
 export class MastermindGameComponent implements GameComponent<MastermindGameState> {
 	private readonly translate = inject(TranslateService);
 
-	public readonly gameState = input.required<MastermindGameState | null>();
+	public readonly gameState = input.required<MastermindGameState>();
 	public readonly loading = input.required<boolean>();
-	public readonly myPlayFabId = input.required<string | null>();
+	public readonly myPlayFabId = input.required<string>();
 	public readonly gameAction = output<{ action: string; data?: unknown }>();
 	public readonly playAgain = output<void>();
 }

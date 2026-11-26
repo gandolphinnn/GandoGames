@@ -10,7 +10,6 @@ const SUIT_SYMBOL: Record<string, string> = {
 
 @Component({
 	selector: 'gg-french-card',
-	standalone: true,
 	templateUrl: './french-card.component.html',
 	styleUrl: './french-card.component.scss',
 	host: { '[class]': 'hostClass()' },

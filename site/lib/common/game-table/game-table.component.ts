@@ -19,7 +19,6 @@ type TableFit = 'contain' | 'fill';
  */
 @Component({
 	selector: 'gg-game-table',
-	standalone: true,
 	imports: [NgTemplateOutlet, TranslatePipe],
 	templateUrl: './game-table.component.html',
 	styleUrl: './game-table.component.scss',

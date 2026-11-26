@@ -6,9 +6,9 @@ import { PankovGameComponent } from "@gandogames/lib/games/pankov/pankov-game.co
 import { PokerGameComponent } from "@gandogames/lib/games/poker/poker-game.component";
 
 export interface GameComponent<TState extends GameState = GameState> {
-	gameState: InputSignal<TState | null>;
+	gameState: InputSignal<TState>;
 	loading: InputSignal<boolean>;
-	myPlayFabId: InputSignal<string | null>;
+	myPlayFabId: InputSignal<string>;
 	gameAction: OutputEmitterRef<{ action: string; data?: unknown }>;
 	playAgain: OutputEmitterRef<void>;
 }

@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { GameId } from '@gandogames/shared/dto';
-import { UrlService } from '@gandogames/services';
+import { GameService, UrlService } from '@gandogames/services';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { RefreshableContentComponent } from '@gandogames/components';
@@ -13,11 +13,8 @@ import { RefreshableContentComponent } from '@gandogames/components';
 	styleUrl: './games.component.scss',
 })
 export class GamesComponent {
-	private url = inject(UrlService)
-	public games = Object.values(GAME_REGISTRY)
-
-	public readonly filteredRooms = computed(() => {
-	});
+	private url = inject(UrlService);
+	public gameService = inject(GameService);
 
 	public async fetchGames() {
 

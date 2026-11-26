@@ -11,7 +11,7 @@
 	<div class="games-page">
 		<div class="game-list-wrap">
 			<ul class="game-list">
-				@for (game of games; track game.id) {
+				@for (game of gameService.allGames; track game.id) {
 					<li class="game-card">
 						<div class="game-card-info">
 							<span class="game-card-game">

@@ -14,7 +14,7 @@
 	<div class="create-page">
 		<div class="create-form">
 			<div class="game-grid">
-				@for (game of allGames; track game.id) {
+				@for (game of roomGames; track game.id) {
 					<button
 						class="game-card"
 						[class.selected]="selectedGameId() === game.id"

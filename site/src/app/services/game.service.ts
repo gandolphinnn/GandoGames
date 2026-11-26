@@ -10,6 +10,8 @@ export class GameService {
 	private readonly signalR = inject(SignalRService);
 	private readonly url = inject(UrlService);
 
+	public readonly allGames = Object.values(GAME_REGISTRY);
+
 	public readonly gameId = computed(() => this.url.current().segments['gameId'] as GameId);
 	public readonly descriptor = computed(() => GAME_REGISTRY[this.gameId()]);
 

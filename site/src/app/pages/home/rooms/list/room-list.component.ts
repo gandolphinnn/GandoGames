@@ -3,7 +3,7 @@ import { GameId, RoomData } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 import { roomAccessOption } from '@gandogames/lib/room-access';
-import { RoomService, UrlService } from '@gandogames/services';
+import { GameService, RoomService, UrlService } from '@gandogames/services';
 import { RefreshableContentComponent } from '@gandogames/components';
 
 @Component({
@@ -16,8 +16,8 @@ import { RefreshableContentComponent } from '@gandogames/components';
 export class RoomListComponent implements OnInit {
 	private readonly urlService = inject(UrlService);
 	private readonly roomService = inject(RoomService);
+	private readonly gameService = inject(GameService);
 
-	public readonly allGames = Object.values(GAME_REGISTRY);
 	public readonly activeGames = signal<string[]>([]);
 	public readonly browsableRooms = this.roomService.browsableRooms;
 	public readonly myRooms = this.roomService.myRooms;
@@ -35,15 +35,15 @@ export class RoomListComponent implements OnInit {
 	});
 
 	public gameLabel(id: string): string {
-		return this.allGames.find((g) => g.id === id)?.title ?? '';
+		return this.gameService.allGames.find((g) => g.id === id)?.title ?? '';
 	}
 
 	public gameIcon(id: string): string {
-		return this.allGames.find((g) => g.id === id)?.icon ?? '';
+		return this.gameService.allGames.find((g) => g.id === id)?.icon ?? '';
 	}
 
 	public maxPlayers(id: string): number {
-		return this.allGames.find((g) => g.id === id)?.maxPlayers ?? 0;
+		return this.gameService.allGames.find((g) => g.id === id)?.maxPlayers ?? 0;
 	}
 
 	public playerNames(room: RoomData): string {
@@ -75,7 +75,7 @@ export class RoomListComponent implements OnInit {
 	}
 
 	public ngOnInit(): void {
-		this.activeGames.set(this.allGames.map((g) => g.id));
+		this.activeGames.set(this.gameService.allGames.map((g) => g.id));
 		void this.fetchRooms();
 	}
 

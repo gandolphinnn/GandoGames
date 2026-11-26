@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
-import { RoomService, UrlService } from '@gandogames/services';
+import { GameService, RoomService, UrlService } from '@gandogames/services';
+import { GameId } from '@gandogames/shared/dto';
 
 @Component({
 	selector: 'gg-room-new',
@@ -14,12 +15,13 @@ import { RoomService, UrlService } from '@gandogames/services';
 export class RoomNewComponent {
 	private readonly urlService = inject(UrlService);
 	private readonly roomService = inject(RoomService);
+	private readonly gameService = inject(GameService);
 
-	public readonly allGames = Object.values(GAME_REGISTRY).filter(game => game.category === 'room');
-	public readonly selectedGameId = signal<string>(this.allGames[0]?.id ?? '');
+	public readonly roomGames = this.gameService.allGames.filter(game => game.category === 'room');
+	public readonly selectedGameId = signal<GameId>(this.roomGames[0].id);
 	public readonly loading = signal(false);
 
-	public select(id: string): void {
+	public select(id: GameId): void {
 		this.selectedGameId.set(id);
 	}
 
@@ -27,7 +29,7 @@ export class RoomNewComponent {
 		if (!this.selectedGameId()) return;
 		try {
 			this.loading.set(true);
-			const room = await this.roomService.createRoom(this.selectedGameId() as any);
+			const room = await this.roomService.createRoom(this.selectedGameId());
 			void this.urlService.buildState('play_room', { roomId: room.id }).navigate();
 		} finally {
 			this.loading.set(false);

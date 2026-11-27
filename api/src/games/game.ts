@@ -1,9 +1,11 @@
-import { GamePlayer, GameState, GameId, GAMES_CONFIG } from '@gandogames/shared/dto';
+import { GamePlayer, GameState, GameId, GAMES_CONFIG, GameConfig } from '@gandogames/shared/dto';
 
 export abstract class Game<TState extends GameState = GameState> {
 
 	public state: TState | null = null;
+	public config: GameConfig;
 	protected constructor(public name: GameId) {
+		this.config = GAMES_CONFIG[name];
 	}
 
 	public abstract initialize(players: GamePlayer[]): void;

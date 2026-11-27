@@ -1,4 +1,4 @@
-import { GamePlayer } from ".";
+import { GameId, GamePlayer } from ".";
 
 /** The base data of a game that might not have started yet. */
 export interface GameData<TPlayer extends GamePlayer = GamePlayer> {
@@ -14,6 +14,7 @@ export interface GameState<TPlayer extends GamePlayer = GamePlayer> extends Game
 }
 
 export interface GameRequest {
+	gameId: GameId;
 	roomId?: string;
 }
 

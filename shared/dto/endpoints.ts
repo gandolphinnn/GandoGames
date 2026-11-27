@@ -103,11 +103,11 @@ export const API = {
 		 * The caller's public view of the game state. A safe read whose input (`game`) is a JSON
 		 * body, which is exactly what QUERY exists for — GET could only smuggle it into the URL.
 		 */
-		state: endpoint<GameRequest, GameState | null>()('game_state', 'QUERY', 'game/{gameId}/state'),
+		state: endpoint<GameRequest, GameState | null>()('game_state', 'QUERY', 'game/state'),
 		/** Play a move; returns the caller's updated public state. */
-		action: endpoint<GameActionRequest, GameState | null>()('game_action', 'POST', 'game/{gameId}/action'),
+		action: endpoint<GameActionRequest, GameState | null>()('game_action', 'POST', 'game/action'),
 		/** Host only: end the current game and return the room to the lobby. */
-		reset: endpoint<GameRequest, GameState>()('game_reset', 'POST', 'game/{gameId}/reset'),
+		reset: endpoint<GameRequest, GameState>()('game_reset', 'POST', 'game/reset'),
 	},
 	moderator: {
 		rooms: {

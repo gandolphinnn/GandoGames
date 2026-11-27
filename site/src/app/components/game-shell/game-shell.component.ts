@@ -22,7 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class GameShellComponent {
 	public readonly gameId = input.required<GameId>();
-	public readonly descriptor = computed(() => GAME_REGISTRY[this.gameId()]);
+	public readonly gameInfo = computed(() => GAME_REGISTRY[this.gameId()]);
 	public readonly roomId = input<string>();
 
 	private readonly gameSlot = viewChild('gameSlot', {
@@ -54,7 +54,7 @@ export class GameShellComponent {
 			if (!state || !slot || this.gameRef()) return;
 
 			const ref = slot.createComponent(
-				this.descriptor().component
+				this.gameInfo().component
 			) as ComponentRef<GameComponent>;
 
 			ref.setInput('gameState', state);

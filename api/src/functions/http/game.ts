@@ -2,6 +2,7 @@ import { API, GameId, GamePlayer, GAMES_CONFIG, GameState, RoomData } from '@gan
 import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
 import { Game } from '../../games';
 
+/** Fetch the game data from the PlayFab context. Also returns the room data if applicable */
 async function getData(gameId: GameId, entityId: string, roomId?: string): Promise<[GameState | null, RoomData | null]> {
 	const category = GAMES_CONFIG[gameId].category;
 	if (category == 'room' && !roomId)
@@ -9,59 +10,53 @@ async function getData(gameId: GameId, entityId: string, roomId?: string): Promi
 	if (category == 'single' && roomId)
 		throw new Error(`Room id should not be provided`);
 
-	const gamePlayFabEntity = PlayfabCtx.game[gameId];
-
-	if (roomId) {
+	if (category == 'room') {
 		return await Promise.all([
-			gamePlayFabEntity.get(roomId!),
+			PlayfabCtx.roomGame(gameId).get(roomId!),
 			PlayfabCtx.rooms.get(roomId!),
 		]);
 	}
 	else {
-		return [await gamePlayFabEntity.get(entityId), null];
+		const gameState = await PlayfabCtx.singlePlayerGame(entityId).get(gameId);
+		return [gameState, null];
 	}
 }
 
-const gameStateInner: InnerFunction<typeof API.game.state> = async (body, params, _notifier, player) => {
-	const gameId = params.gameId as GameId
-	const [savedState, _] = await getData(gameId, player.entityId, body.roomId);
+const gameStateInner: InnerFunction<typeof API.game.state> = async (body, _params, _notifier, player) => {
+	const [savedState, _] = await getData(body.gameId, player.entityId, body.roomId);
 	if (!savedState) return null;
-	const game = Game.Factory(gameId);
+	const game = Game.Factory(body.gameId);
 	game.state = savedState;
 	return game.getPublicState(player.id);
 };
 
-const gameActionInner: InnerFunction<typeof API.game.action> = async (body, params, notifier, player) => {
-	const gameId = params.gameId as GameId
-	const [savedState, room] = await getData(gameId, player.entityId, body.roomId);
-	const gamePlayFabEntity = PlayfabCtx.game[gameId];
-
-	if (body.roomId) {
-		if (!savedState || !room) throw new Error('Game not found');
+const gameActionInner: InnerFunction<typeof API.game.action> = async (body, _params, notifier, player) => {
+	const game = Game.Factory(body.gameId);
+	const [savedState, room] = await getData(body.gameId, player.entityId, body.roomId);
 	
-		const game = Game.Factory(gameId);
+	if (game.config.category == 'room') {
+		if (!savedState || !room) throw new Error('Game not found');
+		
 		game.state = savedState;
 		game.action(player, body.action, body.data);
-	
+		
 		await Promise.all([
-			gamePlayFabEntity.upsert(body.roomId!, game.state!),
+			PlayfabCtx.roomGame(body.gameId).upsert(body.roomId!, game.state!),
 			PlayfabCtx.rooms.upsert(body.roomId!, room),
 		]);
-	
+
 		notifier.gameStateUpdatedForAll(room, game);
 		notifier.roomUpsert(room);
 
 		return game.getPublicState(player.id);
 	}
 	else {
-		const savedState = await gamePlayFabEntity.get(player.entityId);
 		if (!savedState) throw new Error('Game not found');
 
-		const game = Game.Factory(gameId);
 		game.state = savedState;
 		game.action(player, body.action, body.data);
 
-		await gamePlayFabEntity.upsert(player.entityId, game.state!);
+		await PlayfabCtx.singlePlayerGame(player.entityId).upsert(body.gameId, game.state!);
 
 		const publicState = game.getPublicState(player.id);
 		notifier.gameStateUpdatedForPlayer(player.id, publicState);
@@ -70,23 +65,21 @@ const gameActionInner: InnerFunction<typeof API.game.action> = async (body, para
 	}
 };
 
-const resetInner: InnerFunction<typeof API.game.reset> = async (body, params, notifier, player) => {
-	const gameId = params.gameId as GameId;
-	const [savedState, room] = await getData(gameId, player.entityId, body.roomId);
+const resetInner: InnerFunction<typeof API.game.reset> = async (body, _params, notifier, player) => {
+	const [savedState, room] = await getData(body.gameId, player.entityId, body.roomId);
 
 	const resetGame = async (players: GamePlayer[]) => {
-		const game = Game.Factory(gameId);
+		const game = Game.Factory(body.gameId);
 		game.initialize(players);
-		await PlayfabCtx.game[gameId].upsert(player.entityId, game.state!);
+		await PlayfabCtx.roomGame(body.gameId).upsert(player.entityId, game.state!);
 		return game;
 	}
 	
 	if (body.roomId && room) {
 		const game = await resetGame(room.players);
-		// //TODO remove reset button for non host on the frontend
-		//if (room.hostId !== player.id) throw new Error('You are not the host of this room');
 		room.phase = 'waiting';
 		await PlayfabCtx.rooms.upsert(body.roomId!, room);
+		notifier.gameStateUpdatedForAll(room, game);
 		notifier.roomUpsert(room);
 		return game.getPublicState(player.id);
 	}

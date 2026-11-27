@@ -19,9 +19,9 @@ export class PlayComponent {
 	public readonly gameState = signal<GameState>(null!);
 
 	public async fetchGame() {
-		let gameState = await this.game.getGameState(this.game.gameId());
+		let gameState = await this.game.getGameState(this.game.id());
 		if (!gameState) {
-			gameState = await this.game.reset(this.game.gameId());
+			gameState = await this.game.reset(this.game.id());
 		}
 		this.gameState.set(gameState!);
 		return gameState;

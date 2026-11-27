@@ -12,21 +12,21 @@ export class GameService {
 
 	public readonly allGames = Object.values(GAME_REGISTRY);
 
-	public readonly gameId = computed(() => this.url.current().segments['gameId'] as GameId);
-	public readonly descriptor = computed(() => GAME_REGISTRY[this.gameId()]);
+	public readonly id = computed(() => this.url.current().segments['gameId'] as GameId);
+	public readonly info = computed(() => GAME_REGISTRY[this.id()]);
 
 	public getGameState(gameId: GameId, roomId?: string): Promise<GameState | null> {
-		const request: GameRequest = { roomId };
-		return this.backend.call(API.game.state, { params: { gameId }, body: request });
+		const request: GameRequest = { gameId, roomId };
+		return this.backend.call(API.game.state, { body: request });
 	}
 
 	public gameAction(gameId: GameId, action: string, data?: unknown, roomId?: string): Promise<GameState | null> {
-		const request: GameActionRequest = { action, data: data ?? null, roomId };
-		return this.backend.call(API.game.action, { params: { gameId }, body: request });
+		const request: GameActionRequest = { gameId, roomId, action, data: data ?? null };
+		return this.backend.call(API.game.action, { body: request });
 	}
 
 	public reset(gameId: GameId, roomId?: string) {
-		const request: GameRequest = { roomId };
-		return this.backend.call(API.game.reset, { params: { gameId }, body: request });
+		const request: GameRequest = { gameId, roomId };
+		return this.backend.call(API.game.reset, { body: request });
 	}
 }

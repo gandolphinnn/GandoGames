@@ -95,16 +95,14 @@ const roomLeaveInner: InnerFunction<typeof API.rooms.leave> = async (_body, para
 	await PlayfabCtx.rooms.upsert(room.id, room);
 
 	if (room.phase === 'playing') {
-		const gameState = await PlayfabCtx.game[room.gameId].get(room.id);
+		const gameState = await PlayfabCtx.roomGame(room.gameId).get(room.id);
 		if (!gameState || !room) throw new Error('Game not found');
 
-		const game = Game.Factory(room.gameId);
-		game.state = gameState;
+		const game = Game.Factory(room.gameId, gameState);
 		gameState.players = gameState.players.filter(p => p.id !== player.id);
 		gameState.currentPlayerIndex = gameState.currentPlayerIndex % gameState.players.length;
-		const postBotGameState = game.botAction();
 		
-		await PlayfabCtx.game[room.gameId].upsert(room.id, postBotGameState);
+		await PlayfabCtx.roomGame(room.gameId).upsert(room.id, gameState);
 		notifier.gameStateUpdatedForAll(room, game);
 	}
 	notifier.roomUpsert(room);
@@ -129,9 +127,9 @@ const roomStartInner: InnerFunction<typeof API.rooms.start> = async (_body, para
 	room.phase = 'playing';
 	await PlayfabCtx.rooms.upsert(params.roomId, room);
 
-	const game = Game.Factory(room.gameId);
+	const game = Game.Factory(room.gameId, {} as any);
 	game.initialize(room.players);
-	await PlayfabCtx.game[room.gameId].upsert(params.roomId, game.state!);
+	await PlayfabCtx.roomGame(room.gameId).upsert(params.roomId, game.state!);
 	notifier.gameStateUpdatedForAll(room, game);
 
 	notifier.roomUpsert(room);

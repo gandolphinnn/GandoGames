@@ -1,9 +1,12 @@
 import type { GamePlayer } from '@gandogames/shared/dto';
 import { type MastermindGameState, MastermindGuess, MastermindScore } from '@gandogames/shared/mastermind';
-import { Game } from './game';
+import { Game } from '../game';
 
 export class MastermindGame extends Game<MastermindGameState> {
-	constructor() {super('mastermind')}
+	constructor(state: MastermindGameState) {
+		super('mastermind', state);
+	}
+
 	public override initialize(players: GamePlayer[]): void {
 		//throw new Error('Not implemented');
 		this.state = {
@@ -15,18 +18,16 @@ export class MastermindGame extends Game<MastermindGameState> {
 		} as MastermindGameState;
 	}
 
-	public override getPublicState(playerId: string): MastermindGameState {
-		if (!this.state) throw new Error('Game not initialized');
+	public override getPublicState(): MastermindGameState {
 		return this.state;
 	}
 
 	public override action(player: GamePlayer, action: string, data: any): MastermindGameState {
-		if (!this.state) throw new Error('Game not initialized');
-		if (action === 'guess') return this.guess(player.id, data);
+		if (action === 'guess') return this.guess(data);
 		return this.state;
 	}
 
-	private guess(playerId: string, guess: MastermindGuess): MastermindGameState {
+	private guess(guess: MastermindGuess): MastermindGameState {
 		const state = this.state!;
 		const score: MastermindScore = 0;
 		state.turns.push({
@@ -34,9 +35,5 @@ export class MastermindGame extends Game<MastermindGameState> {
 			score: score,
 		})
 		return state;
-	}
-
-	public botAction(): MastermindGameState {
-		throw new Error('Not implemented');
 	}
 }

@@ -1,10 +1,13 @@
 import type { GamePlayer } from '@gandogames/shared/dto';
 import { type Card, Deck } from '@gandogames/shared/common/cards';
 import { type PokerGameState, type HandRank, compareHandRanks, describeHand, evaluateHand, blindForElapsed, DEFAULT_BIG_BLIND, PokerPlayer, STARTING_BLINDS, BLINDS_DOUBLING_MINUTES } from '@gandogames/shared/poker';
-import { Game } from './game';
+import { Game } from '../game';
 
 export class PokerGame extends Game<PokerGameState> {
-	constructor() {super('poker')}
+	constructor(state: PokerGameState) {
+		super('poker', state);
+	}
+
 	public override initialize(players: GamePlayer[]): void {
 		const deck = new Deck().shuffle();
 		this.state = {
@@ -33,7 +36,6 @@ export class PokerGame extends Game<PokerGameState> {
 	}
 
 	public override getPublicState(playerId: string): PokerGameState {
-		if (!this.state) throw new Error('Game not initialized');
 		// Hole cards are revealed only at a *contested* showdown (more than one player still in).
 		// An uncontested win — everyone else folded — is taken without showing, so the lone winner's
 		// hand stays hidden. Folded hands are always mucked, even at a real showdown.
@@ -48,7 +50,6 @@ export class PokerGame extends Game<PokerGameState> {
 	}
 
 	public override action(player: GamePlayer, action: string, data: any): PokerGameState {
-		if (!this.state) throw new Error('Game not initialized');
 
 		if (action === 'next-hand') return this.applyNextHand();
 
@@ -312,9 +313,5 @@ export class PokerGame extends Game<PokerGameState> {
 			smallBlindPlayerIndex
 			: (bigBlindPlayerIndex + 1) % nPlayers;
 		state.gamePhase = 'pre-flop';
-	}
-
-	public botAction(): PokerGameState {
-		throw new Error('Not implemented');
 	}
 }

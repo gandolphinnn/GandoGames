@@ -71,7 +71,7 @@ describe('PokerGame all-in', () => {
 	beforeEach(() => {
 		// 3 players (avoids the heads-up special case).
 		// Dealer=p1, SB=p2, BB=p3, so UTG p1 is first to act with currentBet=20 and pot= 1.5 BB.
-		game = new PokerGame();
+		game = new PokerGame({} as any);
 		game.initialize([buildPlayer('p1', 'Alice'), buildPlayer('p2', 'Bob'), buildPlayer('p3', 'Charlie')]);
 	});
 
@@ -113,7 +113,7 @@ describe('PokerGame getPublicState (hole-card visibility)', () => {
 	const p3 = buildPlayer('p3', 'Charlie');
 
 	beforeEach(() => {
-		game = new PokerGame();
+		game = new PokerGame({} as any);
 		game.initialize([p1, p2, p3]); // dealer=p1, SB=p2, BB=p3, UTG p1 acts first
 	});
 

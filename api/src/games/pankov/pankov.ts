@@ -1,10 +1,13 @@
 import type { GamePlayer } from '@gandogames/shared/dto';
 import { type PankovGameState, type RollValue, INITIAL_LIVES, PANKOV_VALUE, ROLL_VALUES, getRank, getValidDeclarations, rollPankovDices } from '@gandogames/shared/pankov';
-import { Game } from './game';
-import { PankovBot } from './bots/pankov';
+import { Game } from '../game';
+import { PankovBot } from './pankov-bot';
 
 export class PankovGame extends Game<PankovGameState> {
-	constructor() {super('pankov')}
+	constructor(state: PankovGameState) {
+		super('pankov', state);
+	}
+
 	public override initialize(players: GamePlayer[]): void {
 		const firstPlayerToGo = Math.floor(Math.random() * players.length);
 		this.state = {
@@ -21,7 +24,6 @@ export class PankovGame extends Game<PankovGameState> {
 	}
 
 	public override getPublicState(playerId: string): PankovGameState {
-		if (!this.state) throw new Error('Game not initialized');
 		const currentPlayer = this.state.players[this.state.currentPlayerIndex];
 		const state: PankovGameState = {
 			...this.state,
@@ -32,7 +34,6 @@ export class PankovGame extends Game<PankovGameState> {
 	}
 
 	public override action(player: GamePlayer, action: string, data: any): PankovGameState {
-		if (!this.state) throw new Error('Game not initialized');
 		if (action === 'roll') return this.applyRoll(player.id);
 		if (action === 'declare') return this.applyDeclare(player.id, data?.declaration as RollValue);
 		if (action === 'challenge') return this.applyChallenge(player.id);
@@ -142,7 +143,7 @@ export class PankovGame extends Game<PankovGameState> {
 			return state;
 
 		const bot = new PankovBot(state.players[state.currentPlayerIndex].id);
-		if (state.previousTurn !== null && bot.isChallenging(state.previousTurn) )
+		if (state.previousTurn !== null && bot.isChallenging(state.previousTurn))
 			return this.applyChallenge(bot.playerId);
 
 		const roll = this.applyRoll(bot.playerId).currentRoll!;

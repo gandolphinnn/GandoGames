@@ -17,11 +17,12 @@ async function roomList() {
 			return r as RoomData;
 		});
 }
-async function gamesList() {
-	const gamesIds = Object.keys(GAMES_CONFIG);
+async function roomGamesList() {
+	const gamesIds = Object.keys(GAMES_CONFIG) as GameId[];
+	const roomGamesIds = gamesIds.filter(g => GAMES_CONFIG[g].category == 'room');
 	const games: GameState[] = [];
-	for(const gameId of gamesIds) {
-		const arr = await PlayfabCtx.game[gameId as GameId].list();
+	for(const gameId of roomGamesIds) {
+		const arr = await PlayfabCtx.roomGame(gameId).list();
 		if (arr) games.push(...arr)
 	}
 	return games;
@@ -29,7 +30,7 @@ async function gamesList() {
 
 const moderatorRoomListInner: InnerFunction<typeof API.moderator.rooms.list> = async (_body, _params, _notifier, player) => {
 	ensureCallerPermissions(player);
-	return {rooms: await roomList(), games: await gamesList()};
+	return {rooms: await roomList(), games: await roomGamesList()};
 };
 
 const moderatorRoomDeleteInner: InnerFunction<typeof API.moderator.rooms.delete> = async (_body, params, notifier, player) => {
@@ -37,7 +38,7 @@ const moderatorRoomDeleteInner: InnerFunction<typeof API.moderator.rooms.delete>
 
 	await PlayfabCtx.rooms.delete(params.roomId);
 	notifier.roomDeleted(params.roomId);
-	return {rooms: await roomList(), games: await gamesList()};
+	return {rooms: await roomList(), games: await roomGamesList()};
 };
 
 registerEndpoint(API.moderator.rooms.list, moderatorRoomListInner);

@@ -31,7 +31,7 @@ export class RoomListComponent implements OnInit {
 	public readonly filteredRooms = computed(() => {
 		const filter = this.queryGameId();
 		const active = this.activeGames();
-		return this.browsableRooms().filter((r) => active.includes(r.gameId) && r.gameId === filter);
+		return this.browsableRooms().filter((r) => active.includes(r.gameId) && (!filter || r.gameId === filter));
 	});
 
 	public gameLabel(id: string): string {

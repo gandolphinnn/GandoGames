@@ -3,7 +3,7 @@ import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
 import { Game } from '../../games';
 
 /** Fetch the game data from the PlayFab context. Also returns the room data if applicable */
-async function getData(gameId: GameId, entityId: string, roomId?: string): Promise<[GameState | null, RoomData | null]> {
+async function getData(gameId: GameId, player: GamePlayer, roomId?: string): Promise<[GameState | null, RoomData | null]> {
 	const category = GAMES_CONFIG[gameId].category;
 	if (category == 'room' && !roomId)
 		throw new Error(`Missing room id`);
@@ -17,20 +17,25 @@ async function getData(gameId: GameId, entityId: string, roomId?: string): Promi
 		]);
 	}
 	else {
-		const gameState = await PlayfabCtx.singlePlayerGame(entityId).get(gameId);
-		return [gameState, null];
+		const gameState = await PlayfabCtx.singlePlayerGame(player.entityId).get(gameId);
+		if (gameState)
+			return [gameState, null];
+
+		const game = Game.Factory(gameId, {} as any);
+		game.initialize([player]);
+		return [game.state, null];
 	}
 }
 
 const gameStateInner: InnerFunction<typeof API.game.state> = async (body, _params, _notifier, player) => {
-	const [savedState, _] = await getData(body.gameId, player.entityId, body.roomId);
+	const [savedState, _] = await getData(body.gameId, player, body.roomId);
 	if (!savedState) return null;
 	const game = Game.Factory(body.gameId, savedState);
 	return game.getPublicState(player.id);
 };
 
 const gameActionInner: InnerFunction<typeof API.game.action> = async (body, _params, notifier, player) => {
-	const [savedState, room] = await getData(body.gameId, player.entityId, body.roomId);
+	const [savedState, room] = await getData(body.gameId, player, body.roomId);
 	const game = Game.Factory(body.gameId, savedState!);
 	
 	if (game.config.category == 'room') {
@@ -65,7 +70,7 @@ const gameActionInner: InnerFunction<typeof API.game.action> = async (body, _par
 };
 
 const resetInner: InnerFunction<typeof API.game.reset> = async (body, _params, notifier, player) => {
-	const [_, room] = await getData(body.gameId, player.entityId, body.roomId);
+	const [_, room] = await getData(body.gameId, player, body.roomId);
 
 	const resetGame = async (players: GamePlayer[]) => {
 		const game = Game.Factory(body.gameId, {} as any);

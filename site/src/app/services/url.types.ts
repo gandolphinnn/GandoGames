@@ -8,7 +8,7 @@ export const BRANCH_DEFINITIONS = {
 	profile: 'profile',
 	social: 'social',
 	rooms_list: 'rooms/list?gameId',
-	rooms_new: 'rooms',
+	rooms_new: 'rooms/new',
 	play_game: 'play/:gameId',
 	play_room: 'room/:roomId',
 } as const;

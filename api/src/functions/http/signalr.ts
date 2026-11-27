@@ -1,6 +1,6 @@
 import { HttpHandler, input, InvocationContext } from '@azure/functions';
 import { API } from '@gandogames/shared/dto';
-import { authenticateSession, extractSessionTicket, InnerFunctionNotifier, registerBaseEndpoint } from '../..';
+import { Auth, InnerFunctionNotifier, registerBaseEndpoint } from '../..';
 
 const signalRInput = input.generic({
 	type: 'signalRConnectionInfo',
@@ -15,7 +15,7 @@ const negotiateHandler: HttpHandler = async (request, context: InvocationContext
 		const notifier = new InnerFunctionNotifier();
 		notifier.errorCode = 401;
 		notifier.errorMessage = 'Unauthorized';
-		const player = await authenticateSession(extractSessionTicket(request), notifier);
+		const player = await Auth.authenticateSession(request, notifier);
 		if (player.id !== request.query.get('userId')) {
 			return { status: 401, jsonBody: { error: 'Unauthorized' } };
 		}

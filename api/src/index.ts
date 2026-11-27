@@ -1,10 +1,12 @@
 import { app, output, HttpRequest, HttpResponseInit, InvocationContext, Timer, HttpHandler, FunctionInput, HttpMethod as AzureHttpMethod } from '@azure/functions';
-import { AnyEndpoint, EndpointParams, GamePlayer, HttpMethod, IconType, LangCode, METHODS_WITH_BODY, PlayerRole, SAFE_METHODS, Theme } from '@gandogames/shared/dto';
-import { PlayFab, PlayFabServer } from 'playfab-sdk';
+import { AnyEndpoint, EndpointParams, GamePlayer, HttpMethod, METHODS_WITH_BODY, SAFE_METHODS } from '@gandogames/shared/dto';
+import { PlayFab } from 'playfab-sdk';
 import { InnerPublicFunction, InnerFunctionNotifier, InnerFunction, InnerTimeFunction } from './types';
 import { withRoomLock } from './lock';
+import { Auth } from './db/auth';
 
 export { PlayfabCtx } from './db/playfabCtx';
+export { Auth } from './db/auth';
 export * from './types';
 
 PlayFab.settings.titleId = process.env['PLAYFAB_TITLE_ID']!;
@@ -94,7 +96,7 @@ export function registerEndpoint<E extends AnyEndpoint>(
 			try {
 				const body = await readBody(def, request);
 				const params = request.params as unknown as EndpointParams<E>;
-				const player = await authenticateSession(extractSessionTicket(request), notifier);
+				const player = await Auth.authenticateSession(request, notifier);
 				// Handlers do load → mutate → save against storage with no compare-and-set, so two
 				// concurrent calls on the same room can clobber each other. Any unsafe call on a
 				// route carrying a {roomId} is therefore serialized per room automatically; safe
@@ -140,43 +142,6 @@ export function registerTimeFunction(
 			}
 		},
 	});
-}
-
-/** Extract the PlayFab session ticket from the `Authorization: Bearer <ticket>` header. */
-export function extractSessionTicket(request: HttpRequest): string | undefined {
-	const header = request.headers.get('authorization');
-	return header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : undefined;
-}
-
-export async function authenticateSession(sessionTicket: string | undefined, notifier: InnerFunctionNotifier): Promise<GamePlayer> {
-	const { errorCode, errorMessage } = notifier;
-	notifier.errorCode = 401;
-	notifier.errorMessage = 'Session expired';
-	if (!sessionTicket) throw new Error('Missing session ticket');
-	const authResult = await pfPromise<PlayFabServerModels.AuthenticateSessionTicketResult>(
-		cb => PlayFabServer.AuthenticateSessionTicket({ SessionTicket: sessionTicket }, cb),
-	);
-	notifier.errorCode = errorCode;
-	notifier.errorMessage = errorMessage;
-	const id = authResult.UserInfo!.PlayFabId!;
-	const entity = authResult.UserInfo!.TitleInfo!.TitlePlayerAccount!.Id;
-	const name = authResult.UserInfo!.TitleInfo?.DisplayName || authResult.UserInfo!.Username || 'Guest';
-	const isGuest = !authResult.UserInfo!.Username;
-	const profileResult = await pfPromise<PlayFabServerModels.GetUserDataResult>(
-		cb => PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb),
-	);
-	const data = profileResult.Data;
-	const player: GamePlayer = {
-		id,
-		name,
-		entityId: entity,
-		icon: (data?.['icon']?.Value as IconType) ?? 'profile',
-		theme: (data?.['theme']?.Value as Theme) ?? 'dark',
-		language: (data?.['language']?.Value as LangCode) ?? 'en',
-		role: (data?.['role']?.Value as PlayerRole) ?? '',
-		type: isGuest ? 'guest' : 'user',
-	};
-	return player;
 }
 
 /** Wraps a PlayFab SDK callback call into a Promise. */

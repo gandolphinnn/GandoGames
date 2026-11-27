@@ -5,7 +5,7 @@ import { Game } from './game';
 export class MastermindGame extends Game<MastermindGameState> {
 	constructor() {super('mastermind')}
 	public override initialize(players: GamePlayer[]): void {
-		throw new Error('Not implemented');
+		//throw new Error('Not implemented');
 		this.state = {
 			players: players,
 			currentPlayerIndex: 0,
@@ -13,8 +13,6 @@ export class MastermindGame extends Game<MastermindGameState> {
 			phase: 'playing',
 			startedAt: new Date(),
 		} as MastermindGameState;
-
-		this.botAction();
 	}
 
 	public override getPublicState(playerId: string): MastermindGameState {

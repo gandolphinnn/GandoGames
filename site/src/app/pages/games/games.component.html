@@ -14,6 +14,7 @@
 				@for (game of gameService.allGames; track game.id) {
 					<li class="game-card">
 						<div class="game-card-info">
+							<i [class]="game.icon"></i>
 							<span class="game-card-game">
 								{{ game.title | translate }}
 							</span>

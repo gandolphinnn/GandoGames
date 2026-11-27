@@ -3,7 +3,7 @@ import { addIcons } from 'ionicons';
 import {
 	add, alertCircle, arrowBack, arrowForward,
 	chatbubbles, checkmark, checkmarkCircle, chevronForward, close, colorPaletteOutline, contrastOutline, copy,
-	fileTray, flash, gameController, globe, helpCircle, informationCircle,
+	dice, fileTray, flash, gameController, globe, helpCircle, informationCircle,
 	languageOutline, link, listOutline, lockClosed, logInOutline, logOutOutline,
 	moon, moonOutline, people, personAdd, personCircle, personRemove, ribbon,
 	send, settingsOutline, sunny, sunnyOutline,
@@ -15,7 +15,7 @@ import { App } from './app/app.component';
 addIcons({
 	add, alertCircle, arrowBack, arrowForward,
 	chatbubbles, checkmark, checkmarkCircle, chevronForward, close, colorPaletteOutline, contrastOutline, copy,
-	fileTray, flash, gameController, globe, helpCircle, informationCircle,
+	dice, fileTray, flash, gameController, globe, helpCircle, informationCircle,
 	languageOutline, link, listOutline, lockClosed, logInOutline, logOutOutline,
 	moon, moonOutline, people, personAdd, personCircle, personRemove, ribbon,
 	send, settingsOutline, sunny, sunnyOutline,

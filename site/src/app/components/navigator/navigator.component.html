@@ -37,8 +37,13 @@
 				}
 				<ion-item routerDirection="root" routerLink="/games" detail="false" routerLinkActive="selected"
 					[routerLinkActiveOptions]="{ exact: true }">
-					<ion-icon name="game-controller" slot="start" />
+					<ion-icon name="dice" slot="start" />
 					<ion-label>{{ 'MENU.PLAY' | translate }}</ion-label>
+				</ion-item>
+				<ion-item routerDirection="root" routerLink="/rooms/list" detail="false" routerLinkActive="selected"
+					[routerLinkActiveOptions]="{ exact: true }">
+					<ion-icon name="game-controller" slot="start" />
+					<ion-label>{{ 'MENU.ROOMS' | translate }}</ion-label>
 				</ion-item>
 				<ion-item routerDirection="root" routerLink="/social" detail="false" routerLinkActive="selected">
 					<ion-icon name="people" slot="start" />

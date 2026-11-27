@@ -1,37 +1,87 @@
 <gg-refreshable-content [fullscreen]="true" [onRefresh]="fetchRooms">
 	<div class="table-wrapper">
-	<table class="rooms-table">
-		<thead>
-			<tr>
-				<th>{{ 'ADMIN.ROOMS.ID' | translate }}</th>
-				<th>{{ 'ADMIN.ROOMS.HOST' | translate }}</th>
-				<th>{{ 'ADMIN.ROOMS.GAME' | translate }}</th>
-				<th>{{ 'ADMIN.ROOMS.PHASE' | translate }}</th>
-				<th>{{ 'ADMIN.ROOMS.LAST_UPDATED' | translate }}</th>
-				<th class="actions"></th>
-			</tr>
-		</thead>
-
-		<tbody>
-			@for (room of rooms(); track room.id) {
+		<table class="rooms-table">
+			<thead>
 				<tr>
-					<td>{{ room.id }}</td>
-					<td>{{ room.host }}</td>
-					<td>{{ room.game }}</td>
-					<td>{{ room.phase }}</td>
-					<td>{{ room.lastUpdate | date:'short':'':locale() }}</td>
-					<td class="actions">
+					<th>{{ 'ADMIN.ROOMS.ID' | translate }}</th>
+					<th>{{ 'ADMIN.ROOMS.HOST' | translate }}</th>
+					<th>{{ 'ADMIN.ROOMS.GAME' | translate }}</th>
+					<th>{{ 'ADMIN.ROOMS.PHASE' | translate }}</th>
+					<th>{{ 'ADMIN.ROOMS.LAST_UPDATED' | translate }}</th>
+					<th class="actions">
 						<ion-button
 							[disabled]="loading()"
-							(click)="deleteRoom(room.id)"
+							(click)="deleteAllRooms()"
 							fill="clear"
 							color="danger">
 							<ion-icon name="trash" />
 						</ion-button>
-					</td>
+					</th>
 				</tr>
-			}
-		</tbody>
-	</table>
-</div>
+			</thead>
+
+			<tbody>
+				@for (room of rooms(); track room.id) {
+					<tr>
+						<td>{{ room.id }}</td>
+						<td>{{ room.host }}</td>
+						<td>{{ room.game }}</td>
+						<td>{{ room.phase }}</td>
+						<td>{{ room.lastUpdate | date:'short':'':locale() }}</td>
+						<td class="actions">
+							<ion-button
+								[disabled]="loading()"
+								(click)="deleteRoom(room.id)"
+								fill="clear"
+								color="danger">
+								<ion-icon name="trash" />
+							</ion-button>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+
+	<div class="table-wrapper">
+		<table class="rooms-table">
+			<thead>
+				<tr>
+					<th>{{ 'ADMIN.ROOMS.ID' | translate }}</th>
+					<th>{{ 'ADMIN.ROOMS.GAME' | translate }}</th>
+					<th>{{ 'ADMIN.ROOMS.PHASE' | translate }}</th>
+					<th>{{ 'ADMIN.ROOMS.LAST_UPDATED' | translate }}</th>
+					<th class="actions">
+						<ion-button
+							[disabled]="loading()"
+							(click)="deleteAllGames()"
+							fill="clear"
+							color="danger">
+							<ion-icon name="trash" />
+						</ion-button>
+					</th>
+				</tr>
+			</thead>
+
+			<tbody>
+				@for (game of games(); track game) {
+					<tr [title]="game | json">
+						<td>{{ game.roomId }}</td>
+						<td>{{ game.gameId }}</td>
+						<td>{{ game.phase }}</td>
+						<td>{{ game.startedAt | date:'short':'':locale() }}</td>
+						<td class="actions">
+							<ion-button
+								[disabled]="loading()"
+								(click)="deleteGame(game)"
+								fill="clear"
+								color="danger">
+								<ion-icon name="trash" />
+							</ion-button>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
 </gg-refreshable-content>

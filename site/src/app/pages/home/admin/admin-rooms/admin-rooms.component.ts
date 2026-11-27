@@ -4,6 +4,7 @@ import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { ToastService, AdminService, UserService } from '@gandogames/services';
 import { RefreshableContentComponent } from '@gandogames/components';
 import { DatePipe } from '@angular/common';
+import { ModeratorGameState } from '@gandogames/shared/dto';
 
 @Component({
 	selector: 'gg-admin-rooms',
@@ -31,6 +32,16 @@ export class AdminRoomsComponent {
 		}
 	}));
 
+	public readonly games = computed(() => this.admin.games().map(game => {
+		const lastUpdate = (game as any)['lastUpdate'] || game.startedAt;
+		const gamePhase = (game as any)['gamePhase'];
+		return {
+			...game,
+			startedAt: new Date(lastUpdate),
+			phase: gamePhase,
+		}
+	}));
+
 	public ngOnInit(): void {
 		void this.fetchRooms();
 	}
@@ -48,6 +59,37 @@ export class AdminRoomsComponent {
 		try {
 			this.loading.set(true);
 			await this.admin.deleteRoom(roomId);
+		} finally {
+			this.loading.set(false);
+		}
+	}
+	
+	public async deleteGame(game: ModeratorGameState) {
+		try {
+			this.loading.set(true);
+			await this.admin.deleteGame(game);
+		} finally {
+			this.loading.set(false);
+		}
+	}
+
+	public async deleteAllRooms() {
+		try {
+			this.loading.set(true);
+			await Promise.all(
+				this.rooms().map(r => this.admin.deleteRoom(r.id))
+			);
+		} finally {
+			this.loading.set(false);
+		}
+	}
+
+	public async deleteAllGames() {
+		try {
+			this.loading.set(true);
+			await Promise.all(
+				this.games().map(g => this.admin.deleteGame(g))
+			);
 		} finally {
 			this.loading.set(false);
 		}

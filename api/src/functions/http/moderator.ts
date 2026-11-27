@@ -1,4 +1,4 @@
-import { PlayerRole, API, GAMES_CONFIG, GameId, GameState, RoomData, GamePlayer } from '@gandogames/shared/dto';
+import { PlayerRole, API, GAMES_CONFIG, GameId, GameState, RoomData, GamePlayer, ModeratorGameState } from '@gandogames/shared/dto';
 import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
 
 const moderatorRoles = ['moderator', 'admin'] as readonly PlayerRole[];
@@ -7,23 +7,24 @@ function ensureCallerPermissions(player: GamePlayer) {
 	if (!isModerator) throw new Error('Unauthorized');
 }
 
-
 async function roomList() {
 	const rooms = await PlayfabCtx.rooms.list();
-	return rooms
+	return Object.values(rooms)
 		.map(r => {
 			r.kickedPlayers = [];
 			r.chat = [];
 			return r as RoomData;
 		});
 }
+
 async function roomGamesList() {
 	const gamesIds = Object.keys(GAMES_CONFIG) as GameId[];
 	const roomGamesIds = gamesIds.filter(g => GAMES_CONFIG[g].category == 'room');
-	const games: GameState[] = [];
+	const games: ModeratorGameState[] = [];
 	for(const gameId of roomGamesIds) {
-		const arr = await PlayfabCtx.roomGame(gameId).list();
-		if (arr) games.push(...arr)
+		const list = await PlayfabCtx.roomGame(gameId).list();
+		if (list)
+			games.push(...Object.entries(list).map(([key, g]) => ({ roomId: key, gameId, ...g as GameState })));
 	}
 	return games;
 }
@@ -41,5 +42,13 @@ const moderatorRoomDeleteInner: InnerFunction<typeof API.moderator.rooms.delete>
 	return {rooms: await roomList(), games: await roomGamesList()};
 };
 
+const moderatorRoomGameDeleteInner: InnerFunction<typeof API.moderator.rooms.game_delete> = async (body, params, notifier, player) => {
+	ensureCallerPermissions(player);
+
+	await PlayfabCtx.roomGame(body.gameId).delete(params.roomId);
+	return {rooms: await roomList(), games: await roomGamesList()};
+};
+
 registerEndpoint(API.moderator.rooms.list, moderatorRoomListInner);
 registerEndpoint(API.moderator.rooms.delete, moderatorRoomDeleteInner);
+registerEndpoint(API.moderator.rooms.game_delete, moderatorRoomGameDeleteInner);

@@ -37,7 +37,7 @@ abstract class PlayFabEntity<T> {
 		return deserialized;
 	}
 
-	public abstract list(): Promise<T[] | null>;
+	public abstract list(): Promise<Record<string, T>>;
 	public abstract get(id: string): Promise<T | null>;
 	public abstract upsert(id: string, value: T): Promise<PlayFabServerModels.UpdateSharedGroupDataResult>;
 	public abstract delete(id: string): Promise<PlayFabServerModels.UpdateSharedGroupDataResult>;
@@ -67,16 +67,24 @@ class PlayFabSharedGroupEntity<T> extends PlayFabEntity<T> {
 		}
 	}
 
-	public async list(): Promise<T[]> {
+	public async list(): Promise<Record<string, T>> {
 		await this.init();
+
 		try {
 			const result = await pfPromise<PlayFabServerModels.GetSharedGroupDataResult>(
-				cb => PlayFabServer.GetSharedGroupData({ SharedGroupId: this.groupId }, cb),
+				cb => PlayFabServer.GetSharedGroupData({
+					SharedGroupId: this.groupId
+				}, cb),
 			);
-			const values = Object.values(result.Data ?? {});
-			return values.map(v => this.parse(v.Value)).filter(r => r != null);
-		} catch {
-			return [];
+
+			return Object.fromEntries(
+				Object.entries(result.Data ?? {})
+					.map(([key, value]) => [key, this.parse(value.Value)] as const)
+					.filter((entry): entry is [string, T] => entry[1] != null)
+			);
+		} catch (err) {
+			console.error(err);
+			throw err;
 		}
 	}
 
@@ -127,12 +135,18 @@ class PlayFabPlayerObjectEntity<T> extends PlayFabEntity<T> {
 		);
 	}
 
-	public async list() {
+	public async list(): Promise<Record<string, T>> {
 		try {
 			const result = await this.getObjects();
-			return Object.values(result?.Objects ?? {}).map(o => this.parse(o.DataObject)).filter(r => r != null);
-		} catch {
-			return null;
+
+			return Object.fromEntries(
+				Object.entries(result?.Objects ?? {})
+					.map(([key, value]) => [key, this.parse(value.DataObject)] as const)
+					.filter((entry): entry is [string, T] => entry[1] != null)
+			);
+		} catch (err) {
+			console.error(err);
+			throw err;
 		}
 	}
 

@@ -6,7 +6,7 @@ const DAYS = 1;
 const cleanerRoomsInner: InnerTimeFunction = async (_timer, notifier) => {
 	const rooms = await PlayfabCtx.rooms.list();
 	const twentyMinutesAgo = new Date(Date.now() - 20 * 60 * 1000);
-	const inactiveRooms = rooms.filter(r => r.lastUpdate < twentyMinutesAgo);
+	const inactiveRooms = Object.values(rooms).filter(r => r.lastUpdate < twentyMinutesAgo);
 	if (!inactiveRooms.length) return;
 
 	for (const room of inactiveRooms) {

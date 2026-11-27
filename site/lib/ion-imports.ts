@@ -1,3 +1,4 @@
+import { JsonPipe } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
 	IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonMenuButton, IonRouterOutlet, IonTitle, IonToolbar,
@@ -17,7 +18,7 @@ import { TranslatePipe } from '@ngx-translate/core';
  */
 export const BASE_IMPORTS = [
 	IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonLabel, IonMenuButton, IonTitle, IonToolbar,
-	TranslatePipe,
+	TranslatePipe, JsonPipe,
 ] as const;
 
 export const ROUTING_IMPORTS = [

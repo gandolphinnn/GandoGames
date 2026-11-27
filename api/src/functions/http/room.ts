@@ -25,7 +25,7 @@ const roomListInner: InnerFunction<typeof API.rooms.list> = async (_body, _param
 	const rooms = await PlayfabCtx.rooms.list();
 	const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
 
-	return rooms
+	return Object.values(rooms)
 		.filter(r =>
 			r.players.some(p => p.id === player.id) // Caller is in the room
 			|| (

@@ -1,5 +1,5 @@
 import type { AuthResponse, ChatSendRequest, FriendsListResponse, GameActionRequest,
-	GamePlayer, GameRequest, GameState, GuestLoginRequest,
+	GameId, GamePlayer, GameRequest, GameState, GuestLoginRequest,
 	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse, ProfileData, ProfileUpdateRequest,
 	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest } from '.';
 
@@ -113,6 +113,7 @@ export const API = {
 		rooms: {
 			list: endpoint<void, ModeratorRoomsListResponse>()('moderator_rooms_list', 'GET', 'moderator/rooms'),
 			delete: endpoint<void, ModeratorRoomsListResponse>()('moderator_rooms_delete', 'DELETE', 'moderator/rooms/{roomId}'),
+			game_delete: endpoint<{ gameId: GameId }, ModeratorRoomsListResponse>()('moderator_rooms_game_delete', 'POST', 'moderator/rooms/game/{roomId}'),
 		},
 	},
 	profile: {

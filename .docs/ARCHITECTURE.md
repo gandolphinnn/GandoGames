@@ -1,35 +1,20 @@
 # Architecture
 
 ```mermaid
-graph TD
-    Shared["shared/<br/>shared HTTP types"]
-
-    subgraph Site["site/ — Angular 20 + Ionic SPA"]
-        Pages["Pages<br/>room list · detail · play"]
-        Svcs["Services<br/>User · Room · Friend · SignalR · Backend"]
-        GamesUI["Games + widgets<br/>pankov · poker · lib/common/"]
-        Pages --> Svcs
-        Pages --> GamesUI
-    end
-
-    subgraph API["api/ — Azure Functions v4"]
-        Fns["HTTP functions<br/>auth · rooms · game · chat · profile · friends"]
-        DB["PlayfabCtx / mockPlayFab"]
-        Fns --> DB
-    end
-
-    SignalR["Azure SignalR<br/>serverless push"]
-    PlayFab["PlayFab<br/>auth · SharedGroups"]
-
-    Shared -.-> Site
-    Shared -.-> API
-    Svcs -->|"HTTPS /api"| Fns
-    Svcs <-->|WebSocket| SignalR
-    Fns -->|broadcast| SignalR
-    DB --> PlayFab
+flowchart LR
+    Shared["Shared DTOs and game types"] -.-> Site["Angular + Ionic"]
+    Shared -.-> API["Azure Functions"]
+    Site -->|"HTTP /api"| API
+    API -->|"Authentication and persistence"| PlayFab["PlayFab"]
+    API -->|"Events and group updates"| SignalR["Azure SignalR"]
+    SignalR -->|"Real-time events"| Site
+    API -->|"Per-room leases when configured"| Blob["Azure Blob Storage"]
 ```
 
-Notes:
-- Client → server is HTTPS `POST /api/...`; server → client updates are pushed over Azure SignalR (no polling).
-- The API is a stateless proxy: state lives in PlayFab SharedGroups via `PlayfabCtx`, swapped for an in-memory simulation when `MOCK_BACKEND=true`.
-- Games aren't routed — `RoomPlayComponent` mounts the component from the game's `GAME_REGISTRY` entry and drives it via inputs/outputs.
+The shared endpoint definitions in `shared/dto/endpoints.ts` describe request types, response types, methods and paths. Authentication endpoints return `{ player, sessionTicket }`. Authenticated requests send the ticket as `Authorization: Bearer …`, and the API resolves the caller through PlayFab.
+
+`PlayfabCtx` stores room metadata and room game states in PlayFab SharedGroups. Single-player state is stored as PlayFab player entity objects. Room mutations registered on routes with a `{roomId}` parameter are serialized using Azure Blob leases when storage is configured, or an in-process lock in local development without storage.
+
+Endpoint handlers queue SignalR messages through `InnerFunctionNotifier`. The site fetches the initial state over HTTP and receives subsequent updates via SignalR. Game state sent to a player comes from the game's `getPublicState` method.
+
+`RoomComponent` shows the lobby while the room is waiting and hosts `GameShellComponent` during play. `PlayComponent` hosts the same shell for single-player games. The shell mounts the component from `GAME_REGISTRY`, supplies its inputs, and handles its game action and reset outputs through `GameService`.

@@ -1,19 +1,9 @@
-## COMPONENTS
+# Pagine di gioco
 
-- games
-	lista di tutti i giochi con il redirect a 'play' per i singleplayer e a 'rooms' per i multiplayer
-- play
-	contiene il game-shell per i giochi singleplayer
-- room
-	contiene sempre la chat e permette l'apertura della 'access-modal'
-	contiene la lobby o il game-shell, dipende dallo stato del gioco
-- room-lobby
-	elenca i giocatori e permette l'apertura della 'invite-modal'
-- room-list
-	elenca le stanze e permette il redirect a '/rooms/new'
-- room-new
-	crea una nuova stanza
+- `GamesComponent` è il catalogo pubblico in `pages/games/`. Collega i giochi per un solo giocatore a `/play/:gameId` e quelli in stanza a `/rooms/list` con il filtro del gioco.
+- `PlayComponent` ospita `GameShellComponent` per il gioco in singolo.
+- `RoomComponent` gestisce la vista della stanza, la chat per i partecipanti e le impostazioni di accesso per l’host in attesa. Mostra `RoomLobbyComponent` in attesa e `GameShellComponent` durante la partita. La lobby elenca i giocatori e permette di aprire la finestra degli inviti.
+- `RoomListComponent` elenca le stanze e collega a `/rooms/new`. `RoomNewComponent` crea una stanza.
+- `GameShellComponent` carica lo stato iniziale, riceve gli aggiornamenti via SignalR, monta il componente del gioco e inoltra azioni e richieste di reset a `GameService`.
 
-- game-shell
-	gestisce la ricezione di aggiornamenti sul gamestate e l'invio di actions
-	crea il componente del gioco corrispondente
+Vedi anche le [route dell'applicazione](../../../../../.docs/ROUTES.md).

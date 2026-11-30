@@ -1,59 +1,22 @@
 # Structure
 
-## Monorepo layout
+| Path | Contents |
+|---|---|
+| `shared/dto/` | Endpoint definitions, request and response types, game configuration and shared constants |
+| `shared/games/` | Game-specific state types and common card definitions |
+| `site/src/app/` | Angular routes, pages, guards, services and shared application components |
+| `site/lib/games/` | Standalone components for Mastermind, Pankov and Poker |
+| `site/lib/common/` | Cards, chips and game-table widgets |
+| `site/lib/game-registry.ts` | Component contract, registry, translation keys and table variants |
+| `site/src/i18n/` | English and Italian translations |
+| `api/src/functions/` | HTTP endpoints and the scheduled cleaner |
+| `api/src/db/` | PlayFab authentication and persistence |
+| `api/src/games/` | Base game contract, factory and server-side game logic |
+| `api/src/lock.ts` | Per-room locking |
+| `.github/workflows/` | Build, test and deployment workflows |
 
-```
-GandoGames/
-├── shared/              # Shared HTTP-contract types (site + api), imported as @gandogames/shared/dto
-│   ├── index.ts         # Re-exports shared/dto/*
-│   └── dto/             # auth · room · game · signalr · friends · player-icons
-├── site/                # Angular 20 SPA (standalone components + Ionic)
-│   ├── src/app/
-│   │   ├── pages/       # Routed components (about, auth/*, home/*)
-│   │   ├── components/  # Shared UI (chat, toast, player-avatar, …)
-│   │   ├── services/    # Injectable services
-│   │   └── guards/      # authGuard / noAuthGuard
-│   └── lib/
-│       ├── games/       # Self-contained game packages (pankov, poker)
-│       ├── common/      # Reusable game widgets (french-card, chips, game-table, player-avatar)
-│       ├── game-registry.ts   # Game metadata, GameComponent interface + component registry
-│       └── player-icons.ts
-└── api/                 # Azure Functions v4 (TypeScript)
-    └── src/
-        ├── index.ts     # Barrel: register wrappers, pfPromise, PlayFab clients, SignalR bindings
-        ├── functions/   # http/ (one file per concern) + cron/
-        ├── db/          # PlayfabCtx (SharedGroup storage) + mockPlayFab (in-memory, MOCK_BACKEND)
-        └── games/       # Server-side game logic (Game.Factory, PankovGame, PokerGame)
-```
+The shared DTO entry point is `@gandogames/shared/dto`. The wildcard `@gandogames/shared/*` maps to game-specific modules in `shared/games/`. The site also maps `@gandogames/lib/*` to `site/lib/`.
 
-## API pattern
+`api/src/index.ts` provides `registerPublicEndpoint` and `registerEndpoint` for endpoints declared in `shared/dto/endpoints.ts`. It also provides `registerBaseEndpoint` for lower-level handlers such as SignalR negotiation, and `registerTimeFunction` for timer triggers.
 
-Each function file calls a register wrapper from `index.ts`:
-- `registerPublicFunction` — no auth
-- `registerFunction` — validates `sessionTicket` via PlayFab and injects the resolved `GamePlayer`
-- `registerBaseFunction` — raw handler with the SignalR output binding (used for `signalr/negotiate`)
-- `registerTimeFunction` — timer-triggered (cron)
-
-To broadcast real-time events, call the `InnerFunctionNotifier` methods inside a handler (e.g. `notifier.roomUpsert(room)`, `notifier.gameStateUpdatedForPlayer(...)`, `notifier.addToGroup(...)`). Queued messages are flushed to the SignalR output binding after a successful response.
-
-PlayFab access goes through `PlayfabCtx` (rooms + game state in SharedGroups) and the re-exported `PlayFabClient` / `PlayFabServer` / `PlayFabAdmin`. With `MOCK_BACKEND=true` those clients are swapped for an in-memory simulation (`db/mockPlayFab.ts`) so the API runs with no secrets — see the README.
-
-## Site services (`src/app/services/`)
-
-- `UserService` — `user` signal; login / register / guest / logout; session ticket persisted in `localStorage` (via `StorageService`); debounced profile updates
-- `BackendService` — HTTP wrapper: `get()`, `post()`
-- `RoomService` — `rooms` / `myRooms` / `browsableRooms` signals; CRUD methods; reacts to SignalR room events
-- `SignalRService` — `HubConnection` lifecycle; auto-connects when a user logs in; exposes `events` Subjects
-- `FriendService` — `friends` / `incoming` / `outgoing` signals + `pendingCount`; reacts to `friendRequest` / `friendsChanged`
-- `StorageService` — typed `localStorage` wrapper
-- `ToastService` — toasts and confirm prompts
-
-## Data flow
-
-```
-User action → RoomService.method() → BackendService.post() → Azure Function
-                                                                  ↓
-                                                  InnerFunctionNotifier broadcast
-                                                                  ↓
-                                              SignalRService.events → RoomService signal update
-```
+On the site, `BackendService` sends typed HTTP requests. `UserService`, `RoomService`, `GameService` and `FriendService` expose application operations. `SignalRService` manages the connection and publishes incoming events. `UrlService` builds navigation state, and `StorageService` wraps local storage.

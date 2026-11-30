@@ -1,26 +1,21 @@
 # Routes
 
-Defined in `site/src/app/app.routes.ts`, with the authenticated area lazy-loaded from `pages/home/home.routes.ts` and the room area from `pages/home/room/room.routes.ts`. All components are standalone and lazy-loaded.
+[Application routes](../site/src/app/app.routes.ts) lazy-load standalone pages. `HomeComponent` provides the authenticated shell and loads [its child routes](../site/src/app/pages/home/home.routes.ts).
 
-### Public
-- `/about` — project info
-- `/games` — list of all the games availables
+| Route | Access | Page |
+|---|---|---|
+| `/` | Public | Redirects to `/games` |
+| `/about` | Public | Project information |
+| `/games` | Public | Game catalog |
+| `/login` | Signed out | Login |
+| `/signup` | Signed out | Registration |
+| `/profile` | Signed in | Profile, preferences, logout and account deletion |
+| `/social` | Signed in | Friends and requests |
+| `/rooms/list` | Signed in | Active and browsable rooms, with a game filter |
+| `/rooms/new` | Signed in | Create a room |
+| `/room/:roomId` | Signed in | Room lobby and chat, with the game mounted during play |
+| `/play/:gameId` | Signed in | Single-player game |
+| `/admin/rooms` | Admin | Room administration |
+| `/admin/playground` | Admin | UI playground |
 
-### Auth — `noAuthGuard` (redirects to `/` if already logged in)
-- `/login`
-- `/signup`
-
-### Authenticated — `authGuard` (redirects to `/login?returnUrl=…` if not logged in)
-`HomeComponent` is the shell (renders an `ion-router-outlet`); the rest are its children:
-- `/` → redirects to `/games`
-- `/admin/rooms` — admin panel with a list of all the rooms
-- `/admin/playground` — admin panel with the old test/palette page
-- `/profile` — profile & preferences (icon, theme, language), logout, delete account
-- `/social` — friends list and requests
-- `/rooms` — room list (the caller's active rooms + browsable rooms, with a per-game filter)
-- `/play/local/:gameId` — play games that supports local
-- `/play/global/:gameId` — play in a single player game with global leaderboard
-- `/play/room/:roomId` — room detail: lobby while `waiting`, hosts the game while `playing`
-
-### Fallback
-- `**` → redirects to `/games`
+`authGuard` sends signed-out visitors to `/login?returnUrl=…`. `noAuthGuard` redirects signed-in visitors away from login and signup to `/games`. `adminGuard` also redirects signed-in non-admins to `/games`. The wildcard route redirects through `/` to `/games`.

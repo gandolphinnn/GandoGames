@@ -125,7 +125,9 @@
 		"PLAYER_COUNT_FIXED": "{{count}} giocatori",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} giocatori",
 		"MASTERMIND": {
-			"RULES": "Indovina quattro cifre da 1 a 6 in dieci tentativi. Le cifre possono ripetersi.",
+			"RULES": "Indovina quattro colori diversi in nove tentativi. Nero indica la posizione corretta, bianco un colore presente in un’altra posizione.",
+			"PICK": "Scegli i colori",
+			"UNDO": "Annulla ultimo",
 			"EXACT": "Posizione corretta",
 			"MISPLACED": "Posizione errata",
 			"GUESS": "Tentativo",

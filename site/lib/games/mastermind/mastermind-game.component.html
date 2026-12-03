@@ -1,14 +1,52 @@
+<div class="mastermind-page"><div class="game-container">
 <h2>Mastermind</h2>
 <p>{{ 'GAME.MASTERMIND.RULES' | translate }}</p>
-<ol>@for (turn of gameState().turns; track $index) {
-	<li>{{ turn.guess }} · {{ 'GAME.MASTERMIND.EXACT' | translate }} {{ turn.exact }} · {{ 'GAME.MASTERMIND.MISPLACED' | translate }} {{ turn.misplaced }}</li>
-}</ol>
+<div class="board">
+	@for (turn of gameState().turns; track $index) {
+		<div class="attempt-row completed">
+			<span class="attempt-number">{{ $index + 1 }}</span>
+			<div class="guess">@for (color of turn.guess; track $index) { <span class="peg" [class]="color" [title]="color"></span> }</div>
+			<div><span [title]="'GAME.MASTERMIND.EXACT' | translate">&#9679; {{ turn.result.blacks }}</span> <span [title]="'GAME.MASTERMIND.MISPLACED' | translate">&#9675; {{ turn.result.whites }}</span></div>
+		</div>
+	}
+</div>
 @if (gameState().phase === 'playing') {
-	<form (submit)="$event.preventDefault(); gameAction.emit({action: 'guess', data: guess.value}); guess.value = ''">
-		<label>{{ 'GAME.MASTERMIND.GUESS' | translate }} <input #guess required pattern="[1-6]{4}" maxlength="4" inputmode="numeric" autocomplete="off"></label>
-		<button [disabled]="loading()">{{ 'GAME.MASTERMIND.GUESS' | translate }}</button>
-	</form>
+<section class="controls">
+	<div class="palette-header">
+		<span class="section-label">{{ 'GAME.MASTERMIND.PICK' | translate }}</span>
+		<span class="selection-count">
+			{{ selectedColors.length }} / {{ CODE_LENGTH }}
+		</span>
+	</div>
+
+	<div class="current-guess">
+		@for (slot of feedbackSlots; track slot) {
+		<div class="peg" [class]="selectedColors[slot] ?? 'empty'"></div>
+		}
+	</div>
+
+	<div class="palette">
+		@for (color of COLORS; track color) {
+			<button class="color-option" [class]="color" [attr.aria-label]="color" [disabled]="selectedColors.length >= CODE_LENGTH || selectedColors.includes(color)"
+				(click)="selectColor(color)">
+			</button>
+		}
+	</div>
+
+	<div class="action-buttons">
+		<button class="reset-button" [disabled]="selectedColors.length === 0" (click)="removeLastColor()">
+			{{ 'GAME.MASTERMIND.UNDO' | translate }}
+		</button>
+
+		<button class="submit-button" [disabled]="loading() || selectedColors.length !== CODE_LENGTH"
+			(click)="submitAttempt()">
+			{{ 'GAME.MASTERMIND.GUESS' | translate }}
+		</button>
+	</div>
+</section>
 } @else {
-	<p>{{ gameState().winnerName || ('GAME.MASTERMIND.FINISHED' | translate) }} · {{ gameState().solution }}</p>
-	<button (click)="playAgain.emit()">{{ 'COMMON.PLAY_AGAIN' | translate }}</button>
+	<h3>{{ gameState().winnerName || ('GAME.MASTERMIND.FINISHED' | translate) }}</h3>
+	<div class="guess">@for (color of gameState().solution; track $index) { <span class="peg" [class]="color" [title]="color"></span> }</div>
+	<button class="submit-button" (click)="playAgain.emit()">{{ 'COMMON.PLAY_AGAIN' | translate }}</button>
 }
+</div></div>

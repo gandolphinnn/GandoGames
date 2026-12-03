@@ -125,7 +125,9 @@
 		"PLAYER_COUNT_FIXED": "{{count}} players",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} players",
 		"MASTERMIND": {
-			"RULES": "Guess four digits from 1 to 6 in ten attempts. Digits may repeat.",
+			"RULES": "Guess four different colors in nine attempts. Black means correct position, white means correct color in another position.",
+			"PICK": "Choose colors",
+			"UNDO": "Undo",
 			"EXACT": "Correct position",
 			"MISPLACED": "Wrong position",
 			"GUESS": "Guess",

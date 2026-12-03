@@ -1,2 +1,400 @@
 @use 'styles/variables' as *;
 @use 'styles/game' as *;
+
+:host {
+  --mm-bg: #10131d;
+  --mm-surface: #1a1f2d;
+  --mm-surface-light: #242b3b;
+  --mm-border: rgba(255, 255, 255, 0.08);
+  --mm-text: #f5f6fa;
+  --mm-muted: #9299aa;
+  display: block;
+}
+
+.mastermind-page {
+  --background: var(--mm-bg);
+  color: var(--mm-text);
+}
+
+.game-container {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 28px 20px 36px;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+
+  h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin: 5px 0;
+  }
+
+  p {
+    color: var(--mm-muted);
+    font-size: 13px;
+    margin: 0;
+  }
+}
+
+.eyebrow,
+.section-label {
+  color: var(--mm-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.attempt-counter {
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  text-align: center;
+
+  span {
+    display: block;
+    font-size: 9px;
+    color: var(--mm-muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  strong {
+    display: block;
+    font-size: 19px;
+    margin-top: 4px;
+  }
+}
+
+.secret-section {
+  background: linear-gradient(135deg, #242b3b, #1a1f2d);
+  border: 1px solid var(--mm-border);
+  border-radius: 18px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+
+  .secret-code {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin: 16px 0 12px;
+  }
+
+  .secret-peg {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #10131d;
+    border: 2px solid #444c5e;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, .6);
+  }
+
+  .secret-hint {
+    color: var(--mm-muted);
+    font-size: 11px;
+  }
+}
+
+.board {
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: 18px;
+  padding: 16px 14px;
+}
+
+.board-header {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mm-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 0 12px 12px 34px;
+}
+
+.attempt-row {
+  display: grid;
+  grid-template-columns: 24px 1fr 54px;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.current {
+    background: rgba(119, 105, 255, 0.12);
+    border: 1px solid rgba(119, 105, 255, 0.45);
+
+    .attempt-number {
+      color: #a99eff;
+      font-weight: 800;
+    }
+  }
+
+  &.disabled {
+    opacity: .35;
+  }
+
+  &.completed {
+    background: rgba(255, 255, 255, 0.015);
+  }
+}
+
+.attempt-number {
+  color: var(--mm-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.guess {
+  display: flex;
+  justify-content: center;
+  gap: clamp(7px, 3vw, 13px);
+}
+
+.peg {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  position: relative;
+  box-shadow:
+    inset 0 -3px 5px rgba(0, 0, 0, .2),
+    0 2px 4px rgba(0, 0, 0, .2);
+
+  &.empty {
+    background: #111520;
+    border: 2px solid #343b4c;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5);
+  }
+}
+
+.red {
+  background: #ff5964;
+}
+
+.blue {
+  background: #4c9aff;
+}
+
+.green {
+  background: #3ed6a1;
+}
+
+.yellow {
+  background: #ffd166;
+}
+
+.purple {
+  background: #a78bfa;
+}
+
+.cyan {
+  background: #39cddd;
+}
+
+.feedback {
+  display: grid;
+  grid-template-columns: repeat(2, 8px);
+  justify-content: center;
+  gap: 4px;
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #343b4c;
+    display: block;
+
+    &.black {
+      background: #fff;
+      box-shadow: 0 0 3px rgba(255, 255, 255, .4);
+    }
+
+    &.white {
+      background: transparent;
+      border: 1.5px solid #fff;
+    }
+  }
+}
+
+.controls {
+  margin-top: 22px;
+  padding: 18px;
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: 18px;
+}
+
+.palette-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.selection-count {
+  color: var(--mm-muted);
+  font-size: 11px;
+}
+
+.palette {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 5px 0 20px;
+}
+
+.color-option {
+  width: 39px;
+  height: 39px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s;
+  box-shadow:
+    inset 0 -4px 6px rgba(0, 0, 0, .18),
+    0 3px 8px rgba(0, 0, 0, .2);
+
+  &:active {
+    transform: scale(.9);
+  }
+
+  &:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+
+  button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.reset-button {
+  flex: 1;
+  background: var(--mm-surface-light);
+  color: var(--mm-text);
+  border: 1px solid var(--mm-border);
+}
+
+.submit-button {
+  flex: 2;
+  background: #7968f5;
+  color: white;
+  border: none;
+
+  &:active {
+    background: #6554df;
+  }
+}
+
+.game-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px 4px;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--mm-muted);
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  ion-icon {
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .game-container {
+    padding: 20px 12px;
+  }
+
+  .peg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .attempt-row {
+    grid-template-columns: 20px 1fr 42px;
+    gap: 6px;
+    padding-inline: 7px;
+  }
+
+  .guess {
+    gap: 7px;
+  }
+
+  .color-option {
+    width: 34px;
+    height: 34px;
+  }
+}
+.current-guess {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 0 24px;
+
+  .peg {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+  }
+
+  .empty {
+    background: #111520;
+    border: 2px dashed #454d60;
+    box-shadow: none;
+  }
+}
+
+.color-option {
+  &.red { background: #ff5964; }
+  &.blue { background: #4c9aff; }
+  &.green { background: #3ed6a1; }
+  &.yellow { background: #ffd166; }
+  &.purple { background: #a78bfa; }
+  &.cyan { background: #39cddd; }
+
+  &:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+  }
+}
+
+.action-buttons {
+  button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+  }
+}

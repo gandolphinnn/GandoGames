@@ -69,11 +69,11 @@ describe('BackendService', () => {
 		});
 
 		it('sends QUERY reads with their JSON body', async () => {
-			const promise = service.call(API.game.state, { params: { gameId: 'pankov' }, body: { roomId: 'R1' } });
+			const promise = service.call(API.game.state, { body: { gameId: 'pankov', roomId: 'R1' } });
 
-			const req = httpMock.expectOne(`${API_BASE}/game/pankov/state`);
+			const req = httpMock.expectOne(`${API_BASE}/game/state`);
 			expect(req.request.method).toBe('QUERY');
-			expect(req.request.body).toEqual({ roomId: 'R1' });
+			expect(req.request.body).toEqual({ gameId: 'pankov', roomId: 'R1' });
 			req.flush(null);
 
 			await promise;

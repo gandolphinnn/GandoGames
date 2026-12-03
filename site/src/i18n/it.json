@@ -125,6 +125,11 @@
 		"PLAYER_COUNT_FIXED": "{{count}} giocatori",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} giocatori",
 		"MASTERMIND": {
+			"RULES": "Indovina quattro cifre da 1 a 6 in dieci tentativi. Le cifre possono ripetersi.",
+			"EXACT": "Posizione corretta",
+			"MISPLACED": "Posizione errata",
+			"GUESS": "Tentativo",
+			"FINISHED": "Partita terminata",
 			"TITLE": "Mastermind",
 			"DESCRIPTION": "Indovina la combinazione di colori"
 		},

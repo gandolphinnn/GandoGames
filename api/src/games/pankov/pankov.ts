@@ -23,17 +23,44 @@ export class PankovGame extends Game<PankovGameState> {
 		this.botAction();
 	}
 
+	public override removePlayer(id: string): void {
+		const s = this.state;
+		const index = s.players.findIndex(p => p.id === id);
+		if (index < 0) return;
+		const currentLeft = s.currentPlayerIndex === index;
+		super.removePlayer(id);
+		const alive = s.players.filter(p => p.lives > 0);
+		if (alive.length <= 1) {
+			s.gamePhase = 'game-over';
+			s.winnerName = alive[0]?.name;
+			return;
+		}
+		if (s.previousTurn?.playerIndex === index || s.revealResult?.loserIndex === index || (currentLeft && s.gamePhase === 'rolled')) {
+			s.previousTurn = null;
+			s.currentRoll = null;
+			s.revealResult = undefined;
+			s.pankovStreak = 0;
+			s.gamePhase = 'turn-start';
+		}
+		if (s.previousTurn && s.previousTurn.playerIndex > index) s.previousTurn.playerIndex--;
+		if (s.revealResult && s.revealResult.loserIndex > index) s.revealResult.loserIndex--;
+		if (currentLeft && s.players[s.currentPlayerIndex].lives <= 0) s.currentPlayerIndex = this.nextAliveIndex(s.currentPlayerIndex);
+		if (s.gamePhase === 'turn-start') this.botAction();
+	}
+
 	public override getPublicState(playerId: string): PankovGameState {
+		if (!this.state.players) throw new Error('Game not initialized');
 		const currentPlayer = this.state.players[this.state.currentPlayerIndex];
 		const state: PankovGameState = {
 			...this.state,
 			currentRoll: currentPlayer?.id === playerId ? this.state.currentRoll : null,
 		};
-		if (state.previousTurn) state.previousTurn.actualRoll = null;
+		if (state.previousTurn) state.previousTurn = { ...state.previousTurn, actualRoll: null };
 		return state;
 	}
 
 	public override action(player: GamePlayer, action: string, data: any): PankovGameState {
+		if (!this.state.players) throw new Error('Game not initialized');
 		if (action === 'roll') return this.applyRoll(player.id);
 		if (action === 'declare') return this.applyDeclare(player.id, data?.declaration as RollValue);
 		if (action === 'challenge') return this.applyChallenge(player.id);

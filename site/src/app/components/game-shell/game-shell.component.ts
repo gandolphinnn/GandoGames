@@ -89,7 +89,7 @@ export class GameShellComponent {
 		this.signalR.events.gameStateUpdated
 			.pipe(takeUntilDestroyed(this.destroyRef))
 			.subscribe(({ roomId, state }) => {
-				if (roomId === this.roomId()) {
+				if ((roomId ?? undefined) === this.roomId()) {
 					this.gameState.set(state);
 				}
 			});
@@ -99,26 +99,29 @@ export class GameShellComponent {
 			this.roomId()
 		);
 
-		this.gameState.set(state);
+		if (this.gameState() === null) this.gameState.set(state);
 	}
 
 	private async sendAction(action: string, data?: unknown): Promise<void> {
 		this.loading.set(true);
 
 		try {
-			await this.gameService.gameAction(
+			const before = this.gameState();
+			const next = await this.gameService.gameAction(
 				this.gameId(),
 				action,
 				data,
 				this.roomId()
 			);
+			if (next && this.gameState() === before) this.gameState.set(next);
 		} finally {
 			this.loading.set(false);
 		}
 	}
 
 	private async playAgain(): Promise<void> {
-		await this.gameService.reset(this.gameId(), this.roomId());
-		// TODO: probably do something with the room
+		const before = this.gameState();
+		const next = await this.gameService.reset(this.gameId(), this.roomId());
+		if (this.gameState() === before) this.gameState.set(next);
 	}
 }

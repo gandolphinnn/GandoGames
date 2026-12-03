@@ -1,4 +1,5 @@
-import { PlayFabData, PlayFabServer } from "playfab-sdk";
+import { PlayerObjectsCtx } from "./playerObjects";
+import { PlayFabServer } from "playfab-sdk";
 import { pfPromise } from "..";
 import { GameState, GameId, RoomData, GAMES_CONFIG } from "@gandogames/shared/dto";
 
@@ -26,8 +27,8 @@ abstract class PlayFabEntity<T> {
 	) {
 	}
 
-	protected parse(raw: string | undefined): T | null {
-		const deserialized = raw ? JSON.parse(raw, (_key, value) => {
+	protected parse(raw: unknown): T | null {
+		const deserialized = raw ? JSON.parse(typeof raw === 'string' ? raw : JSON.stringify(raw), (_key, value) => {
 			if (typeof value === 'string' && DATE_REGEX.test(value))
 				return new Date(value);
 			return value;
@@ -130,9 +131,7 @@ class PlayFabPlayerObjectEntity<T> extends PlayFabEntity<T> {
 	}
 
 	private async getObjects() {
-		return await pfPromise<PlayFabDataModels.GetObjectsResponse>(
-			cb => PlayFabData.GetObjects({ Entity: this.entity }, cb),
-		);
+		return PlayerObjectsCtx.get({ Entity: this.entity });
 	}
 
 	public async list(): Promise<Record<string, T>> {
@@ -151,32 +150,24 @@ class PlayFabPlayerObjectEntity<T> extends PlayFabEntity<T> {
 	}
 
 	public async get(id: GameId): Promise<T | null> {
-		try {
-			const result = await this.getObjects();
-			return this.parse(result?.Objects?.[id]?.DataObject);
-		} catch {
-			return null;
-		}
+		const result = await this.getObjects();
+		return this.parse(result?.Objects?.[id]?.DataObject);
 	}
 
 	public async upsert(id: GameId, value: T): Promise<PlayFabServerModels.UpdateSharedGroupDataResult> {
 		this.hooks.forEach(async h => h.beforeUpsert?.(id, value));
 
-		return await pfPromise<PlayFabDataModels.SetObjectsResponse>(
-			cb => PlayFabData.SetObjects({
-				Entity: this.entity,
-				Objects: [{ ObjectName: id, DataObject: value }],
-			}, cb),
-		);
+		return PlayerObjectsCtx.set({
+			Entity: this.entity,
+			Objects: [{ ObjectName: id, DataObject: value }],
+		});
 	}
 
 	public async delete(id: GameId): Promise<PlayFabServerModels.UpdateSharedGroupDataResult> {
-		return await pfPromise<PlayFabDataModels.SetObjectsResponse>(
-			cb => PlayFabData.SetObjects({
-				Entity: this.entity,
-				Objects: [{ ObjectName: id, DeleteObject: true }],
-			}, cb),
-		);
+		return PlayerObjectsCtx.set({
+			Entity: this.entity,
+			Objects: [{ ObjectName: id, DeleteObject: true }],
+		});
 	}
 }
 

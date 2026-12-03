@@ -92,19 +92,20 @@ const roomLeaveInner: InnerFunction<typeof API.rooms.leave> = async (_body, para
 	if (room.hostId == player.id) {
 		room.hostId = nonBotPlayers[0].id;
 	}
-	await PlayfabCtx.rooms.upsert(room.id, room);
-
 	if (room.phase === 'playing') {
-		const gameState = await PlayfabCtx.roomGame(room.gameId).get(room.id);
-		if (!gameState || !room) throw new Error('Game not found');
-
-		const game = Game.Factory(room.gameId, gameState);
-		gameState.players = gameState.players.filter(p => p.id !== player.id);
-		gameState.currentPlayerIndex = gameState.currentPlayerIndex % gameState.players.length;
-		
-		await PlayfabCtx.roomGame(room.gameId).upsert(room.id, gameState);
-		notifier.gameStateUpdatedForAll(room, game);
+		const store = PlayfabCtx.roomGame(room.gameId);
+		if (room.players.length < GAMES_CONFIG[room.gameId].minPlayers) {
+			room.phase = 'waiting';
+		} else {
+			const state = await store.get(room.id);
+			if (!state) throw new Error('Game not found');
+			const game = Game.Factory(room.gameId, state);
+			game.removePlayer(player.id);
+			await store.upsert(room.id, game.state);
+			notifier.gameStateUpdatedForAll(room, game);
+		}
 	}
+	await PlayfabCtx.rooms.upsert(room.id, room);
 	notifier.roomUpsert(room);
 };
 

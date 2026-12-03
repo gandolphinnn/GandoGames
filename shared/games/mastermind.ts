@@ -1,17 +1,12 @@
-import { GamePlayer, GameState } from "../dto";
+import type { GameState } from '../dto';
 
-// TODO
-export type Colors =
-'';
-
-export type MastermindGuess = number
-export type MastermindScore = number
-
+export const MAX_ATTEMPTS = 10;
 export interface MastermindTurn {
-	guess: MastermindGuess;
-	score: MastermindScore;
+	guess: string;
+	exact: number;
+	misplaced: number;
 }
-
-export interface MastermindGameState extends GameState<GamePlayer> {
+export interface MastermindGameState extends GameState {
 	turns: MastermindTurn[];
+	solution?: string;
 }

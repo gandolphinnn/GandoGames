@@ -1,1 +1,14 @@
-Mastermind
+<h2>Mastermind</h2>
+<p>{{ 'GAME.MASTERMIND.RULES' | translate }}</p>
+<ol>@for (turn of gameState().turns; track $index) {
+	<li>{{ turn.guess }} · {{ 'GAME.MASTERMIND.EXACT' | translate }} {{ turn.exact }} · {{ 'GAME.MASTERMIND.MISPLACED' | translate }} {{ turn.misplaced }}</li>
+}</ol>
+@if (gameState().phase === 'playing') {
+	<form (submit)="$event.preventDefault(); gameAction.emit({action: 'guess', data: guess.value}); guess.value = ''">
+		<label>{{ 'GAME.MASTERMIND.GUESS' | translate }} <input #guess required pattern="[1-6]{4}" maxlength="4" inputmode="numeric" autocomplete="off"></label>
+		<button [disabled]="loading()">{{ 'GAME.MASTERMIND.GUESS' | translate }}</button>
+	</form>
+} @else {
+	<p>{{ gameState().winnerName || ('GAME.MASTERMIND.FINISHED' | translate) }} · {{ gameState().solution }}</p>
+	<button (click)="playAgain.emit()">{{ 'COMMON.PLAY_AGAIN' | translate }}</button>
+}

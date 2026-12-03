@@ -10,6 +10,15 @@ export abstract class Game<TState extends GameState = GameState> {
 	public abstract getPublicState(requestingPlayerId: string): TState;
 	public abstract action(player: GamePlayer, action: string, data: any): TState;
 
+	public removePlayer(id: string): void {
+		const state = this.state;
+		const index = state.players.findIndex(p => p.id === id);
+		if (index < 0) return;
+		state.players.splice(index, 1);
+		if (index < state.currentPlayerIndex) state.currentPlayerIndex--;
+		if (state.currentPlayerIndex >= state.players.length) state.currentPlayerIndex = 0;
+	}
+
 	protected shouldBotPlay() {
 		const state = this.state!;
 		const supportsBots = GAMES_CONFIG[this.name].supportsBots;

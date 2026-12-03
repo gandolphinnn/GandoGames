@@ -125,6 +125,11 @@
 		"PLAYER_COUNT_FIXED": "{{count}} players",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} players",
 		"MASTERMIND": {
+			"RULES": "Guess four digits from 1 to 6 in ten attempts. Digits may repeat.",
+			"EXACT": "Correct position",
+			"MISPLACED": "Wrong position",
+			"GUESS": "Guess",
+			"FINISHED": "Game over",
 			"TITLE": "Mastermind",
 			"DESCRIPTION": "Guess the color combination"
 		},

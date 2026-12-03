@@ -35,6 +35,20 @@ export class PokerGame extends Game<PokerGameState> {
 		this.startNewHand();
 	}
 
+	public override removePlayer(id: string): void {
+		const s = this.state;
+		const index = s.players.findIndex(p => p.id === id);
+		if (index < 0) return;
+		const betting = s.gamePhase !== 'showdown' && s.gamePhase !== 'game-over';
+		if (betting) {
+			s.players[index].folded = true;
+			if (index === s.currentPlayerIndex || s.players.filter(p => !p.folded).length === 1)
+				this.advanceAfterAction();
+		}
+		super.removePlayer(id);
+		if (index <= s.dealerIndex) s.dealerIndex = (s.dealerIndex - 1 + s.players.length) % s.players.length;
+	}
+
 	public override getPublicState(playerId: string): PokerGameState {
 		// Hole cards are revealed only at a *contested* showdown (more than one player still in).
 		// An uncontested win — everyone else folded — is taken without showing, so the lone winner's

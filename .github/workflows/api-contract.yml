@@ -1,0 +1,31 @@
+name: Verify API contract
+on:
+  pull_request:
+    paths:
+      - 'api-cs/**'
+      - 'shared/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - '.github/workflows/api-contract.yml'
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm install --global azure-functions-core-tools@4
+      - run: npm run export:api
+      - run: npm run generate:api
+      - run: git diff --exit-code -- api-cs/openapi.json shared/dto/generated
+      - run: npm ci --prefix api
+      - run: npm run build --prefix api
+      - run: npm ci --prefix site
+      - run: npm run build --prefix site

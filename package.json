@@ -5,6 +5,11 @@
 		"start-api": "npm --prefix api start",
 		"start-site": "npm --prefix site start",
 		"publish-live": "git checkout master && git merge develop --no-edit -X theirs && git push origin master && git checkout develop",
-		"publish-staging": "git checkout staging && git merge develop --no-edit -X theirs && git push origin staging && git checkout develop"
+		"publish-staging": "git checkout staging && git merge develop --no-edit -X theirs && git push origin staging && git checkout develop",
+		"generate:api": "node scripts/generate-api.mjs",
+		"export:api": "pwsh -NoProfile -File scripts/export-openapi.ps1"
+	},
+	"devDependencies": {
+		"openapi-typescript": "7.13.0"
 	}
 }

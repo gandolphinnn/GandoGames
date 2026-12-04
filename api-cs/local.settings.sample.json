@@ -1,9 +1,0 @@
-{
-  "IsEncrypted": false,
-  "Values": {
-    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
-    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
-    "PLAYFAB_TITLE_ID": "",
-    "PLAYFAB_SECRET_KEY": ""
-  }
-}

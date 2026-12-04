@@ -1,47 +1,16 @@
-import { LangCode } from "./languages";
+import type { components } from './generated/schema';
 
-export type Theme = 'dark' | 'light';
-export type IconType = 'profile'| 'luck' | 'cookie' | 'paw' | 'pizza' | 'bot';
+type Schemas = components['schemas'];
 
-export interface LoginRequest {
-	email: string;
-	password: string;
-}
+export type GamePlayer = Schemas['gamePlayer'];
+export type LoginRequest = Schemas['loginRequest'];
+export type RegisterRequest = Schemas['registerRequest'];
+export type GuestLoginRequest = Schemas['guestLoginRequest'];
+export type AuthResponse = Schemas['authResponse'];
 
-export interface RegisterRequest {
-	email: string;
-	password: string;
-	username: string;
-}
-
-export interface GuestLoginRequest {
-	customId: string;
-}
-
-export type PlayerType = 'guest' | 'user' | 'bot';
-export type PlayerRole = 'admin' | 'moderator' | '';
-
-/** Profile preferences data */
-export interface ProfileData {
-	theme: Theme;
-	icon: IconType;
-	language: LangCode;
-}
-
-export interface GamePlayer extends ProfileData {
-	/** Master player account ID */
-	id: string;
-	/** Title player account ID */
-	entityId: string;
-	name: string;
-	role: PlayerRole;
-	type: PlayerType;
-}
-
-export interface AuthResponse {
-	player: GamePlayer;
-	sessionTicket: string;
-}
-
-/** Partial profile update — only the provided fields change. */
+export type Theme = GamePlayer['theme'];
+export type IconType = GamePlayer['icon'];
+export type PlayerType = GamePlayer['type'];
+export type PlayerRole = GamePlayer['role'];
+export type ProfileData = Pick<GamePlayer, 'theme' | 'icon' | 'language'>;
 export type ProfileUpdateRequest = Partial<ProfileData>;

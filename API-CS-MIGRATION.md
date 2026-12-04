@@ -1,13 +1,27 @@
 # Migrazione dell’API in C#
 
+## PROBLEMA
+
+Non ho ancora trovato una soluzione a come gestire tutte le costanti e le funzioni presenti in shared/games.
+Per il momento la migrazione viene sospesa
+
 ## Obiettivo
 
 Mantenere gli URL pubblici sotto `/api` e i trigger HTTP di Azure Functions. Usare un worker .NET isolato con tre responsabilità distinte: le Function traducono HTTP in chiamate applicative, i servizi applicano le regole di stanze e partite, gli adattatori comunicano con PlayFab, SignalR e Azure Storage. Il timer di pulizia resta un ingresso separato. Questa divisione permette anche un futuro passaggio ad ASP.NET Core. [Worker .NET isolato](https://learn.microsoft.com/azure/azure-functions/dotnet-isolated-process-guide)
 
 ## Dal contratto C# al client TypeScript
 
-1. Definire request e response come `record` C#. Per ogni Function dichiarare metodo, route, parametri, autenticazione, risposte ed errori. Usare identificatori stabili come `auth_login` e `rooms_join`. Esportare il documento OpenAPI durante la build. Swagger UI può renderlo consultabile agli sviluppatori. [OpenAPI per Azure Functions](https://learn.microsoft.com/azure/azure-functions/openapi-apim-integrate-visual-studio?tabs=isolated-process)
-2. Generare da quel documento un modulo TypeScript indipendente dal framework. Deve contenere i tipi **e** i valori usati durante l’esecuzione: per esempio, `API.rooms.join` conserva metodo e percorso. Per i tipi si può usare `openapi-typescript`; un piccolo generatore dei descrittori può associare ogni operazione ai tipi generati. Entrambe le uscite devono derivare dallo stesso documento. [Contratto corrente](shared/dto/endpoints.ts) · [openapi-typescript](https://openapi-ts.dev/introduction)
+1. Per `alive` e `auth` modificare i record in [Contracts.cs](api-cs/Contracts.cs) e le annotazioni in [HttpFunctions.cs](api-cs/HttpFunctions.cs). Mantenere stabile l’operationId. Il documento OpenAPI espone obbligatorietà e valori ammessi dei campi.
+2. Dalla radice del repository eseguire i comandi seguenti su Windows con PowerShell 7, .NET 10, Functions Core Tools v4 e Node 22. L’esportazione compila il progetto e avvia temporaneamente un host HTTP sulla porta 7186. La sola generazione può essere eseguita anche offline dopo aver installato le dipendenze.
+
+   ```sh
+   npm ci
+   npm run export:api
+   npm run generate:api
+   ```
+
+   Versionare [openapi.json](api-cs/openapi.json), i [tipi generati](shared/dto/generated/schema.ts) e i [descrittori runtime](shared/dto/generated/endpoints.ts). Il [registro pubblico](shared/dto/endpoints.ts) combina le operazioni generate con quelle ancora gestite da Node. Per esempio, `backend.call(API.auth.login, { body: { email, password } })` inferisce la risposta di successo. Quando si migra parte di un gruppo come `rooms`, unire le sue voci generate a quelle manuali dentro il gruppo. Il [workflow](.github/workflows/api-contract.yml) rigenera i file e compila API e sito.
+
 3. Conservare nel trasporto la gestione di ticket Bearer, errori e host di fallback. Verificare che un retry dopo una risposta persa non duplichi una mossa. Confrontare il JSON reale: nomi camelCase, enum stringa, date, campi opzionali o nulli, risposte vuote e corpo degli errori. [Client attuale](site/src/app/services/backend.service.ts)
 4. Definire separatamente i payload degli eventi SignalR e verificarli su entrambi i client. Per i valori oggi condivisi a runtime, decidere chi li aggiorna. Un endpoint catalogo può esporre limiti dei giocatori, categoria e supporto ai bot. Icone, traduzioni e componenti restano nel registro della UI. [Configurazione giochi](shared/dto/game_config.ts)
 

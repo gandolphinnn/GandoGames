@@ -24,7 +24,7 @@ export class UserService {
 
 	public readonly theme = computed(() => this._preview()?.theme ?? this.user()?.player.theme ?? 'dark');
 	public readonly isDarkTheme = computed(() => this.theme() !== 'light');
-	public readonly language = computed(() => this._preview()?.language ?? this.user()?.player.language ?? 'en');
+	public readonly language = computed(() => this._preview()?.language ?? this.user()?.player.language ?? this.deviceLanguage());
 	public readonly locale = computed(() => LANGUAGES.find(l => l.value === this.language())?.locale ?? 'en-US');
 
 	/** The player as it looks with the pending preview applied — what the profile UI renders. */
@@ -47,7 +47,11 @@ export class UserService {
 	//#region Init
 	constructor() {
 		effect(() => this.applyThemeToDom(this.theme()));
-		effect(() => this.translate.use(this.language()));
+		effect(() => {
+			const language = this.language();
+			document.documentElement.lang = language;
+			this.translate.use(language);
+		});
 	}
 
 	public async init(): Promise<void> {
@@ -141,6 +145,15 @@ export class UserService {
 		// so the two never diverge (e.g. a guest restored via /auth/check stays a guest).
 		this._user.set(response);
 		this.storage.setString('sessionTicket', response.sessionTicket);
+	}
+
+	private deviceLanguage() {
+		const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+		for (const tag of preferred) {
+			const language = LANGUAGES.find(option => option.value === tag.toLowerCase().split('-')[0]);
+			if (language) return language.value;
+		}
+		return 'en';
 	}
 
 	private applyThemeToDom(theme: Theme): void {

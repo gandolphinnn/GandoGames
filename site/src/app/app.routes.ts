@@ -4,13 +4,13 @@ import { noAuthGuard } from './guards/no-auth.guard';
 
 export const routes: Routes = [
 	{
-		path: 'about',
-		loadComponent: () => import('./pages/about/about.component').then((m) => m.AboutComponent),
-	},
-	{
 		path: '',
 		pathMatch: 'full',
-		redirectTo: 'games',
+		loadComponent: () => import('./pages/welcome/welcome.component').then((m) => m.WelcomeComponent),
+	},
+	{
+		path: 'about',
+		loadComponent: () => import('./pages/about/about.component').then((m) => m.AboutComponent),
 	},
 	{
 		path: 'games',

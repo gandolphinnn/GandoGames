@@ -1,4 +1,10 @@
 {
+	"WELCOME": {
+		"TITLE": "Welcome to the games lounge",
+		"RETURNING": "Welcome back, {{name}}!",
+		"DESCRIPTION": "GandoGames is an online games lounge. Join a table with other players or pick a game to play on your own.",
+		"GAMES": "Explore games"
+	},
 	"COMMON": {
 		"YES": "Yes",
 		"NO": "No",

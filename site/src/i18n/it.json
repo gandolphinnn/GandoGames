@@ -1,4 +1,10 @@
 {
+	"WELCOME": {
+		"TITLE": "Benvenuto in ludoteca",
+		"RETURNING": "Bentornato, {{name}}!",
+		"DESCRIPTION": "GandoGames è una ludoteca online. Siediti a un tavolo con altri giocatori oppure scegli un gioco da provare in solitaria.",
+		"GAMES": "Esplora i giochi"
+	},
 	"COMMON": {
 		"YES": "Sì",
 		"NO": "No",

@@ -24,7 +24,6 @@ export const appConfig: ApplicationConfig = {
 		provideHttpClient(withXhr()),
 		provideIonicAngular(),
 		provideTranslateService({
-			lang: 'en',
 			fallbackLang: 'en',
 			loader: StaticTranslateLoader,
 		}),

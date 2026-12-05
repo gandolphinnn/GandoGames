@@ -104,6 +104,12 @@
 		"REQUEST_SENT": "Richiesta di amicizia inviata a {{name}}"
 	},
 	"GAMES": {
+		"CLUB": "Club di mezzanotte",
+		"TABLES": "Giochi da tavolo",
+		"SOLO": "Gioca in solitaria",
+		"OPEN_TABLE": "Entra al tavolo",
+		"BROWSE_POKER": "Esplora i tavoli di poker",
+		"BROWSE": "Vedi i tavoli",
 		"TITLE": "Giochi"
 	},
 	"ROOM_LIST": {

@@ -104,6 +104,12 @@
 		"REQUEST_SENT": "Friend request sent to {{name}}"
 	},
 	"GAMES": {
+		"CLUB": "Midnight Club",
+		"TABLES": "Table games",
+		"SOLO": "Play solo",
+		"OPEN_TABLE": "Enter the table",
+		"BROWSE_POKER": "Browse poker tables",
+		"BROWSE": "Browse tables",
 		"TITLE": "Games"
 	},
 	"ROOM_LIST": {

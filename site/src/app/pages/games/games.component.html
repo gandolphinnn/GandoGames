@@ -8,22 +8,20 @@
 </ion-header>
 
 <gg-refreshable-content [fullscreen]="true" [onRefresh]="fetchGames">
-	<div class="games-page">
-		<div class="game-list-wrap">
-			<ul class="game-list">
-				@for (game of gameService.allGames; track game.id) {
-					<li class="game-card">
-						<div class="game-card-info">
-							<i [class]="game.icon"></i>
-							<span class="game-card-game">
-								{{ game.title | translate }}
-							</span>
-							<span class="game-card-players-list">{{ game.description | translate }}</span>
-							<ion-button class="game-card-action" (click)="play(game.id)">PLAY</ion-button>
-						</div>
-					</li>
-				}
-			</ul>
-		</div>
-	</div>
+	<ul class="game-list">
+		@for (game of gameService.allGames; track game.id) {
+			<li>
+				<button type="button" class="game-card" (click)="play(game.id)"
+					[attr.aria-labelledby]="'play-' + game.id + ' title-' + game.id"
+					[attr.aria-describedby]="'description-' + game.id">
+					<span class="game-icon" aria-hidden="true"><i [class]="game.icon"></i></span>
+					<span class="game-title" [id]="'title-' + game.id">{{ game.title | translate }}</span>
+					<span class="game-description" [id]="'description-' + game.id">{{ game.description | translate }}</span>
+					<span class="game-action" [id]="'play-' + game.id">
+						{{ 'MENU.PLAY' | translate }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+					</span>
+				</button>
+			</li>
+		}
+	</ul>
 </gg-refreshable-content>

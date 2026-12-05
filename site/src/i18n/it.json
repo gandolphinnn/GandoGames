@@ -256,6 +256,8 @@
 		"VALUE_PAIR": "Coppia di {{n}}"
 	},
 	"POKER": {
+		"SHOW_CHIPS": "Mostra in fiches",
+		"SHOW_BB": "Mostra in grandi bui",
 		"BIG_BLIND": "Big blind {{amount}}",
 		"BLINDS_UP_NEXT": "Bui su alla prossima mano",
 		"POT": "Piatto: {{amount}}",
@@ -266,6 +268,8 @@
 		"FOLD": "Fold",
 		"CHECK": "Check",
 		"CALL": "Call {{amount}}",
+		"POT_PRESET": "Piatto",
+		"RAISE_TO": "Rilancia a {{amount}}",
 		"RAISE": "Raise",
 		"ALL_IN_BTN": "All In ({{amount}})",
 		"ALL_IN_CONFIRM": "Vai all-in con {{amount}} fiches? Punti l'intero stack.",

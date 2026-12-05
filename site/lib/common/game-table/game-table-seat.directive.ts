@@ -5,6 +5,7 @@ import { TableSeat } from './table-layout';
 export interface SeatContext {
 	$implicit: TableSeat;
 	index: number;
+	left: number;
 }
 
 /**

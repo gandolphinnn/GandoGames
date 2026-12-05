@@ -256,6 +256,8 @@
 		"VALUE_PAIR": "Pair of {{n}}s"
 	},
 	"POKER": {
+		"SHOW_CHIPS": "Show in chips",
+		"SHOW_BB": "Show in big blinds",
 		"BIG_BLIND": "Big blind {{amount}}",
 		"BLINDS_UP_NEXT": "Blinds up next hand",
 		"POT": "Pot: {{amount}}",
@@ -266,6 +268,8 @@
 		"FOLD": "Fold",
 		"CHECK": "Check",
 		"CALL": "Call {{amount}}",
+		"POT_PRESET": "Pot",
+		"RAISE_TO": "Raise to {{amount}}",
 		"RAISE": "Raise",
 		"ALL_IN_BTN": "All In ({{amount}})",
 		"ALL_IN_CONFIRM": "Go all in with {{amount}} chips? This bets your entire stack.",

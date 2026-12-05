@@ -16,7 +16,7 @@
 			[style.top.%]="positions()[i].top"
 			(click)="seatClick.emit({ seat, index: i })">
 			@if (seatDef(); as def) {
-				<ng-container *ngTemplateOutlet="def.template; context: { $implicit: seat, index: i }" />
+				<ng-container *ngTemplateOutlet="def.template; context: { $implicit: seat, index: i, left: positions()[i].left }" />
 			}
 			@if (showDealerChip() && seat.isDealer) {
 				<span class="dealer-chip" [title]="'POKER.DEALER' | translate">D</span>

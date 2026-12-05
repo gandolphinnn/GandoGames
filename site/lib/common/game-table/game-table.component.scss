@@ -34,7 +34,7 @@ $felt-ink-muted: rgba(244, 236, 216, 0.55);
 
 :host(.table-fit-fill) .table-area {
 	flex: 1;
-	min-height: 0;
+	min-height: var(--table-min-height, 0);
 }
 
 // ── Felt ─────────────────────────────────────────────────────────────────────
@@ -54,8 +54,8 @@ $felt-ink-muted: rgba(244, 236, 216, 0.55);
 }
 
 :host(.table-variant-felt) .table-felt {
-	background: $felt-green;
-	--table-rail: #{$bg-card};
+	background: var(--felt-background, #{$felt-green});
+	--table-rail: var(--felt-rail, #{$bg-card});
 }
 
 :host(.table-variant-neutral) .table-felt {
@@ -100,7 +100,7 @@ $felt-ink-muted: rgba(244, 236, 216, 0.55);
 	position: absolute;
 	transform: translate(-50%, -50%);
 	z-index: 2;
-	width: clamp(66px, 17cqw, 108px);
+	width: var(--seat-width, clamp(66px, 17cqw, 108px));
 	padding: $s2 6px;
 	border-radius: $radius-md;
 	display: flex;
@@ -135,7 +135,7 @@ $felt-ink-muted: rgba(244, 236, 216, 0.55);
 
 // On the green felt, seats are dark translucent pods with light ink (readable in both themes).
 :host(.table-variant-felt) .table-seat {
-	background: rgba(14, 34, 24, 0.62);
+	background: var(--felt-seat, rgba(14, 34, 24, 0.62));
 	border-color: rgba(244, 236, 216, 0.16);
 	color: $felt-ink;
 
@@ -169,4 +169,11 @@ $felt-ink-muted: rgba(244, 236, 216, 0.55);
 	flex: 0 0 auto;
 
 	&:empty { display: none; }
+}
+
+:host(.poker-stations) .table-seat {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
 }

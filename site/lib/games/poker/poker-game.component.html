@@ -1,6 +1,6 @@
 @let gs = gameState()!;
 
-<gg-game-table
+<gg-game-table class="poker-stations"
 	variant="felt"
 	fit="fill"
 	[showDealerChip]="true"
@@ -16,7 +16,7 @@
 				<span class="pk-blinds-next">↑ {{ blindCountdownLabel() }}</span>
 			}
 		</div>
-		<span class="pk-pot">{{ 'POKER.POT' | translate: { amount: gs.pot } }}</span>
+		<span class="pk-pot">{{ 'POKER.POT' | translate: { amount: displayAmount(gs.pot) } }}</span>
 		<div class="pk-community">
 			@for (slot of communitySlots(); track $index) {
 				<gg-french-card [card]="slot" [faceDown]="!slot" size="sm" />
@@ -25,24 +25,32 @@
 	</div>
 
 	<!-- Seats -->
-	<ng-template ggTableSeat let-seat>
+	<ng-template ggTableSeat let-seat let-left="left">
 		@let p = seatPlayer(seat);
 		@if (p) {
-			<gg-player-avatar class="pk-avatar" [player]="p" />
-			<span class="pk-name">{{ p.name }}</span>
-			<gg-chip-count [amount]="p.chips" />
-			@if (p.streetBet > 0) { <span class="pk-bet">+{{ p.streetBet }}</span> }
+			@if ((isBettingPhase() || gs.gamePhase === 'showdown') && !p.folded) {
+				<div class="pk-pocket">
+					@if (seat.isHero || gs.gamePhase === 'showdown') {
+						@for (card of p.cards; track card.rank + card.suit) {
+							<gg-french-card [card]="card" size="sm" />
+						}
+					} @else {
+						@for (slot of [0, 1]; track slot) {
+							<gg-french-card [faceDown]="true" size="sm" />
+						}
+					}
+				</div>
+			}
+			<div class="pk-player" [class.avatar-right]="!seat.isHero && left <= 50.01" [class.active-seat]="seat.isCurrentTurn">
+				<gg-player-avatar class="pk-avatar" [player]="p" />
+				<span class="pk-name" [title]="p.name">{{ p.name }}</span>
+				<button class="pk-stack" type="button" (click)="toggleUnits()" [title]="(showBigBlinds() ? 'POKER.SHOW_CHIPS' : 'POKER.SHOW_BB') | translate">{{ displayAmount(p.chips) }}</button>
+			</div>
+			@if (p.streetBet > 0) { <button class="pk-bet" type="button" (click)="toggleUnits()" [title]="(showBigBlinds() ? 'POKER.SHOW_CHIPS' : 'POKER.SHOW_BB') | translate"><i class="fa-solid fa-coins" aria-hidden="true"></i> {{ displayAmount(p.streetBet) }}</button> }
 			@if (p.isAllIn) {
 				<span class="pk-tag pk-tag-allin">{{ 'POKER.ALL_IN_TAG' | translate }}</span>
 			} @else if (p.folded) {
 				<span class="pk-tag pk-tag-folded">{{ 'POKER.FOLDED' | translate }}</span>
-			}
-			@if (p.id !== myPlayFabId() && !p.folded && gs.gamePhase === 'showdown' && p.cards.length) {
-				<div class="pk-hole">
-					@for (c of p.cards; track c.rank + c.suit) {
-						<gg-french-card [card]="c" size="sm" />
-					}
-				</div>
 			}
 			@if (isAllInReveal() && equityPercent()[p.id] !== undefined) {
 				<span class="pk-equity">{{ 'POKER.WIN_PCT' | translate: { pct: equityPercent()[p.id] } }}</span>
@@ -55,20 +63,7 @@
 	<!-- Footer: hero hand + action bar / result -->
 	<div table-footer class="pk-footer">
 		@let me = myPlayer();
-		@if (me && me.cards.length > 0 && (isBettingPhase() || gs.gamePhase === 'showdown')) {
-			<div class="pk-hand">
-				<div class="pk-hand-cards">
-					@for (card of me.cards; track card.rank + card.suit) {
-						<gg-french-card [card]="card" size="lg" />
-					}
-				</div>
-				@if (myCombo()) {
-					<div class="pk-hand-insights">
-						<span class="pk-combo">{{ myCombo() }}</span>
-					</div>
-				}
-			</div>
-		}
+		@if (myCombo()) { <span class="pk-combo">{{ myCombo() }}</span> }
 
 		@if (isBettingPhase()) {
 			@if (isMyTurn()) {
@@ -76,31 +71,34 @@
 					@if (someoneAllIn()) {
 						<div class="action-row">
 							<ion-button fill="outline" color="danger" [disabled]="loading()" (click)="fold()">{{ 'POKER.FOLD' | translate }}</ion-button>
-							<ion-button class="all-in-btn" color="warning" [disabled]="loading()" (click)="allIn()">{{ 'POKER.ALL_IN_BTN' | translate: { amount: me!.chips } }}</ion-button>
+							<ion-button class="all-in-btn" color="warning" [disabled]="loading()" (click)="allIn()">{{ 'POKER.ALL_IN_BTN' | translate: { amount: displayAmount(me!.chips) } }}</ion-button>
 						</div>
 					}
 					@else {
+						@if (maxTotal() >= minTotal()) {
+							<div class="pk-presets">
+								<button type="button" (click)="selectTotal(minTotal())">Min</button>
+								<button type="button" (click)="selectTotal(3 * bigBlind())">{{ displayAmount(3 * bigBlind()) }}</button>
+								<button type="button" (click)="selectTotal(gs.pot)">{{ 'POKER.POT_PRESET' | translate }}</button>
+								<button type="button" (click)="selectTotal(maxTotal())">Max</button>
+							</div>
+							<input class="pk-slider" type="range" [attr.aria-label]="'POKER.RAISE' | translate"
+								[min]="minTotal()" [max]="maxTotal()" [value]="raiseTotal()" [attr.aria-valuetext]="displayAmount(raiseTotal())"
+								[disabled]="loading()" (input)="selectTotal($any($event.target).valueAsNumber)" />
+						}
 						<div class="action-row">
 							<ion-button fill="outline" color="danger" [disabled]="loading()" (click)="fold()">{{ 'POKER.FOLD' | translate }}</ion-button>
 							@if (canCheck()) {
 								<ion-button [disabled]="loading()" (click)="check()">{{ 'POKER.CHECK' | translate }}</ion-button>
 							} @else {
-								<ion-button [disabled]="loading()" (click)="call()">{{ 'POKER.CALL' | translate: { amount: callAmount() } }}</ion-button>
+								<ion-button [disabled]="loading()" (click)="call()">{{ 'POKER.CALL' | translate: { amount: displayAmount(callAmount()) } }}</ion-button>
+							}
+							@if (maxTotal() >= minTotal() && raiseTotal() < maxTotal()) {
+								<ion-button class="raise-btn" [disabled]="loading()" (click)="raise(raiseTotal() - gs.currentBet)">{{ 'POKER.RAISE_TO' | translate: { amount: displayAmount(raiseTotal()) } }}</ion-button>
+							} @else {
+								<ion-button class="raise-btn" [disabled]="loading()" (click)="allIn()">{{ 'POKER.ALL_IN_BTN' | translate: { amount: displayAmount(me!.chips) } }}</ion-button>
 							}
 						</div>
-						<div class="raise-row">
-							<!-- WIP -->
-							<ion-range
-								[disabled]="loading()"
-								[min]="0"
-								[max]="availableBlinds()"
-								[step]="bigBlind()"
-								[value]="raiseInBlinds()"
-								><!-- (touchend)="raise()"
-								(slideend)="raise()" -->
-							></ion-range>
-						</div>
-						<ion-button class="all-in-btn" color="warning" [disabled]="loading()" (click)="allIn()">{{ 'POKER.ALL_IN_BTN' | translate: { amount: me!.chips } }}</ion-button>
 					}
 				</div>
 			} @else {

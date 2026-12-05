@@ -1,11 +1,10 @@
 import { Component, computed, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { IonButton, IonInput, IonRange } from '@ionic/angular';
+import { IonButton } from '@ionic/angular';
 import { type Card } from '@gandogames/shared/common/cards';
 import { BLINDS_DOUBLING_MINUTES, type PokerGameState, type PokerPlayer, describeHand, evaluateHand } from '@gandogames/shared/poker';
 import { GameComponent } from '@gandogames/lib/game-registry';
 import { buildTableSeats, GameTableComponent, GameTableSeatDef, TableSeat } from '@gandogames/lib/common/game-table';
-import { ChipCountComponent } from '@gandogames/lib/common/chips';
 import { FrenchCardComponent } from '@gandogames/lib/common/french-card';
 import { PlayerAvatarComponent } from '@gandogames/components';
 import { ToastService } from '@gandogames/services';
@@ -15,7 +14,7 @@ const REVEAL_DELAY_MS = 2000;
 
 @Component({
 	selector: 'gg-poker-game',
-	imports: [ChipCountComponent, FrenchCardComponent, GameTableComponent, GameTableSeatDef, PlayerAvatarComponent, IonButton, TranslatePipe, IonRange],
+	imports: [FrenchCardComponent, GameTableComponent, GameTableSeatDef, PlayerAvatarComponent, IonButton, TranslatePipe],
 	templateUrl: './poker-game.component.html',
 	styleUrl: './poker-game.component.scss',
 })
@@ -88,10 +87,17 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 		return Math.min(gs.currentBet - me.streetBet, me.chips);
 	});
 
-	/** The minimum legal raise-by — one big blind (the table minimum, which grows as blinds escalate). */
-	protected readonly minRaise = computed(() => this.gameState()?.bigBlind);
-	protected readonly raiseInBlinds = signal(1);
-	protected readonly availableBlinds = signal(100); //TODO
+	protected readonly minTotal = computed(() => this.gameState().currentBet + this.bigBlind());
+	protected readonly maxTotal = computed(() => {
+		const me = this.myPlayer();
+		return me ? me.chips + me.streetBet : 0;
+	});
+	private readonly selectedTotal = signal(0);
+	protected readonly raiseTotal = computed(() => Math.min(this.maxTotal(), Math.max(this.minTotal(), this.selectedTotal())));
+
+	protected selectTotal(total: number): void {
+		this.selectedTotal.set(Math.min(this.maxTotal(), Math.max(this.minTotal(), total)));
+	}
 
 	// ── Blinds & escalation clock ────────────────────────────────────────────────
 
@@ -100,6 +106,20 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 	private readonly now = signal(Date.now());
 
 	protected readonly bigBlind = computed(() => this.gameState()!.bigBlind);
+	protected readonly showBigBlinds = signal(false);
+
+	protected toggleUnits(): void {
+		this.showBigBlinds.update(enabled => !enabled);
+	}
+
+	protected displayAmount(chips: number): string {
+		const locale = this.translate.currentLang() || undefined;
+		if (this.showBigBlinds() && this.bigBlind() > 0) {
+			return (chips / this.bigBlind()).toLocaleString(locale, { maximumFractionDigits: 2 }) + ' BB';
+		}
+		return chips.toLocaleString(locale);
+	}
+
 
 	/** Milliseconds left on the current level, or null when the level is terminal (no next increase). */
 	private readonly blindCountdownMs = computed<number | null>(() => {
@@ -204,7 +224,6 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 	/** Live all-in win % per player id (whole numbers), recomputed as each street reveals. */
 	protected readonly equityPercent = signal<Record<string, number>>({});
 
-	private wasMyTurn = false;
 
 	constructor() {
 		// Push the four inputs into the mounted game happens upstream; here we own the reveal + equity.
@@ -234,14 +253,9 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 			onCleanup(() => clearTimeout(handle));
 		});
 
-		// The raise input resets to the table minimum whenever it becomes my turn (never leaves a stale 200).
-		/* effect(() => {
-			const myTurn = this.isMyTurn();
-			if (myTurn && !this.wasMyTurn) {
-				this.raiseAmount.set(untracked(() => this.gameState()?.bigBlind) ?? MIN_RAISE);
-			}
-			this.wasMyTurn = myTurn;
-		}); */
+		effect(() => {
+			if (!this.isMyTurn()) this.selectedTotal.set(0);
+		});
 
 		// Tick the blind countdown every second; the game state only refreshes on actions, so the clock
 		// must advance on its own between hands.
@@ -264,8 +278,6 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 	protected async allIn(): Promise<void> {
 		const me = this.myPlayer();
 		if (!me || me.chips <= 0) return;
-		const msg = this.translate.instant('POKER.ALL_IN_CONFIRM', { amount: me.chips }) as string;
-		const confirmed = await this.toast.yesNo(msg).result;
-		if (confirmed) this.gameAction.emit({ action: 'all-in' });
+		this.gameAction.emit({ action: 'all-in' });
 	}
 }

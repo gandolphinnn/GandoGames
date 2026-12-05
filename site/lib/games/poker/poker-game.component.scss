@@ -4,40 +4,101 @@
 :host { display: contents; }
 
 gg-game-table {
+	--seat-width: clamp(72px, 20cqw, 248px);
+	--table-min-height: clamp(360px, 42vw, 520px);
+	overflow-y: auto;
 	flex: 1;
 	min-height: 0;
 }
 
 // ── Seats ────────────────────────────────────────────────────────────────────
 
-.pk-avatar {
-	width: clamp(34px, 10cqw, 54px);
-	height: clamp(34px, 10cqw, 54px);
-	border-radius: $radius-full;
+.pk-pocket {
 	display: flex;
-	align-items: center;
 	justify-content: center;
-	font-size: clamp(0.9rem, 4.5cqw, 1.4rem);
-	flex-shrink: 0;
+	gap: 2px;
+	--pocket-width: clamp(26px, 7.5cqw, 84px);
+	height: calc(var(--pocket-width) * .66);
+	overflow: hidden;
+}
+
+.pk-pocket gg-french-card {
+	width: var(--pocket-width);
+	height: auto;
+	align-self: flex-start;
+	aspect-ratio: 5 / 7;
+}
+
+.pk-player {
+	--portrait: clamp(24px, 5.7cqw, 68px);
+	position: relative;
+	display: grid;
+	grid-template: "avatar name" 1fr "avatar stack" 1fr / var(--portrait) minmax(0, 1fr);
+	align-items: center;
+	width: 100%;
+	min-height: max(34px, var(--portrait));
+	margin-top: -3px;
+	border: 1px solid #494949;
+	border-radius: $radius-full;
+	background: linear-gradient(#101010 8%, #242424 49%, #191919 51%);
+	color: white;
+
+	&.avatar-right {
+		grid-template: "name avatar" 1fr "stack avatar" 1fr / minmax(0, 1fr) var(--portrait);
+	}
+	&.active-seat { box-shadow: 0 0 0 2px $accent; }
+}
+
+.pk-community gg-french-card {
+	width: clamp(26px, 8.5cqw, 86px);
+	height: auto;
+	aspect-ratio: 5 / 7;
+}
+
+.pk-player .pk-avatar {
+	grid-area: avatar;
+	width: var(--portrait);
+	height: var(--portrait);
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px #444;
+	font-size: clamp(.85rem, 2.8cqw, 2rem);
 }
 
 .pk-name {
-	font-size: $text-sm;
-	font-weight: 600;
-	max-width: 100%;
+	grid-area: name;
+	padding-inline: 3px;
+	font-size: clamp(.68rem, 1.65cqw, 1.25rem);
+	color: #cecece;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-
-	&-muted { font-weight: 500; opacity: 0.75; }
 }
 
-gg-chip-count { font-size: $text-sm; }
+.pk-stack, .pk-bet {
+	cursor: pointer;
+	border: 0;
+	font-variant-numeric: tabular-nums;
+	&:focus-visible { outline: 2px solid white; }
+}
+
+.pk-stack {
+	background: transparent;
+	font-weight: 700;
+	grid-area: stack;
+	justify-content: center;
+	color: white;
+	font-size: clamp(.68rem, 1.75cqw, 1.35rem);
+}
 
 .pk-bet {
-	font-size: 0.75rem;
+	padding: 2px 8px;
+	border-radius: $radius-full;
+	background: #18251f;
+	color: white;
+	font-size: $text-sm;
 	font-weight: 700;
-	color: $color-warning;
+
+	i { color: #dec99c; }
 }
 
 .pk-tag {
@@ -75,6 +136,9 @@ gg-chip-count { font-size: $text-sm; }
 }
 
 .pk-pot {
+	background: rgba(0, 0, 0, 0.35);
+	border-radius: $radius-full;
+	padding: 3px $s3;
 	font-size: $text-base;
 	font-weight: 800;
 	letter-spacing: 0.02em;
@@ -120,6 +184,7 @@ gg-chip-count { font-size: $text-sm; }
 // ── Footer ───────────────────────────────────────────────────────────────────
 
 .pk-footer {
+	color: $text;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -163,28 +228,27 @@ gg-chip-count { font-size: $text-sm; }
 	ion-button { flex: 1; }
 }
 
-.raise-row {
-	display: flex;
-	gap: $s3;
-	align-items: center;
-	width: 100%;
+.pk-presets {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: $s2;
+
+	button {
+		padding: $s2;
+		background: #844015;
+		border: 1px solid #bf743b;
+		border-radius: $radius-sm;
+		color: white;
+		font-weight: 600;
+		cursor: pointer;
+	}
 }
 
-.raise-input {
-	width: 96px;
-
-	&::part(native) { text-align: center; font-weight: 600; }
-}
-
-.raise-btn {
-	flex: 1;
-	--background: #{$accent-subtle};
-	--border-color: #{$accent-muted};
-	--color: #{$accent};
-	--border-width: 1px;
-	--background-hover: #{$accent-muted};
-}
-
+.pk-slider { width: 100%; accent-color: #ef9641; }
+.action-row { gap: $s1; }
+.action-row ion-button { margin: 0; --padding-start: 6px; --padding-end: 6px; }
+.action-row ion-button:not([fill]) { --background: #17588c; --color: white; }
+.action-row ion-button.raise-btn { --background: #a44c12; --color: white; }
 .all-in-btn {
 	width: 100%;
 	font-weight: 700;

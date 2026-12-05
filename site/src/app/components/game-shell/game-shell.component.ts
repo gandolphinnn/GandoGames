@@ -120,8 +120,14 @@ export class GameShellComponent {
 	}
 
 	private async playAgain(): Promise<void> {
-		const before = this.gameState();
-		const next = await this.gameService.reset(this.gameId(), this.roomId());
-		if (this.gameState() === before) this.gameState.set(next);
+		if (this.loading()) return;
+		this.loading.set(true);
+		try {
+			const before = this.gameState();
+			const next = await this.gameService.reset(this.gameId(), this.roomId());
+			if (this.gameState() === before) this.gameState.set(next);
+		} finally {
+			this.loading.set(false);
+		}
 	}
 }

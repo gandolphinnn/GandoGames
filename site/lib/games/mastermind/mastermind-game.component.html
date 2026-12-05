@@ -1,52 +1,99 @@
-<div class="mastermind-page"><div class="game-container">
-<h2>Mastermind</h2>
-<p>{{ 'GAME.MASTERMIND.RULES' | translate }}</p>
-<div class="board">
-	@for (turn of gameState().turns; track $index) {
-		<div class="attempt-row completed">
-			<span class="attempt-number">{{ $index + 1 }}</span>
-			<div class="guess">@for (color of turn.guess; track $index) { <span class="peg" [class]="color" [title]="color"></span> }</div>
-			<div><span [title]="'GAME.MASTERMIND.EXACT' | translate">&#9679; {{ turn.result.blacks }}</span> <span [title]="'GAME.MASTERMIND.MISPLACED' | translate">&#9675; {{ turn.result.whites }}</span></div>
+@let state = gameState();
+@let playing = state.phase === 'playing';
+<main class="table-layout">
+	<section class="panel controls">
+		@if (playing) {
+			<p class="panel-eyebrow">{{ 'GAME.MASTERMIND.ATTEMPT' | translate: { current: state.turns.length + 1, max: MAX_ATTEMPTS } }}</p>
+			<h2 class="panel-title">{{ 'GAME.MASTERMIND.PICK' | translate }}</h2>
+			<div class="sequence draft" aria-live="polite">
+				@for (slot of feedbackSlots; track slot) {
+					@let color = selectedColors[slot];
+					<button type="button" class="peg" [attr.data-color]="color" [disabled]="loading()"
+						[attr.aria-pressed]="activeSlot === slot" (click)="selectSlot(slot)"
+						[attr.aria-label]="(slot + 1) + (color ? ': ' + (('GAME.MASTERMIND.COLORS.' + color) | translate) : '')">
+						@if (color) { <i [class]="symbols[color]" aria-hidden="true"></i> }
+					</button>
+				}
+			</div>
+			<p class="hint">{{ (activeSlot === null ? 'GAME.MASTERMIND.EDIT_HINT' : selectedColors[activeSlot] ? 'GAME.MASTERMIND.SWAP_HINT' : 'GAME.MASTERMIND.PICK') | translate }}</p>
+			<div class="palette">
+				@for (color of COLORS; track color) {
+					<button type="button" class="swatch" [attr.data-color]="color"
+						[attr.aria-label]="('GAME.MASTERMIND.COLORS.' + color) | translate"
+						[title]="('GAME.MASTERMIND.COLORS.' + color) | translate"
+						[disabled]="loading() || (activeSlot === null && complete) || selectedColors.includes(color)"
+						(click)="selectColor(color)"><i [class]="symbols[color]" aria-hidden="true"></i>
+						@if (notes[color]; as note) {
+							<span class="note-badge" [attr.aria-label]="('GAME.MASTERMIND.' + (note === 'safe' ? 'SAFE' : 'EXCLUDED')) | translate">{{ positions[color] ?? (note === 'safe' ? '✓' : '×') }}</span>
+						}
+					</button>
+				}
+			</div>
+			<div class="actions">
+				<ion-button fill="outline" [disabled]="loading() || !canUndo" (click)="undo()">{{ 'GAME.MASTERMIND.UNDO' | translate }}</ion-button>
+				<ion-button [disabled]="loading() || !complete" (click)="submitAttempt()">{{ 'GAME.MASTERMIND.SUBMIT' | translate }}</ion-button>
+			</div>
+			<details class="notes">
+				<summary>{{ 'GAME.MASTERMIND.NOTES' | translate }}</summary>
+				@for (color of COLORS; track color) {
+					<div class="note-row">
+						<label><span><i class="peg" [attr.data-color]="color" [class]="symbols[color]" aria-hidden="true"></i>
+							{{ ('GAME.MASTERMIND.COLORS.' + color) | translate }}</span>
+							<select #choice [value]="notes[color] ?? ''" (change)="setNote(color, choice.value)">
+								<option value="">{{ 'GAME.MASTERMIND.UNKNOWN' | translate }}</option>
+								<option value="safe">{{ 'GAME.MASTERMIND.SAFE' | translate }}</option>
+								<option value="excluded">{{ 'GAME.MASTERMIND.EXCLUDED' | translate }}</option>
+							</select>
+						</label>
+						@if (notes[color] === 'safe') {
+						<select #place [attr.aria-label]="'GAME.MASTERMIND.POSITION' | translate: { color: (('GAME.MASTERMIND.COLORS.' + color) | translate) }" (change)="setPosition(color, +place.value)">
+								<option value="0" [selected]="!positions[color]">?</option>
+								@for (slot of feedbackSlots; track slot) {
+									<option [value]="slot + 1" [selected]="positions[color] === slot + 1" [disabled]="!availablePosition(color, slot + 1)">{{ slot + 1 }}</option>
+								}
+							</select>
+						}
+					</div>
+				}
+			</details>
+		} @else {
+			<p class="panel-eyebrow">{{ 'GAME.MASTERMIND.FINISHED' | translate }}</p>
+			<h2 class="panel-title" [class.winner-name]="state.winnerName">{{ (state.winnerName ? 'GAME.MASTERMIND.WON' : 'GAME.MASTERMIND.SOLUTION') | translate }}</h2>
+			<div class="sequence draft">
+				@for (color of state.solution; track $index) {
+					<span class="peg" [attr.data-color]="color" role="img" [attr.aria-label]="('GAME.MASTERMIND.COLORS.' + color) | translate"><i [class]="symbols[color]" aria-hidden="true"></i></span>
+				}
+			</div>
+		}
+		<details><summary>{{ 'GAME.MASTERMIND.HOW' | translate }}</summary><p>{{ 'GAME.MASTERMIND.RULES' | translate }}</p></details>
+		<ion-button fill="outline" [disabled]="loading()" (click)="newGame()">{{ 'GAME.MASTERMIND.NEW' | translate }}</ion-button>
+	</section>
+	<section class="panel board">
+		<h2 class="panel-title">{{ 'GAME.MASTERMIND.BOARD' | translate }}</h2>
+		<div class="legend">
+			<span><b class="pin exact"></b>{{ 'GAME.MASTERMIND.EXACT' | translate }}</span>
+			<span><b class="pin misplaced"></b>{{ 'GAME.MASTERMIND.MISPLACED' | translate }}</span>
 		</div>
-	}
-</div>
-@if (gameState().phase === 'playing') {
-<section class="controls">
-	<div class="palette-header">
-		<span class="section-label">{{ 'GAME.MASTERMIND.PICK' | translate }}</span>
-		<span class="selection-count">
-			{{ selectedColors.length }} / {{ CODE_LENGTH }}
-		</span>
-	</div>
-
-	<div class="current-guess">
-		@for (slot of feedbackSlots; track slot) {
-		<div class="peg" [class]="selectedColors[slot] ?? 'empty'"></div>
-		}
-	</div>
-
-	<div class="palette">
-		@for (color of COLORS; track color) {
-			<button class="color-option" [class]="color" [attr.aria-label]="color" [disabled]="selectedColors.length >= CODE_LENGTH || selectedColors.includes(color)"
-				(click)="selectColor(color)">
-			</button>
-		}
-	</div>
-
-	<div class="action-buttons">
-		<button class="reset-button" [disabled]="selectedColors.length === 0" (click)="removeLastColor()">
-			{{ 'GAME.MASTERMIND.UNDO' | translate }}
-		</button>
-
-		<button class="submit-button" [disabled]="loading() || selectedColors.length !== CODE_LENGTH"
-			(click)="submitAttempt()">
-			{{ 'GAME.MASTERMIND.GUESS' | translate }}
-		</button>
-	</div>
-</section>
-} @else {
-	<h3>{{ gameState().winnerName || ('GAME.MASTERMIND.FINISHED' | translate) }}</h3>
-	<div class="guess">@for (color of gameState().solution; track $index) { <span class="peg" [class]="color" [title]="color"></span> }</div>
-	<button class="submit-button" (click)="playAgain.emit()">{{ 'COMMON.PLAY_AGAIN' | translate }}</button>
-}
-</div></div>
+		<ol>
+			@for (row of attemptSlots; track row) {
+				@let turn = state.turns[row];
+				<li [class.active]="playing && row === state.turns.length">
+					<span class="number">{{ row + 1 }}</span>
+					<div class="sequence">
+						@for (slot of feedbackSlots; track slot) {
+							@let color = turn?.guess?.[slot];
+							<span class="peg" [attr.data-color]="color">
+								@if (color) { <i [class]="symbols[color]" role="img" [attr.aria-label]="('GAME.MASTERMIND.COLORS.' + color) | translate"></i> }
+							</span>
+						}
+					</div>
+					<div class="feedback" role="img" [attr.aria-label]="turn ? (('GAME.MASTERMIND.EXACT' | translate) + ': ' + turn.result.blacks + ', ' + ('GAME.MASTERMIND.MISPLACED' | translate) + ': ' + turn.result.whites) : null">
+						@for (slot of feedbackSlots; track slot) {
+							<b class="pin" [class.exact]="turn && slot < turn.result.blacks" [class.misplaced]="turn && slot >= turn.result.blacks && slot < turn.result.blacks + turn.result.whites"></b>
+						}
+					</div>
+				</li>
+			}
+		</ol>
+	</section>
+</main>

@@ -8,48 +8,28 @@
 </ion-header>
 
 <gg-refreshable-content [fullscreen]="true" [onRefresh]="fetchGames">
-	<main class="club">
-		<section class="club-entry">
-			<div class="entry-copy">
-				<h1>{{ 'GAMES.CLUB' | translate }}</h1>
-				@if (featured(); as room) {
-					<p>Poker · {{ room.players.length }} / {{ pokerCapacity }}</p>
-				}
-				<button type="button" class="enter-table" (click)="openTable()">{{ (featured() ? 'GAMES.OPEN_TABLE' : 'GAMES.BROWSE_POKER') | translate }} →</button>
-			</div>
-			<div class="table-scene" aria-hidden="true">
-				<div class="lamp"></div>
-				<div class="felt"><span>♣</span></div>
-				@if (featured(); as room) {
-					<div class="portraits">
-						@for (player of room.players; track player.id) {
-							<span [title]="player.name">{{ player.name.slice(0, 1) }}</span>
-						}
-						<span class="open-seat">+</span>
-					</div>
-				}
-			</div>
-		</section>
+	<main>
+		<gg-game-spotlight />
 		@for (section of sections; track section.title) {
-		<section>
-		<h2>{{ section.title | translate }}</h2>
-		<ul class="game-list">
-		@for (game of section.games; track game.id) {
-			<li>
-				<button type="button" class="game-card" (click)="play(game.id)"
-					[attr.aria-labelledby]="'play-' + game.id + ' title-' + game.id"
-					[attr.aria-describedby]="'description-' + game.id">
-					<span class="game-icon" aria-hidden="true"><i [class]="game.icon"></i></span>
-					<span class="game-title" [id]="'title-' + game.id">{{ game.title | translate }}</span>
-					<span class="game-description" [id]="'description-' + game.id">{{ game.description | translate }}</span>
-					<span class="game-action" [id]="'play-' + game.id">
-						{{ (game.category === 'single' ? 'MENU.PLAY' : 'GAMES.BROWSE') | translate }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-					</span>
-				</button>
-			</li>
-		}
-	</ul>
-		</section>
+			<section>
+				<h2>{{ section.title | translate }}</h2>
+				<ul class="game-list">
+					@for (game of section.games; track game.id) {
+						<li>
+							<button type="button" class="game-card" (click)="play(game.id)"
+								[attr.aria-labelledby]="'play-' + game.id + ' title-' + game.id"
+								[attr.aria-describedby]="'description-' + game.id">
+								<span class="game-icon" aria-hidden="true"><i [class]="game.icon"></i></span>
+								<span class="game-title" [id]="'title-' + game.id">{{ game.title | translate }}</span>
+								<span class="game-description" [id]="'description-' + game.id">{{ game.description | translate }}</span>
+								<span class="game-action" [id]="'play-' + game.id">
+									{{ (game.category === 'single' ? 'MENU.PLAY' : 'GAMES.BROWSE') | translate }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+								</span>
+							</button>
+						</li>
+					}
+				</ul>
+			</section>
 		}
 	</main>
 </gg-refreshable-content>

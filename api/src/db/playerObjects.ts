@@ -8,18 +8,24 @@ export class PlayerObjectsCtx {
 	private constructor() {}
 
 	public static async get(body: PlayFabDataModels.GetObjectsRequest): Promise<PlayFabDataModels.GetObjectsResponse> {
-		return await this.playerObjects<PlayFabDataModels.GetObjectsResponse>('GetObjects', body);
+		return await this.playerObjects<PlayFabDataModels.GetObjectsResponse>('Object/GetObjects', body);
 	}
 
 	public static async set(body: PlayFabDataModels.SetObjectsRequest): Promise<PlayFabDataModels.SetObjectsResponse> {
-		return await this.playerObjects<PlayFabDataModels.SetObjectsResponse>('SetObjects', body);
+		return await this.playerObjects<PlayFabDataModels.SetObjectsResponse>('Object/SetObjects', body);
+	}
+
+	public static async setLanguage(entityId: string, language: string): Promise<void> {
+		await this.playerObjects('Profile/SetProfileLanguage', {
+			Entity: { Id: entityId, Type: 'title_player_account' }, Language: language,
+		});
 	}
 
 	// The Node SDK reads a process-wide entity token. Keep this credential scoped
 	// to server-side Object API calls, including when multiple players share a worker.
-	private static async playerObjects<T>(operation: 'GetObjects' | 'SetObjects', body: unknown): Promise<T> {
+	private static async playerObjects<T>(operation: string, body: unknown): Promise<T> {
 		const token = await this.getTitleToken();
-		const send = (value: TitleToken) => this.request<T>('Object/' + operation, 'X-EntityToken', value.EntityToken, body);
+		const send = (value: TitleToken) => this.request<T>(operation, 'X-EntityToken', value.EntityToken, body);
 		try { return await send(token); }
 		catch (err) {
 			const code = (err as { code?: string }).code;

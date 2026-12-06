@@ -1,5 +1,5 @@
 import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
-import { InnerTimeFunction, PlayfabCtx, pfPromise } from '../../';
+import { Auth, InnerTimeFunction, PlayfabCtx, pfPromise } from '../../';
 
 const DAYS = 1;
 
@@ -38,7 +38,7 @@ const cleanerPlayersInner: InnerTimeFunction = async (_timer, _context) => {
 		} catch {
 			continue; // already deleted — drop from registry
 		}
-		if (userInfo?.Username) continue; // converted to registered account — drop from registry, don't delete
+		if (Auth.isRegistered(userInfo)) continue; // converted to registered account — drop from registry, don't delete
 		const lastLogin = userInfo?.TitleInfo?.LastLogin;
 		if (!lastLogin || new Date(lastLogin) >= cutoff) {
 			toKeep.push(playFabId);

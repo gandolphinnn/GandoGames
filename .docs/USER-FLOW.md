@@ -6,7 +6,7 @@ If its already logged in, the welcome page shows "Welcome back username".
 
 The auth options should be:
 - login with email and pw (or register a new email and pw)
-- login with provider (google, facebook, apple...)
+- login with provider (google for now, later we will add facebook, apple...)
 - enter as guest
 After all of that, if the user is new (and always if its a guest), it will ask for a username (saved as a display name ???)
 The language and the icon should be saved in the proper fields of playfab

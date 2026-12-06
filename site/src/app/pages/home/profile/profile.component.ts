@@ -1,4 +1,4 @@
-import { Component, inject, signal, Signal } from '@angular/core';
+import { Component, computed, inject, signal, Signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { contrastOutline, languageOutline, logOutOutline, moonOutline, sunnyOutline, trashOutline } from 'ionicons/icons';
@@ -27,7 +27,16 @@ export class ProfileComponent implements ViewDidLeave {
 	public readonly user = this.userService.user;
 	/** The player with the pending preview applied — everything on this page renders from it. */
 	public readonly player = this.userService.previewedPlayer;
-	public readonly hasPendingChanges = this.userService.hasPendingChanges;
+	protected readonly draftName = signal<string | null>(null);
+	protected readonly changedName = computed(() => {
+		const name = this.draftName()?.trim();
+		return name === this.player()?.name ? undefined : name;
+	});
+	protected readonly invalidName = computed(() => {
+		const name = this.changedName();
+		return name !== undefined && (name.length < 3 || name.length > 25);
+	});
+	public readonly hasPendingChanges = computed(() => this.userService.hasPendingChanges() || this.changedName() !== undefined);
 	public readonly saving = signal(false);
 	public readonly deleting = signal(false);
 	public readonly isDark = this.userService.isDarkTheme;
@@ -37,6 +46,7 @@ export class ProfileComponent implements ViewDidLeave {
 
 	/** Leaving the page drops any unsaved preview, restoring the saved settings. */
 	public ionViewDidLeave(): void {
+		this.draftName.set(null);
 		this.userService.discardPreview();
 	}
 
@@ -57,10 +67,11 @@ export class ProfileComponent implements ViewDidLeave {
 	}
 
 	public async save(): Promise<void> {
-		if (!this.hasPendingChanges() || this.saving()) return;
+		if (!this.hasPendingChanges() || this.invalidName() || this.saving()) return;
 		this.saving.set(true);
 		try {
-			await this.userService.saveProfile();
+			await this.userService.saveProfile(this.changedName());
+			this.draftName.set(null);
 			this.toast.success(this.translate.instant('PROFILE.SAVED') as string);
 		} finally {
 			this.saving.set(false);

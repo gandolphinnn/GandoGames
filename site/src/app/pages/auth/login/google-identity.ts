@@ -1,6 +1,6 @@
 interface GoogleIdentity {
 	initialize(options: { client_id: string; nonce: string; callback: (response: { credential: string }) => void }): void;
-	renderButton(element: HTMLElement, options: { theme: string; size: string; locale: string }): void;
+	renderButton(element: HTMLElement, options: { theme: string; size: string; width: number; locale: string }): void;
 }
 
 declare global {

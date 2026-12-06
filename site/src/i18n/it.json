@@ -32,6 +32,9 @@
 		"STACK": "Realizzato con Angular, Azure Functions e PlayFab."
 	},
 	"AUTH": {
+		"PROFILE_TITLE": "Come vuoi apparire agli altri giocatori?",
+		"GUEST_NOTICE": "Come ospite puoi usare solo alcune funzioni. Il tuo profilo potrebbe essere eliminato.",
+		"PROFILE_FAILED": "Salvataggio non riuscito. Controlla il nome e riprova.",
 		"GOOGLE_UNAVAILABLE": "Accesso con Google temporaneamente non disponibile.",
 		"WELCOME_BACK": "Bentornato",
 		"LOGIN_SUBTITLE": "Accedi a GandoGames",
@@ -72,6 +75,8 @@
 		}
 	},
 	"PROFILE": {
+		"DISPLAY_NAME": "Nome pubblico",
+		"NAME_LENGTH": "Inserisci da 3 a 25 caratteri.",
 		"TITLE": "Profilo",
 		"LOGOUT": "Esci",
 		"THEME": "Tema",

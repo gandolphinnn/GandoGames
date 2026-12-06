@@ -28,6 +28,13 @@
 				</div>
 
 				<div class="settings-list">
+					<div class="setting-row setting-row-stacked">
+						<label for="profile-display-name">{{ 'PROFILE.DISPLAY_NAME' | translate }}</label>
+						<input #nickname id="profile-display-name" autocomplete="nickname" maxlength="25"
+							[value]="draftName() ?? p.name" (input)="draftName.set(nickname.value)"
+							[disabled]="saving()" [attr.aria-invalid]="invalidName()" />
+						@if (invalidName()) { <small role="alert">{{ 'PROFILE.NAME_LENGTH' | translate }}</small> }
+					</div>
 					<div class="setting-row">
 						<div class="setting-label">
 							<ion-icon name="contrast-outline" />
@@ -73,7 +80,7 @@
 				</div>
 
 				<div class="save-section">
-					<ion-button expand="block" [disabled]="!hasPendingChanges() || saving()" (click)="save()">
+					<ion-button expand="block" [disabled]="!hasPendingChanges() || invalidName() || saving()" (click)="save()">
 						{{ (saving() ? 'COMMON.SAVING' : 'COMMON.SAVE') | translate }}
 					</ion-button>
 				</div>

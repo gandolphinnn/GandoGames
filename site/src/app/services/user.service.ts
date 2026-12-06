@@ -88,8 +88,8 @@ export class UserService {
 		this.setSession(result);
 	}
 
-	public async register(email: string, password: string, username: string): Promise<void> {
-		const request: RegisterRequest = { email, password, username };
+	public async register(email: string, password: string): Promise<void> {
+		const request: RegisterRequest = { email, password };
 		const result = await this.backend.call(API.auth.register, { body: request });
 		this.setSession(result);
 	}
@@ -127,14 +127,18 @@ export class UserService {
 	}
 
 	/** Persist the pending preview in a single API call. On failure the preview is kept, so it can be retried. */
-	public async saveProfile(): Promise<void> {
+	public async saveProfile(displayName?: string): Promise<void> {
 		const user = this._user();
 		const preview = this._preview();
-		if (!user || !preview) return;
+		if (!user || (!preview && !displayName)) return;
 		const request: ProfileUpdateRequest = { ...preview };
+		if (displayName) request.displayName = displayName;
 		const result = await this.backend.call(API.profile.update, { body: request });
 		const current = this._user();
-		if (current) this._user.set({ ...current, player: { ...current.player, ...result } });
+		if (current?.sessionTicket !== user.sessionTicket) return;
+		const player = { ...current.player, ...(preview ? result : {}) };
+		if (displayName) player.name = displayName;
+		this._user.set({ ...current, player });
 		this._preview.set(null);
 	}
 	//#endregion Profile preview
@@ -152,7 +156,15 @@ export class UserService {
 		this.storage.setString('sessionTicket', response.sessionTicket);
 	}
 
-	private deviceLanguage() {
+	public async saveDisplayName(name: string): Promise<void> {
+		const current = this.user();
+		if (!current) return;
+		await this.backend.call(API.profile.update, { body: { displayName: name } });
+		if (this.user()?.sessionTicket === current.sessionTicket)
+			this._user.set({ ...current, player: { ...current.player, name, needsDisplayName: false } });
+	}
+
+	public deviceLanguage() {
 		const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
 		for (const tag of preferred) {
 			const language = LANGUAGES.find(option => option.value === tag.toLowerCase().split('-')[0]);

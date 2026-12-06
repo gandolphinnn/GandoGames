@@ -11,7 +11,6 @@ export interface LoginRequest {
 export interface RegisterRequest {
 	email: string;
 	password: string;
-	username: string;
 }
 
 export interface GoogleLoginRequest {
@@ -38,6 +37,7 @@ export interface GamePlayer extends ProfileData {
 	/** Title player account ID */
 	entityId: string;
 	name: string;
+	needsDisplayName?: boolean;
 	role: PlayerRole;
 	type: PlayerType;
 }
@@ -48,4 +48,4 @@ export interface AuthResponse {
 }
 
 /** Partial profile update — only the provided fields change. */
-export type ProfileUpdateRequest = Partial<ProfileData>;
+export type ProfileUpdateRequest = Partial<ProfileData> & { displayName?: string };

@@ -4,5 +4,8 @@
 	</ion-menu>
 
 	<ion-router-outlet id="main-content" />
+		@if (userService.user()?.player?.needsDisplayName) {
+			<gg-complete-profile />
+		}
 	<gg-toast />
 </ion-app>

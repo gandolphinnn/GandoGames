@@ -139,3 +139,13 @@ ion-select {
 .delete-section {
 	padding: 0 $s4 $s4;
 }
+
+#profile-display-name {
+	width: 100%;
+	padding: .7rem;
+	border: 1px solid var(--text-muted);
+	border-radius: .5rem;
+	background: var(--bg-surface);
+	color: var(--text);
+	font: inherit;
+}

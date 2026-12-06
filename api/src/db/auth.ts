@@ -25,14 +25,6 @@ type LoginLike = {
 	EntityToken?: PlayFabServerModels.EntityTokenResponse;
 };
 
-const generateGuestUsername = (customId: string): string => {
-	let hash = 0;
-	for (let i = 0; i < customId.length; i++) {
-		hash = (hash * 31 + customId.charCodeAt(i)) % 1_000_000;
-	}
-	return `Guest${String(hash).padStart(6, '0')}`;
-};
-
 export class Auth {
 	public static async authenticateSession(request: HttpRequest, notifier: InnerFunctionNotifier): Promise<GamePlayer> {
 		const header = request.headers.get('authorization');
@@ -57,6 +49,7 @@ export class Auth {
 		const player: GamePlayer = {
 			id,
 			name,
+			needsDisplayName: !authResult.UserInfo!.TitleInfo?.DisplayName && !authResult.UserInfo!.Username,
 			entityId: entity,
 			icon: (data?.['icon']?.Value as IconType) ?? 'profile',
 			theme: (data?.['theme']?.Value as Theme) ?? 'dark',
@@ -76,13 +69,7 @@ export class Auth {
 			}, cb),
 		);
 
-		let name = result.InfoResultPayload?.PlayerProfile?.DisplayName;
-		if (!name) {
-			name = generateGuestUsername(customId);
-			await pfPromise<PlayFabClientModels.UpdateUserTitleDisplayNameResult>(
-				cb => PlayFabClient.UpdateUserTitleDisplayName({ DisplayName: name! }, cb),
-			);
-		}
+		const name = result.InfoResultPayload?.PlayerProfile?.DisplayName;
 		if (result.NewlyCreated) {
 			const registryData = await pfPromise<PlayFabServerModels.GetTitleDataResult>(
 				cb => PlayFabServer.GetTitleInternalData({ Keys: ['guest_player_ids'] }, cb),
@@ -100,7 +87,7 @@ export class Auth {
 	private static readonly googleConnection = 'google';
 
 	public static isRegistered(info?: PlayFabServerModels.UserAccountInfo): boolean {
-		return !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId === this.googleConnection);
+		return !!info?.PrivateInfo?.Email || !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId === this.googleConnection);
 	}
 
 	public static async googleLogin(idToken: string): Promise<AuthResponse> {
@@ -120,16 +107,16 @@ export class Auth {
 		const result = await pfPromise<PlayFabClientModels.LoginResult>(
 			cb => PlayFabClient.LoginWithEmailAddress({ Email: email, Password: password, InfoRequestParameters: INFO_REQUEST_PARAMS }, cb),
 		);
-		return this.toAuthResponse(result, result.InfoResultPayload?.AccountInfo?.Username, false, result.InfoResultPayload?.UserData);
+		return this.toAuthResponse(result, result.InfoResultPayload?.PlayerProfile?.DisplayName || result.InfoResultPayload?.AccountInfo?.Username, false, result.InfoResultPayload?.UserData);
 	}
 
-	public static async register(email: string, password: string, username: string): Promise<AuthResponse> {
+	public static async register(email: string, password: string, username?: string): Promise<AuthResponse> {
 		const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(
 			cb => PlayFabClient.RegisterPlayFabUser({
 				Email: email,
 				Password: password,
 				Username: username,
-				RequireBothUsernameAndEmail: true,
+				RequireBothUsernameAndEmail: !!username,
 			}, cb),
 		);
 		return this.toAuthResponse(result, username, false);
@@ -144,6 +131,7 @@ export class Auth {
 		player: {
 			id: response.PlayFabId!,
 			name: name || response.PlayFabId!,
+			needsDisplayName: isGuest || !name,
 			entityId: response.EntityToken?.Entity!.Id!,
 			type: isGuest ? 'guest' : 'user',
 			icon: (userData?.['icon']?.Value as IconType) ?? 'profile',

@@ -23,6 +23,7 @@ export class LoginComponent {
 	private readonly googleButton = viewChild<ElementRef<HTMLElement>>('googleButton');
 	protected readonly googleUnavailable = signal(false);
 	private active = false;
+	private buttonObserver?: ResizeObserver;
 
 	public async ionViewDidEnter(): Promise<void> {
 		this.active = true;
@@ -43,8 +44,18 @@ export class LoginComponent {
 					}
 				},
 			});
-			target.replaceChildren();
-			identity.renderButton(target, { theme: 'outline', size: 'large', locale: this.auth.language() });
+			let renderedWidth = 0;
+			const render = () => {
+				const width = Math.min(400, target.clientWidth);
+				if (!width || width === renderedWidth) return;
+				renderedWidth = width;
+				target.replaceChildren();
+				identity.renderButton(target, { theme: 'outline', size: 'large', width, locale: this.auth.language() });
+			};
+			render();
+			this.buttonObserver?.disconnect();
+			this.buttonObserver = new ResizeObserver(render);
+			this.buttonObserver.observe(target);
 		} catch {
 			this.googleUnavailable.set(true);
 		}
@@ -52,6 +63,7 @@ export class LoginComponent {
 
 	public ionViewWillLeave(): void {
 		this.active = false;
+		this.buttonObserver?.disconnect();
 	}
 
 	public readonly form = new FormGroup({

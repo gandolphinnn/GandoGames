@@ -14,6 +14,10 @@ export interface RegisterRequest {
 	username: string;
 }
 
+export interface GoogleLoginRequest {
+	idToken: string;
+}
+
 export interface GuestLoginRequest {
 	customId: string;
 }

@@ -1,6 +1,6 @@
 import { PlayFabServer } from 'playfab-sdk';
 import { API, Friend, FriendsListResponse } from '@gandogames/shared/dto';
-import { InnerFunction, InnerFunctionNotifier, pfPromise, registerEndpoint } from '../..';
+import { Auth, InnerFunction, InnerFunctionNotifier, pfPromise, registerEndpoint } from '../..';
 
 /**
  * PlayFab has no native friend-request/pending concept and friendships are one-directional, so we
@@ -96,8 +96,7 @@ const friendsRequestInner: InnerFunction<typeof API.friends.request> = async (_b
 	);
 	notifier.errorCode = 500;
 	notifier.errorMessage = undefined;
-	// Only registered accounts have a Username; guests (custom-id login) cannot be befriended.
-	if (!account.UserInfo?.Username) fail(notifier, 400, 'You can only add registered players as friends');
+	if (!Auth.isRegistered(account.UserInfo)) fail(notifier, 400, 'You can only add registered players as friends');
 
 	const existing = (await getFriendInfos(player.id)).find(f => f.FriendPlayFabId === params.friendId);
 	const tag = tagOf(existing);

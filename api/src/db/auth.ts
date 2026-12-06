@@ -48,8 +48,8 @@ export class Auth {
 		notifier.errorMessage = errorMessage;
 		const id = authResult.UserInfo!.PlayFabId!;
 		const entity = authResult.UserInfo!.TitleInfo!.TitlePlayerAccount!.Id;
-		const name = authResult.UserInfo!.TitleInfo?.DisplayName || authResult.UserInfo!.Username || 'Guest';
-		const isGuest = !authResult.UserInfo!.Username;
+		const isGuest = !this.isRegistered(authResult.UserInfo);
+		const name = authResult.UserInfo!.TitleInfo?.DisplayName || authResult.UserInfo!.Username || (isGuest ? 'Guest' : id);
 		const profileResult = await pfPromise<PlayFabServerModels.GetUserDataResult>(
 			cb => PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb),
 		);
@@ -95,6 +95,25 @@ export class Auth {
 		}
 
 		return this.toAuthResponse(result, name, true, result.InfoResultPayload?.UserData);
+	}
+
+	private static readonly googleConnection = 'google';
+
+	public static isRegistered(info?: PlayFabServerModels.UserAccountInfo): boolean {
+		return !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId === this.googleConnection);
+	}
+
+	public static async googleLogin(idToken: string): Promise<AuthResponse> {
+		const result = await pfPromise<PlayFabClientModels.LoginResult>(
+			cb => PlayFabClient.LoginWithOpenIdConnect({
+				ConnectionId: this.googleConnection,
+				IdToken: idToken,
+				CreateAccount: true,
+				InfoRequestParameters: INFO_REQUEST_PARAMS,
+			}, cb),
+		);
+		const info = result.InfoResultPayload;
+		return this.toAuthResponse(result, info?.PlayerProfile?.DisplayName || info?.AccountInfo?.Username, false, info?.UserData);
 	}
 
 	public static async login(email: string, password: string): Promise<AuthResponse> {

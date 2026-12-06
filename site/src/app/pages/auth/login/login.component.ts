@@ -1,8 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { BranchName, UserService, UrlService } from '@gandogames/services';
+import { environment } from '../../../../environments/environment';
+import { loadGoogleIdentity } from './google-identity';
+import { UserService, UrlService } from '@gandogames/services';
 import { IonButton, IonContent, IonInput } from '@ionic/angular';
 
 
@@ -16,6 +18,41 @@ import { IonButton, IonContent, IonInput } from '@ionic/angular';
 export class LoginComponent {
 	private readonly auth = inject(UserService);
 	private readonly urlService = inject(UrlService);
+
+	protected readonly googleClientId = environment.googleClientId;
+	private readonly googleButton = viewChild<ElementRef<HTMLElement>>('googleButton');
+	protected readonly googleUnavailable = signal(false);
+	private active = false;
+
+	public async ionViewDidEnter(): Promise<void> {
+		this.active = true;
+		const target = this.googleButton()?.nativeElement;
+		if (!this.googleClientId || !target) return;
+		this.googleUnavailable.set(false);
+		try {
+			const identity = await loadGoogleIdentity();
+			if (!this.active) return;
+			identity.initialize({
+				client_id: this.googleClientId,
+				nonce: crypto.randomUUID(),
+				callback: ({ credential }) => {
+					if (this.active && !this.loading() && credential) {
+						void this.try(() => this.auth.loginWithGoogle(credential)).catch(() => {
+							// BackendService already displays the authentication error.
+						});
+					}
+				},
+			});
+			target.replaceChildren();
+			identity.renderButton(target, { theme: 'outline', size: 'large', locale: this.auth.language() });
+		} catch {
+			this.googleUnavailable.set(true);
+		}
+	}
+
+	public ionViewWillLeave(): void {
+		this.active = false;
+	}
 
 	public readonly form = new FormGroup({
 		email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),

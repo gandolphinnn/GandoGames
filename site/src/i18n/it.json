@@ -32,6 +32,7 @@
 		"STACK": "Realizzato con Angular, Azure Functions e PlayFab."
 	},
 	"AUTH": {
+		"GOOGLE_UNAVAILABLE": "Accesso con Google temporaneamente non disponibile.",
 		"WELCOME_BACK": "Bentornato",
 		"LOGIN_SUBTITLE": "Accedi a GandoGames",
 		"EMAIL": "Email",

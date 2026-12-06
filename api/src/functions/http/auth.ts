@@ -13,6 +13,13 @@ const loginInner: InnerPublicFunction<typeof API.auth.login> = async (body, noti
 	return await Auth.login(body.email, body.password);
 };
 
+const googleLoginInner: InnerPublicFunction<typeof API.auth.googleLogin> = async (body, notifier) => {
+	notifier.errorCode = 401;
+	notifier.errorMessage = 'Invalid Google credential';
+	if (typeof body?.idToken !== 'string' || !body.idToken.trim()) throw new Error('Missing Google credential');
+	return Auth.googleLogin(body.idToken);
+};
+
 const registerInner: InnerPublicFunction<typeof API.auth.register> = async (body, notifier) => {
 	notifier.errorCode = 400;
 	notifier.errorMessage = 'Invalid registration data';
@@ -24,5 +31,6 @@ const checkInner: InnerFunction<typeof API.auth.check> = async (_body, _params, 
 
 registerPublicEndpoint(API.auth.guestLogin, guestLoginInner);
 registerPublicEndpoint(API.auth.login, loginInner);
+registerPublicEndpoint(API.auth.googleLogin, googleLoginInner);
 registerPublicEndpoint(API.auth.register, registerInner);
 registerEndpoint(API.auth.check, checkInner);

@@ -77,6 +77,11 @@ export class UserService {
 	//#endregion Init
 
 	//#region Auth
+	public async loginWithGoogle(idToken: string): Promise<void> {
+		const result = await this.backend.call(API.auth.googleLogin, { body: { idToken } });
+		this.setSession(result);
+	}
+
 	public async login(email: string, password: string): Promise<void> {
 		const request: LoginRequest = { email, password };
 		const result = await this.backend.call(API.auth.login, { body: request });

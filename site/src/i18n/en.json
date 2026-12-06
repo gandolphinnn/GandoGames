@@ -32,6 +32,7 @@
 		"STACK": "Built with Angular, Azure Functions, and PlayFab."
 	},
 	"AUTH": {
+		"GOOGLE_UNAVAILABLE": "Google sign-in is temporarily unavailable.",
 		"WELCOME_BACK": "Welcome back",
 		"LOGIN_SUBTITLE": "Log in to GandoGames",
 		"EMAIL": "Email",

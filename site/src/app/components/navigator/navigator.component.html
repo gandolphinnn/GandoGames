@@ -1,10 +1,12 @@
 <ion-header>
 	<ion-toolbar>
 		<ion-title>
-			<a class="menu-brand" routerLink="/">
-				<ion-img src="icons/favicon.png" alt="" class="menu-brand-img" />
-				GandoGames
-			</a>
+			<ion-menu-toggle menu="main-menu" auto-hide="false">
+				<a class="menu-brand" routerLink="/">
+					<ion-img src="icons/favicon.png" alt="" class="menu-brand-img" />
+					GandoGames
+				</a>
+			</ion-menu-toggle>
 		</ion-title>
 		<ion-buttons slot="end">
 			<ion-menu-toggle auto-hide="false">

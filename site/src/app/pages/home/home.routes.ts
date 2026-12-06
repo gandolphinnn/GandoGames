@@ -1,7 +1,8 @@
+import { authGuard } from '../../guards/auth.guard';
 import { Routes } from '@angular/router';
 import { adminGuard } from '../../guards/admin.guard';
 
-export const HOME_ROUTES: Routes = [
+const protectedRoutes: Routes = [
 	{
 		path: 'admin',
 		loadComponent: () => import('./admin/admin.component').then((m) => m.AdminComponent),
@@ -32,4 +33,13 @@ export const HOME_ROUTES: Routes = [
 		path: 'play/:gameId',
 		loadComponent: () => import('./play/play.component').then((m) => m.PlayComponent),
 	},
+];
+
+export const HOME_ROUTES: Routes = [
+	{
+		path: '',
+		pathMatch: 'full',
+		loadComponent: () => import('../welcome/welcome.component').then((m) => m.WelcomeComponent),
+	},
+	{ path: '', canActivateChild: [authGuard], children: protectedRoutes },
 ];

@@ -110,16 +110,15 @@ export class Auth {
 		return this.toAuthResponse(result, result.InfoResultPayload?.PlayerProfile?.DisplayName || result.InfoResultPayload?.AccountInfo?.Username, false, result.InfoResultPayload?.UserData);
 	}
 
-	public static async register(email: string, password: string, username?: string): Promise<AuthResponse> {
+	public static async register(email: string, password: string): Promise<AuthResponse> {
 		const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(
 			cb => PlayFabClient.RegisterPlayFabUser({
 				Email: email,
 				Password: password,
-				Username: username,
-				RequireBothUsernameAndEmail: !!username,
+				RequireBothUsernameAndEmail: false,
 			}, cb),
 		);
-		return this.toAuthResponse(result, username, false);
+		return this.toAuthResponse(result, undefined, false);
 	}
 
 	private static toAuthResponse = (

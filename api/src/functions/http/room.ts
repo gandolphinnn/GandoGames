@@ -1,9 +1,9 @@
-import { API, GAMES_CONFIG, GamePlayer, RoomData } from '@gandogames/shared/dto';
+import { API, GAMES_CONFIG, GamePlayer, GenerateRoomId, ROOM_ID_LENGTH, RoomData } from '@gandogames/shared/dto';
 import { Game } from '../../games';
 import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
 
 const roomCreateInner: InnerFunction<typeof API.rooms.create> = async (body, _params, notifier, player) => {
-	const roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+	const roomId = GenerateRoomId();
 	const room: RoomData = {
 		id: roomId,
 		hostId: player.id,

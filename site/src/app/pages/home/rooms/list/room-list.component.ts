@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { GameId, RoomData } from '@gandogames/shared/dto';
+import { arrowForwardCircle } from 'ionicons/icons';
+import { GenerateRoomId, RoomData } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 import { roomAccessOption } from '@gandogames/lib/room-access';
@@ -18,21 +19,29 @@ export class RoomListComponent implements OnInit {
 	private readonly roomService = inject(RoomService);
 	private readonly gameService = inject(GameService);
 
-	public readonly activeGames = signal<string[]>([]);
+	protected readonly arrowForwardCircle = arrowForwardCircle;
+	public readonly generateRoomId = GenerateRoomId;
+	protected readonly games = this.gameService.allGames.filter(game => game.category === 'room');
 	public readonly browsableRooms = this.roomService.browsableRooms;
 	public readonly myRooms = this.roomService.myRooms;
 	public readonly loading = signal(false);
 	public readonly joinCode = signal('');
 	public readonly checkingCode = signal(false);
 
-	/** The gameId specified in the URL query parameters */
-	private readonly queryGameId = computed(() => this.urlService.current().queryParams['gameId'] as GameId);
+	protected readonly selectedGame = computed(() =>
+		this.games.find(game => game.id === this.urlService.current().queryParams['gameId'])
+	);
 
 	public readonly filteredRooms = computed(() => {
-		const filter = this.queryGameId();
-		const active = this.activeGames();
-		return this.browsableRooms().filter((r) => active.includes(r.gameId) && (!filter || r.gameId === filter));
+		const selected = this.selectedGame();
+		return this.browsableRooms().filter(room =>
+			GAME_REGISTRY[room.gameId]?.category === 'room' && (!selected || room.gameId === selected.id)
+		);
 	});
+
+	protected selectGame(id: string): void {
+		void this.urlService.buildState('rooms_list', id ? { gameId: id } : {}).navigate();
+	}
 
 	public gameLabel(id: string): string {
 		return this.gameService.allGames.find((g) => g.id === id)?.title ?? '';
@@ -75,38 +84,28 @@ export class RoomListComponent implements OnInit {
 	}
 
 	public ngOnInit(): void {
-		this.activeGames.set(this.gameService.allGames.map((g) => g.id));
 		void this.fetchRooms();
 	}
 
-	public async fetchRooms(): Promise<void> {
+	public readonly fetchRooms = async (): Promise<void> => {
 		try {
 			this.loading.set(true);
 			await this.roomService.loadRooms();
 		} finally {
 			this.loading.set(false);
 		}
-	}
-
-	public toggleGame(id: string): void {
-		const active = this.activeGames();
-		if (active.includes(id)) {
-			if (active.length === 1) return;
-			this.activeGames.set(active.filter((g) => g !== id));
-		} else {
-			this.activeGames.set([...active, id]);
-		}
-	}
+	};
 
 	public navigateToRoom(room: RoomData): void {
 		void this.urlService.buildState('play_room', { roomId: room.id }).navigate();
 	}
 
 	public async goToCreate(): Promise<void> {
-		if (!this.queryGameId())
+		const game = this.selectedGame();
+		if (!game)
 			return void this.urlService.buildState('rooms_new').navigate();
 
-		const room = await this.roomService.createRoom(this.queryGameId());
+		const room = await this.roomService.createRoom(game.id);
 		this.urlService.buildState('play_room', { roomId: room.id }).navigate();
 	}
 }

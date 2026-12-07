@@ -125,6 +125,10 @@
 		"TITLE": "Giochi"
 	},
 	"ROOM_LIST": {
+		"FILTERS": "Filtra stanze",
+		"GAME": "Gioco",
+		"ALL_GAMES": "Tutti i giochi",
+		"CREATE_GAME": "Crea stanza di {{game}}",
 		"TITLE": "Gioca",
 		"JOIN_PLACEHOLDER": "Hai un codice? Inseriscilo per entrare in una stanza privata",
 		"JOIN": "Entra",

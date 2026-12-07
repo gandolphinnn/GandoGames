@@ -10,20 +10,37 @@
 <gg-refreshable-content [fullscreen]="true" [onRefresh]="fetchRooms">
 	<div class="rooms-page">
 		<div class="room-list-wrap">
-			<form class="join-code" (submit)="$event.preventDefault(); joinByCode()">
-				<input
-					class="join-code-input"
-					type="text"
-					inputmode="latin"
-					autocapitalize="characters"
-					[placeholder]="'ROOM_LIST.JOIN_PLACEHOLDER' | translate"
-					[value]="joinCode()"
-					(input)="onCodeInput($event)"
-				/>
-				<ion-button type="submit" fill="outline" [disabled]="!joinCode().trim() || checkingCode()">
-					{{ (checkingCode() ? 'ROOM_LIST.CHECKING' : 'ROOM_LIST.JOIN') | translate }}
+			<div class="room-controls">
+				<form class="join-code" (submit)="$event.preventDefault(); joinByCode()">
+					<input
+						class="join-code-input"
+						type="text"
+						inputmode="latin"
+						autocapitalize="characters"
+						[attr.aria-label]="'ROOM_LIST.JOIN_PLACEHOLDER' | translate"
+						[placeholder]="'ROOM_LIST.JOIN_PLACEHOLDER' | translate"
+						[value]="joinCode()"
+						(input)="onCodeInput($event)"
+					/>
+					<button class="join-code-submit" type="submit" [disabled]="!joinCode().trim() || checkingCode()"
+						[attr.aria-label]="(checkingCode() ? 'ROOM_LIST.CHECKING' : 'ROOM_LIST.JOIN') | translate">
+						<ion-icon [icon]="arrowForwardCircle" aria-hidden="true" />
+					</button>
+				</form>
+			</div>
+			<div class="room-controls">
+				<select [attr.aria-label]="'ROOM_LIST.GAME' | translate" #gameFilter (change)="selectGame(gameFilter.value)">
+					<option value="" [selected]="!selectedGame()">{{ 'ROOM_LIST.ALL_GAMES' | translate }}</option>
+					@for (game of games; track game.id) {
+						<option [value]="game.id" [selected]="selectedGame()?.id === game.id">{{ game.title | translate }}</option>
+					}
+				</select>
+				<ion-button (click)="goToCreate()">
+					@if (selectedGame(); as game) {
+						{{ 'ROOM_LIST.CREATE_GAME' | translate: { game: (game.title | translate) } }}
+					} @else { {{ 'ROOM_LIST.NEW_ROOM' | translate }} }
 				</ion-button>
-			</form>
+			</div>
 
 			@if (myRooms().length > 0) {
 				<div class="my-rooms">
@@ -42,12 +59,12 @@
 				</div>
 			}
 
+
 			@if (filteredRooms().length === 0) {
 				<div class="empty-state">
 					<ion-icon name="game-controller" class="empty-icon" />
 					<p class="empty-title">{{ 'ROOM_LIST.EMPTY_TITLE' | translate }}</p>
 					<p class="empty-subtitle">{{ 'ROOM_LIST.EMPTY_SUBTITLE' | translate }}</p>
-					<ion-button (click)="goToCreate()">{{ 'ROOM_LIST.NEW_ROOM' | translate }}</ion-button>
 				</div>
 			} @else {
 				<ul class="room-list">
@@ -70,8 +87,8 @@
 						</li>
 					}
 				</ul>
-				<ion-button (click)="goToCreate()">{{ 'ROOM_LIST.NEW_ROOM' | translate }}</ion-button>
 			}
+
 		</div>
 	</div>
 </gg-refreshable-content>

@@ -125,6 +125,10 @@
 		"TITLE": "Games"
 	},
 	"ROOM_LIST": {
+		"FILTERS": "Filter rooms",
+		"GAME": "Game",
+		"ALL_GAMES": "All games",
+		"CREATE_GAME": "Create {{game}} room",
 		"TITLE": "Play",
 		"JOIN_PLACEHOLDER": "Have a code? Enter it to join a private room",
 		"JOIN": "Join",

@@ -1,8 +1,12 @@
 - Push notifications
-- Room list filters
-	By games (dropdown combo)
-	By players range
-	By flags (like "canAddBot", "canPlayLocally", ecc...) (these flags are just ideas)
+- Tab titles for every page
+- Room list enhancement
+	- Should clearly display that is filtering for a specific game.
+	- The button to create a room should clearly display that it will create a specific game room, if it does.
+	- Filters
+		By games (dropdown combo)
+		By players range
+		By flags (like "canAddBot", "canPlayLocally", ecc...) (these flags are just ideas)
 - Og meta tags
 - Profile page enhancement
 	Export user info (GDPR)

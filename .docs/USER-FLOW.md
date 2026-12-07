@@ -11,6 +11,3 @@ The auth options should be:
 After all of that, if the user is new (and always if its a guest), it will ask for a username (saved as a display name ???)
 The language and the icon should be saved in the proper fields of playfab
 alert guest login that many functionalities are not available and that the profile could be deleted
-
-The rooms list should clearly display that is filtering for a specific game. It should also allow for more filters.
-The button to create a room should clearly display that it will create a specific game room, if it does.

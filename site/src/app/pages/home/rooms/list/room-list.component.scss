@@ -40,13 +40,14 @@
 
 .join-code {
 	display: flex;
-	gap: $s2;
+	position: relative;
 	align-items: stretch;
 
 	&-input {
 		flex: 1;
 		min-width: 0;
 		padding: $s2 $s4;
+		padding-inline-end: 48px;
 		min-height: 44px;
 		background: $bg-card;
 		color: $text;
@@ -63,6 +64,24 @@
 			outline: none; border-color: $accent;
 		}
 	}
+}
+
+.join-code-submit {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	width: 44px;
+	display: grid;
+	place-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: $radius-md;
+	color: $accent;
+	font-size: 26px;
+	cursor: pointer;
+
+	&:disabled { color: $text-muted; opacity: .6; cursor: default; }
+	&:focus-visible { outline: 2px solid $accent; outline-offset: -3px; }
 }
 
 .my-rooms {
@@ -190,3 +209,23 @@
 	}
 }
 
+
+.room-controls {
+	display: flex;
+	align-items: center;
+	gap: $s2;
+	overflow-x: auto;
+	padding: 2px;
+
+	.join-code { flex: 1 0 12rem; }
+	ion-button { flex-shrink: 0; margin: 0; --padding-start: .8rem; --padding-end: .8rem; }
+	select {
+		flex-shrink: 0;
+		min-height: 44px;
+		padding: $s2;
+		border: 1px solid $border;
+		border-radius: $radius-md;
+		background: $bg-card;
+		color: $text;
+	}
+}

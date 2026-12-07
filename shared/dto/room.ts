@@ -1,4 +1,4 @@
-import { GamePlayer, GameId, GameData } from ".";
+import { GameId, GameData } from ".";
 
 export interface ChatMessage {
 	playerId: string;
@@ -15,6 +15,10 @@ export interface ChatMessage {
  */
 export type RoomAccessPolicy = 'public' | 'link' | 'closed';
 
+export const ROOM_ID_LENGTH = 6;
+export function GenerateRoomId(): string {
+	return Math.random().toString(36).substring(2, ROOM_ID_LENGTH + 2).toUpperCase();
+}
 export interface RoomData extends GameData {
 	id: string;
 	hostId: string;

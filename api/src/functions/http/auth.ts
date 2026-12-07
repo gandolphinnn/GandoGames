@@ -23,7 +23,7 @@ const googleLoginInner: InnerPublicFunction<typeof API.auth.googleLogin> = async
 const registerInner: InnerPublicFunction<typeof API.auth.register> = async (body, notifier) => {
 	notifier.errorCode = 400;
 	notifier.errorMessage = 'Invalid registration data';
-	return await Auth.register(body.email, body.password, body.username);
+	return await Auth.register(body.email, body.password);
 };
 
 // The client already holds the ticket it authenticated with, so check returns just the player.

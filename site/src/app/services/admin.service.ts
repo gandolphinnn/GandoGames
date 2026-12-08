@@ -1,29 +1,29 @@
 import { inject, Service, signal } from '@angular/core';
-import { RoomData, RoomSummary } from '../../../../shared/dto/room';
-import { BaseRequest, RoomBaseRequest } from '@gandogames/shared/dto';
-import { BackendService, SignalRService, UserService } from '@gandogames/services';
+import { API, ModeratorGameState, RoomData } from '@gandogames/shared/dto';
+import { BackendService } from '@gandogames/services';
 
 @Service()
 export class AdminService {
 	private readonly backend = inject(BackendService);
-	private readonly signalR = inject(SignalRService);
-	private readonly user = inject(UserService);
 	
-	private get ticket(): string {
-		return this.user.user()!.sessionTicket;
-	}
-
 	public readonly rooms = signal<RoomData[]>([]);
+	public readonly games = signal<ModeratorGameState[]>([]);
 
 	public async loadRooms() {
-		const request: BaseRequest = { sessionTicket: this.ticket};
-		const rooms = await this.backend.post<RoomData[]>('/moderator/rooms/list', request);
-		this.rooms.set(rooms);
+		const response = await this.backend.call(API.moderator.rooms.list);
+		this.rooms.set(response.rooms);
+		this.games.set(response.games);
 	}
 
 	public async deleteRoom(roomId: string) {
-		const request: RoomBaseRequest = { sessionTicket: this.ticket, roomId };
-		const rooms = await this.backend.post<RoomData[]>('/moderator/rooms/delete', request);
-		this.rooms.set(rooms);
+		const response = await this.backend.call(API.moderator.rooms.delete, { params: { roomId } });
+		this.rooms.set(response.rooms);
+		this.games.set(response.games);
+	}
+
+	public async deleteGame(game: ModeratorGameState) {
+		const response = await this.backend.call(API.moderator.rooms.game_delete, { body: { gameId: game.gameId}, params: { roomId: game.roomId }});
+		this.rooms.set(response.rooms);
+		this.games.set(response.games);
 	}
 }

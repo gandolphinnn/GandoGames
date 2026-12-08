@@ -1,10 +1,10 @@
-import { Component, inject, signal, Signal } from '@angular/core';
+import { Component, computed, inject, signal, Signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { contrastOutline, languageOutline, logOutOutline, moonOutline, sunnyOutline, trashOutline } from 'ionicons/icons';
-import { IonCard, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, ViewDidLeave, } from '@ionic/angular/standalone';
+import { IonCard, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, ViewDidLeave, } from '@ionic/angular';
 import { GamePlayer, IconType, LangCode, LANGUAGES, PLAYER_ICONS, PlayerIcon } from '@gandogames/shared/dto';
-import { ION_IMPORTS } from '@gandogames/lib/ion-imports';
+import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { UserService, ToastService, UrlService } from '@gandogames/services';
 import { PlayerAvatarComponent } from '@gandogames/components';
 
@@ -12,7 +12,7 @@ import { PlayerAvatarComponent } from '@gandogames/components';
 	selector: 'gg-profile',
 	host: { class: 'ion-page' },
 	imports: [
-		...ION_IMPORTS,
+		...BASE_IMPORTS,
 		IonCard, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, PlayerAvatarComponent,
 	],
 	templateUrl: './profile.component.html',
@@ -27,7 +27,16 @@ export class ProfileComponent implements ViewDidLeave {
 	public readonly user = this.userService.user;
 	/** The player with the pending preview applied — everything on this page renders from it. */
 	public readonly player = this.userService.previewedPlayer;
-	public readonly hasPendingChanges = this.userService.hasPendingChanges;
+	protected readonly draftName = signal<string | null>(null);
+	protected readonly changedName = computed(() => {
+		const name = this.draftName()?.trim();
+		return name === this.player()?.name ? undefined : name;
+	});
+	protected readonly invalidName = computed(() => {
+		const name = this.changedName();
+		return name !== undefined && (name.length < 3 || name.length > 25);
+	});
+	public readonly hasPendingChanges = computed(() => this.userService.hasPendingChanges() || this.changedName() !== undefined);
 	public readonly saving = signal(false);
 	public readonly deleting = signal(false);
 	public readonly isDark = this.userService.isDarkTheme;
@@ -37,6 +46,7 @@ export class ProfileComponent implements ViewDidLeave {
 
 	/** Leaving the page drops any unsaved preview, restoring the saved settings. */
 	public ionViewDidLeave(): void {
+		this.draftName.set(null);
 		this.userService.discardPreview();
 	}
 
@@ -57,10 +67,11 @@ export class ProfileComponent implements ViewDidLeave {
 	}
 
 	public async save(): Promise<void> {
-		if (!this.hasPendingChanges() || this.saving()) return;
+		if (!this.hasPendingChanges() || this.invalidName() || this.saving()) return;
 		this.saving.set(true);
 		try {
-			await this.userService.saveProfile();
+			await this.userService.saveProfile(this.changedName());
+			this.draftName.set(null);
 			this.toast.success(this.translate.instant('PROFILE.SAVED') as string);
 		} finally {
 			this.saving.set(false);
@@ -68,19 +79,21 @@ export class ProfileComponent implements ViewDidLeave {
 	}
 
 	public async logout(): Promise<void> {
-		const confirmed = await this.toast.yesNo(this.translate.instant('PROFILE.LOGOUT_CONFIRM') as string);
+		const msg = this.translate.instant('PROFILE.LOGOUT_CONFIRM') as string;
+		const confirmed = await this.toast.yesNo(msg).result;
 		if (!confirmed) return;
 		this.userService.logout();
-		void this.urlService.get('login').navigate();
+		void this.urlService.buildState('login').navigate();
 	}
 
 	public async deleteAccount(): Promise<void> {
-		const confirmed = await this.toast.yesNo(this.translate.instant('PROFILE.DELETE_CONFIRM') as string);
+		const msg = this.translate.instant('PROFILE.DELETE_CONFIRM') as string;
+		const confirmed = await this.toast.yesNo(msg).result;
 		if (!confirmed) return;
 		this.deleting.set(true);
 		try {
 			await this.userService.deleteAccount();
-			await this.urlService.get('login').navigate();
+			await this.urlService.buildState('login').navigate();
 		} finally {
 			this.deleting.set(false);
 		}

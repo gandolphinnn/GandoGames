@@ -1,5 +1,5 @@
 // The (heavy) Azure SDK is loaded lazily inside openContainer() — via a dynamic import() — so it
-// is never required under MOCK_BACKEND. The container type is inferred from that runtime import
+// is never required for in-process locks. The container type is inferred from that runtime import
 // rather than statically imported, which would otherwise clash with the SDK's dual ESM/CJS
 // declarations under node16.
 
@@ -10,12 +10,11 @@
 //
 // Backed by an Azure Blob lease — a real distributed lock that works across Function instances,
 // using the storage account the Function app already has (AzureWebJobsStorage). When that account
-// isn't available (MOCK_BACKEND, or local dev with no storage configured) an in-process async mutex
+// isn't available (local development without configured storage) an in-process async mutex
 // is used instead — correct for the single instance those scenarios run on. Production always has
 // AzureWebJobsStorage, so it always gets the real cross-instance lock.
 
-const USE_MOCK_BACKEND = process.env['MOCK_BACKEND'] === 'true';
-const USE_BLOB_LOCK = !USE_MOCK_BACKEND && !!process.env['AzureWebJobsStorage'];
+const USE_BLOB_LOCK = !!process.env['AzureWebJobsStorage'];
 
 const LOCK_CONTAINER = 'room-locks';
 const LEASE_SECONDS = 15;            // min allowed; auto-expires if a handler crashes mid-section
@@ -27,7 +26,7 @@ function delay(ms: number): Promise<void> {
 	return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// ── In-process mutex (MOCK_BACKEND) ──────────────────────────────────────────────
+// ── In-process mutex ──────────────────────────────────────────────
 
 const heldKeys = new Map<string, Promise<void>>();
 
@@ -110,7 +109,7 @@ async function withBlobLock<T>(roomId: string, fn: () => Promise<T>): Promise<T>
 	}
 }
 
-if (!USE_MOCK_BACKEND && !USE_BLOB_LOCK) {
+if (!USE_BLOB_LOCK) {
 	console.warn('[lock] AzureWebJobsStorage is not set — using an in-process room lock. Safe for a '
 		+ 'single instance, but it does NOT serialize across scaled-out instances.');
 }

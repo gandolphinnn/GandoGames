@@ -1,16 +1,32 @@
-import { GamePlayer, GameSettings, GameState, GameType } from '@gandogames/shared/dto';
+import { GamePlayer, GameState, GameId, GAMES_CONFIG, GameConfig } from '@gandogames/shared/dto';
 
-export { GAMES_CONFIG } from '@gandogames/shared/config';
+export abstract class Game<TState extends GameState = GameState> {
+	public config: GameConfig;
+	protected constructor(public name: GameId, public state: TState) {
+		this.config = GAMES_CONFIG[name];
+	}
 
-export abstract class Game<TState extends GameState> {
-
-	public state: TState | null = null;
-
-	public abstract initialize(players: GamePlayer[], settings?: GameSettings): void;
+	public abstract initialize(players: GamePlayer[]): void;
 	public abstract getPublicState(requestingPlayerId: string): TState;
 	public abstract action(player: GamePlayer, action: string, data: any): TState;
 
-	public static Factory: (type: GameType) => Game<GameState> = (_type) => {
-		throw new Error('Game.Factory not wired, import from api/src/games');
+	public removePlayer(id: string): void {
+		const state = this.state;
+		const index = state.players.findIndex(p => p.id === id);
+		if (index < 0) return;
+		state.players.splice(index, 1);
+		if (index < state.currentPlayerIndex) state.currentPlayerIndex--;
+		if (state.currentPlayerIndex >= state.players.length) state.currentPlayerIndex = 0;
+	}
+
+	protected shouldBotPlay() {
+		const state = this.state!;
+		const supportsBots = GAMES_CONFIG[this.name].supportsBots;
+		return supportsBots && state.players[state.currentPlayerIndex].type === 'bot';
+	}
+
+	public static Factory: <TState extends GameState = GameState>(name: GameId, state: TState) => Game = (_type, _state) => {
+		// Not implemented because it will be overridden in @api/src/games
+		throw new Error('Not implemented');
 	};
 }

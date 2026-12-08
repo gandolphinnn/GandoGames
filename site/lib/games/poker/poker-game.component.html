@@ -1,0 +1,138 @@
+@let gs = gameState()!;
+
+<gg-game-table class="poker-stations"
+	variant="felt"
+	fit="fill"
+	[showDealerChip]="true"
+	[seats]="seats()">
+
+	<!-- Centre: blinds + pot + community cards -->
+	<div table-center class="pk-center">
+		<div class="pk-blinds">
+			<span class="pk-blinds-amount">{{ 'POKER.BIG_BLIND' | translate: { amount: bigBlind() } }}</span>
+			@if (blindsUpNextHand()) {
+				<span class="pk-blinds-next pk-blinds-next-due">{{ 'POKER.BLINDS_UP_NEXT' | translate }}</span>
+			} @else if (blindCountdownLabel()) {
+				<span class="pk-blinds-next">↑ {{ blindCountdownLabel() }}</span>
+			}
+		</div>
+		<span class="pk-pot">{{ 'POKER.POT' | translate: { amount: displayAmount(gs.pot) } }}</span>
+		<div class="pk-community">
+			@for (slot of communitySlots(); track $index) {
+				<gg-french-card [card]="slot" [faceDown]="!slot" size="sm" />
+			}
+		</div>
+	</div>
+
+	<!-- Seats -->
+	<ng-template ggTableSeat let-seat let-left="left">
+		@let p = seatPlayer(seat);
+		@if (p) {
+			@if ((isBettingPhase() || gs.gamePhase === 'showdown') && !p.folded) {
+				<div class="pk-pocket">
+					@if (seat.isHero || gs.gamePhase === 'showdown') {
+						@for (card of p.cards; track card.rank + card.suit) {
+							<gg-french-card [card]="card" size="sm" />
+						}
+					} @else {
+						@for (slot of [0, 1]; track slot) {
+							<gg-french-card [faceDown]="true" size="sm" />
+						}
+					}
+				</div>
+			}
+			<div class="pk-player" [class.avatar-right]="!seat.isHero && left <= 50.01" [class.active-seat]="seat.isCurrentTurn">
+				<gg-player-avatar class="pk-avatar" [player]="p" />
+				<span class="pk-name" [title]="p.name">{{ p.name }}</span>
+				<button class="pk-stack" type="button" (click)="toggleUnits()" [title]="(showBigBlinds() ? 'POKER.SHOW_CHIPS' : 'POKER.SHOW_BB') | translate">{{ displayAmount(p.chips) }}</button>
+			</div>
+			@if (p.streetBet > 0) { <button class="pk-bet" type="button" (click)="toggleUnits()" [title]="(showBigBlinds() ? 'POKER.SHOW_CHIPS' : 'POKER.SHOW_BB') | translate"><i class="fa-solid fa-coins" aria-hidden="true"></i> {{ displayAmount(p.streetBet) }}</button> }
+			@if (p.isAllIn) {
+				<span class="pk-tag pk-tag-allin">{{ 'POKER.ALL_IN_TAG' | translate }}</span>
+			} @else if (p.folded) {
+				<span class="pk-tag pk-tag-folded">{{ 'POKER.FOLDED' | translate }}</span>
+			}
+			@if (isAllInReveal() && equityPercent()[p.id] !== undefined) {
+				<span class="pk-equity">{{ 'POKER.WIN_PCT' | translate: { pct: equityPercent()[p.id] } }}</span>
+			}
+		} @else {
+			<span class="pk-name pk-name-muted">{{ 'POKER.SIT' | translate }}</span>
+		}
+	</ng-template>
+
+	<!-- Footer: hero hand + action bar / result -->
+	<div table-footer class="pk-footer">
+		@let me = myPlayer();
+		@if (myCombo()) { <span class="pk-combo">{{ myCombo() }}</span> }
+
+		@if (isBettingPhase()) {
+			@if (isMyTurn()) {
+				<div class="pk-actions">
+					@if (someoneAllIn()) {
+						<div class="action-row">
+							<ion-button fill="outline" color="danger" [disabled]="loading()" (click)="fold()">{{ 'POKER.FOLD' | translate }}</ion-button>
+							<ion-button class="all-in-btn" color="warning" [disabled]="loading()" (click)="allIn()">{{ 'POKER.ALL_IN_BTN' | translate: { amount: displayAmount(me!.chips) } }}</ion-button>
+						</div>
+					}
+					@else {
+						@if (maxTotal() >= minTotal()) {
+							<div class="pk-presets">
+								<button type="button" (click)="selectTotal(minTotal())">Min</button>
+								<button type="button" (click)="selectTotal(3 * bigBlind())">{{ displayAmount(3 * bigBlind()) }}</button>
+								<button type="button" (click)="selectTotal(gs.pot)">{{ 'POKER.POT_PRESET' | translate }}</button>
+								<button type="button" (click)="selectTotal(maxTotal())">Max</button>
+							</div>
+							<input class="pk-slider" type="range" [attr.aria-label]="'POKER.RAISE' | translate"
+								[min]="minTotal()" [max]="maxTotal()" [value]="raiseTotal()" [attr.aria-valuetext]="displayAmount(raiseTotal())"
+								[disabled]="loading()" (input)="selectTotal($any($event.target).valueAsNumber)" />
+						}
+						<div class="action-row">
+							<ion-button fill="outline" color="danger" [disabled]="loading()" (click)="fold()">{{ 'POKER.FOLD' | translate }}</ion-button>
+							@if (canCheck()) {
+								<ion-button [disabled]="loading()" (click)="check()">{{ 'POKER.CHECK' | translate }}</ion-button>
+							} @else {
+								<ion-button [disabled]="loading()" (click)="call()">{{ 'POKER.CALL' | translate: { amount: displayAmount(callAmount()) } }}</ion-button>
+							}
+							@if (maxTotal() >= minTotal() && raiseTotal() < maxTotal()) {
+								<ion-button class="raise-btn" [disabled]="loading()" (click)="raise(raiseTotal() - gs.currentBet)">{{ 'POKER.RAISE_TO' | translate: { amount: displayAmount(raiseTotal()) } }}</ion-button>
+							} @else {
+								<ion-button class="raise-btn" [disabled]="loading()" (click)="allIn()">{{ 'POKER.ALL_IN_BTN' | translate: { amount: displayAmount(me!.chips) } }}</ion-button>
+							}
+						</div>
+					}
+				</div>
+			} @else {
+				<p class="pk-waiting">{{ 'COMMON.WAITING_FOR' | translate }} <strong>{{ currentPlayer()?.name }}</strong><span class="waiting-dots"> · · ·</span></p>
+			}
+		} @else if (gs.gamePhase === 'showdown') {
+			@if (!revealComplete()) {
+				<p class="pk-waiting">{{ 'POKER.RUNNING_OUT' | translate }}<span class="waiting-dots"> · · ·</span></p>
+			} @else {
+				<div class="pk-result">
+					@if (wonByFold()) {
+						<p class="panel-eyebrow">{{ 'POKER.HAND_OVER' | translate }}</p>
+						<h2 class="pk-result-title">{{ 'POKER.WINS_POT' | translate: { name: showdownPlayers()[0]!.name } }}</h2>
+						<p class="hint">{{ 'POKER.EVERYONE_FOLDED' | translate }}</p>
+					} @else {
+						<h2 class="pk-result-title">{{ 'POKER.SHOWDOWN' | translate }}</h2>
+						<div class="showdown-rows">
+							@for (p of showdownPlayers(); track p.id) {
+								<div class="showdown-row" [class.showdown-row-winner]="gs.result?.winners?.includes(p.id)">
+									<span class="showdown-name">{{ p.name }}</span>
+									<span class="showdown-rank">{{ gs.result?.hands?.[p.id] }}</span>
+								</div>
+							}
+						</div>
+					}
+					<ion-button [disabled]="loading()" (click)="nextHand()">{{ 'POKER.NEXT_HAND' | translate }}</ion-button>
+				</div>
+			}
+		} @else if (gs.gamePhase === 'game-over') {
+			<div class="pk-result">
+				<p class="panel-eyebrow">{{ 'COMMON.WINNER' | translate }}</p>
+				<h2 class="pk-result-title winner-name">{{ gs.winnerName }}</h2>
+				<ion-button (click)="playAgain.emit()">{{ 'COMMON.PLAY_AGAIN' | translate }}</ion-button>
+			</div>
+		}
+	</div>
+</gg-game-table>

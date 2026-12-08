@@ -1,0 +1,90 @@
+@use 'styles/variables' as *;
+
+main {
+	display: grid;
+	gap: 2rem;
+	max-width: 68rem;
+	margin: auto;
+	padding: clamp(1rem, 3vw, 2rem);
+	
+	h2 {
+		margin-bottom: 1rem;
+		font-size: clamp(1.25rem, 3vw, 1.65rem);
+	}
+}
+
+.game {
+	&-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+		gap: $s4;
+		max-width: 64rem;
+		margin: 0 auto;
+		padding: 0;
+		list-style: none;
+	}
+	
+	&-card {
+		display: grid;
+		grid-template-rows: auto auto 1fr auto;
+		align-content: start;
+		gap: $s2;
+		width: 100%;
+		height: 100%;
+		padding: $s6;
+		text-align: start;
+		font: inherit;
+		color: $text;
+		background: $bg-card;
+		border: 1px solid $border;
+		border-radius: $radius-lg;
+		box-shadow: $shadow-card;
+		cursor: pointer;
+	
+		&:focus-visible {
+			outline: 3px solid $accent;
+			outline-offset: 3px;
+		}
+	
+		@media (hover: hover) {
+			&:hover {
+				border-color: $accent;
+				box-shadow: $shadow-hover;
+			}
+		}
+	}
+	
+	&-icon {
+		display: grid;
+		place-items: center;
+		width: $s12;
+		height: $s12;
+		margin-bottom: $s2;
+		background: $accent-tint;
+		color: $accent;
+		border-radius: $radius-md;
+		font-size: $text-xl;
+	}
+	
+	&-title {
+		font-size: $text-xl;
+		font-weight: 700;
+	}
+	
+	&-description {
+		color: $text-muted;
+		font-size: $text-sm;
+		line-height: 1.5;
+	}
+	
+	&-action {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: $s4;
+		padding-top: $s3;
+		border-top: 1px solid $border;
+		color: $accent;
+		font-weight: 600;
+	}
+}

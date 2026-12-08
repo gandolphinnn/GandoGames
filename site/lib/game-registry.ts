@@ -1,52 +1,56 @@
 import { InputSignal, OutputEmitterRef, Type } from "@angular/core";
-import { GameSettingsSchema, GameState, GameType } from "@gandogames/shared/dto";
-import { BaseGameDescriptor, GAMES_CONFIG } from '@gandogames/shared/config';
-import { PANKOV_SETTINGS_SCHEMA } from '@gandogames/shared/pankov';
-import { POKER_SETTINGS_SCHEMA } from '@gandogames/shared/poker';
-import { TablePreset } from '@gandogames/lib/common/game-table';
-import { PankovGameComponent, PANKOV_TABLE_PRESET } from '@gandogames/lib/games/pankov';
-import { PokerGameComponent, POKER_TABLE_PRESET } from '@gandogames/lib/games/poker';
+import { GameState, GameId, GameConfig, GAMES_CONFIG } from "@gandogames/shared/dto";
+import { TableVariant } from "@gandogames/lib/common/game-table";
+import { MastermindGameComponent } from "@gandogames/lib/games/mastermind/mastermind-game.component";
+import { PankovGameComponent } from "@gandogames/lib/games/pankov/pankov-game.component";
+import { PokerGameComponent } from "@gandogames/lib/games/poker/poker-game.component";
 
 export interface GameComponent<TState extends GameState = GameState> {
-	gameState: InputSignal<TState | null>;
+	gameState: InputSignal<TState>;
 	loading: InputSignal<boolean>;
-	myPlayFabId: InputSignal<string | null>;
+	myPlayFabId: InputSignal<string>;
 	gameAction: OutputEmitterRef<{ action: string; data?: unknown }>;
 	playAgain: OutputEmitterRef<void>;
 }
 
-interface GameDescriptor extends BaseGameDescriptor {
-	id: GameType;
-	name: string;
+interface GameInfo extends GameConfig {
+	id: GameId;
 	icon: string;
+	/** Translation key: render with the `translate` pipe. */
+	title: string;
 	/** Translation key: render with the `translate` pipe. */
 	description: string;
 	component: Type<unknown>;
-	/** Declarative schema for the per-room game-settings editor. */
-	settingsSchema: GameSettingsSchema;
 	/** Table look shared by this game's lobby and its in-game view. */
-	table: TablePreset;
+	tableVariant: TableVariant;
 }
 
-export const GAME_REGISTRY: Record<GameType, GameDescriptor> = {
+export const GAME_REGISTRY: Record<GameId, GameInfo> = {
+	mastermind: {
+		id: 'mastermind',
+		icon: 'fa-solid fa-brain',
+		title: 'GAME.MASTERMIND.TITLE',
+		description: 'GAME.MASTERMIND.DESCRIPTION',
+		...GAMES_CONFIG.mastermind,
+		component: MastermindGameComponent,
+		tableVariant: 'neutral',
+	},
 	pankov: {
 		id: 'pankov',
-		name: 'Pankov',
 		icon: 'fa-solid fa-dice',
-		description: 'GAMES.PANKOV.DESCRIPTION',
+		title: 'GAME.PANKOV.TITLE',
+		description: 'GAME.PANKOV.DESCRIPTION',
 		...GAMES_CONFIG.pankov,
 		component: PankovGameComponent,
-		settingsSchema: PANKOV_SETTINGS_SCHEMA,
-		table: PANKOV_TABLE_PRESET,
+		tableVariant: 'neutral',
 	},
 	poker: {
 		id: 'poker',
-		name: 'Texas Hold\'em',
 		icon: 'fa-solid fa-hat-cowboy',
-		description: 'GAMES.POKER.DESCRIPTION',
+		title: 'GAME.POKER.TITLE',
+		description: 'GAME.POKER.DESCRIPTION',
 		...GAMES_CONFIG.poker,
 		component: PokerGameComponent,
-		settingsSchema: POKER_SETTINGS_SCHEMA,
-		table: POKER_TABLE_PRESET,
+		tableVariant: 'felt',
 	},
 };

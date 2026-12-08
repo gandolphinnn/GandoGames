@@ -1,63 +1,47 @@
 @use './styles/variables' as *;
 
-// === Dark theme — dark walnut ===
-:root {
-	--bg: #1e1409;
-	--bg-surface: #281a0c;
-	--bg-card: #362410;
-	--accent: #c8821e;
-	--accent-hover: #e0971f;
-	--text: #f2e4c8;
-	--text-muted: #9e8060;
-	--border-color: rgba(180, 110, 40, 0.18);
-	--shadow-card: 0 4px 32px rgba(0, 0, 0, 0.45);
-	--hover-overlay: rgba(255, 200, 100, 0.10);
-	--accent-tint: rgba(200, 130, 30, 0.04);
-	--accent-subtle: rgba(200, 130, 30, 0.08);
-	--accent-muted: rgba(200, 130, 30, 0.12);
-	--accent-emphasis: rgba(200, 130, 30, 0.35);
-	--shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.30);
-	--color-neutral-subtle: rgba(150, 120, 80, 0.08);
-}
-
-// explicit dark override (used by palette page to force dark on a sub-element)
+// Midnight club
+:root,
 [data-theme="dark"] {
-	--bg: #1e1409;
-	--bg-surface: #281a0c;
-	--bg-card: #362410;
-	--accent: #c8821e;
-	--accent-hover: #e0971f;
-	--text: #f2e4c8;
-	--text-muted: #9e8060;
-	--border-color: rgba(180, 110, 40, 0.18);
+	--bg: #0b1425;
+	--bg-surface: #111f35;
+	--bg-card: #192c46;
+	--accent: #f2ba69;
+	--accent-hover: #ffd593;
+	--text: #f3f5fa;
+	--text-muted: #adbed3;
+	--border-color: rgba(144, 178, 213, 0.18);
 	--shadow-card: 0 4px 32px rgba(0, 0, 0, 0.45);
 	--hover-overlay: rgba(255, 200, 100, 0.10);
-	--accent-tint: rgba(200, 130, 30, 0.04);
-	--accent-subtle: rgba(200, 130, 30, 0.08);
-	--accent-muted: rgba(200, 130, 30, 0.12);
-	--accent-emphasis: rgba(200, 130, 30, 0.35);
+	--accent-tint: rgba(242, 186, 105, 0.04);
+	--accent-subtle: rgba(242, 186, 105, 0.08);
+	--accent-muted: rgba(242, 186, 105, 0.12);
+	--accent-emphasis: rgba(242, 186, 105, 0.35);
 	--shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.30);
 	--color-neutral-subtle: rgba(150, 120, 80, 0.08);
 }
 
-// === Light theme — light pine/oak ===
+// === Light theme ===
 [data-theme="light"] {
-	--bg: #f5e8d2;
-	--bg-surface: #fdf4e3;
-	--bg-card: #ecddbf;
-	--accent: #8b5a2b;
-	--accent-hover: #7a4e22;
-	--text: #1e1208;
-	--text-muted: #7c6040;
-	--border-color: rgba(120, 75, 25, 0.18);
-	--shadow-card: 0 4px 32px rgba(80, 40, 10, 0.1);
-	--hover-overlay: rgba(0, 0, 0, 0.08);
-	--accent-tint: rgba(139, 90, 43, 0.04);
-	--accent-subtle: rgba(139, 90, 43, 0.08);
-	--accent-muted: rgba(139, 90, 43, 0.12);
-	--accent-emphasis: rgba(139, 90, 43, 0.35);
-	--shadow-hover: 0 8px 24px rgba(80, 40, 10, 0.12);
-	--color-neutral-subtle: rgba(100, 80, 50, 0.08);
+	--bg: #cbdcde;
+	--bg-surface: #b7cfd2;
+	--bg-card: #fcf0d7;
+	--accent: #145967;
+	--accent-hover: #104651;
+	--text: #192f40;
+	--text-muted: #405969;
+	--border-color: rgba(36, 76, 80, 0.26);
+	--shadow-card: 0 4px 16px rgba(37, 64, 71, 0.13);
+	--hover-overlay: rgba(20, 89, 103, 0.10);
+	--accent-tint: rgba(20, 89, 103, 0.10);
+	--accent-subtle: rgba(20, 89, 103, 0.14);
+	--accent-muted: rgba(20, 89, 103, 0.22);
+	--accent-emphasis: rgba(20, 89, 103, 0.48);
+	--shadow-hover: 0 8px 24px rgba(37, 64, 71, 0.21);
+	--color-neutral-subtle: rgba(36, 76, 80, 0.09);
+	--club-entry-background: radial-gradient(ellipse at 75% 0%, #ffe1a4, transparent 62%), linear-gradient(120deg, #aac8cc, #e6d8b8);
+	--club-entry-ink: var(--text);
+	--club-entry-border: #8ca9a9;
 }
 
 *,
@@ -124,22 +108,24 @@ body {
 
 :root,
 [data-theme="dark"] {
-	--ion-color-primary-rgb: 200, 130, 30;
-	--ion-text-color-rgb: 242, 228, 200;
-	--ion-background-color-rgb: 30, 20, 9;
+	--club-button-ink: #172131;
+	--ion-color-primary-rgb: 242, 186, 105;
+	--ion-text-color-rgb: 243, 245, 250;
+	--ion-background-color-rgb: 11, 20, 37;
 }
 
 [data-theme="light"] {
-	--ion-color-primary-rgb: 139, 90, 43;
-	--ion-text-color-rgb: 30, 18, 8;
-	--ion-background-color-rgb: 245, 232, 210;
+	--club-button-ink: white;
+	--ion-color-primary-rgb: 20, 89, 103;
+	--ion-text-color-rgb: 25, 47, 64;
+	--ion-background-color-rgb: 203, 220, 222;
 }
 
 :root,
 [data-theme="dark"],
 [data-theme="light"] {
 	--ion-color-primary: var(--accent);
-	--ion-color-primary-contrast: #fff;
+	--ion-color-primary-contrast: var(--club-button-ink);
 	--ion-color-primary-shade: var(--accent-hover);
 	--ion-color-primary-tint: var(--accent-subtle);
 

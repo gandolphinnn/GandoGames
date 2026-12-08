@@ -1,35 +1,60 @@
-import { GameState, GameType, resolveAccessPolicy, RoomData } from "@gandogames/shared/dto";
-import { PankovGameState } from "@gandogames/shared/pankov";
-import { PokerGameState } from "@gandogames/shared/poker";
-import { pfPromise, PlayFabServer } from "..";
+import { PlayerObjectsCtx } from "./playerObjects";
+import { PlayFabServer } from "playfab-sdk";
+import { pfPromise } from "..";
+import { GameState, GameId, RoomData, GAMES_CONFIG } from "@gandogames/shared/dto";
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-export interface PlayFabEntityHooks<T> {
-	onParse?(value: T | null): T | null;
-	beforeUpsert?(id: string, value: T): void | Promise<void>;
+interface PlayFabEntityHooks<T> {
+	beforeUpsert?(id: string, value: T): void;
+	afterParse?(value: T | null): void;
 }
 
-class PlayFabEntity<T> {
+const HOOKS = {
+	lastUpdate: <T extends { lastUpdate?: Date }>(): PlayFabEntityHooks<T> => ({
+		beforeUpsert: (_id, value) => { value.lastUpdate = new Date() }
+	}),
+	//TODO if a PlayFabEntity gets this hook, it should not return a "T | null" but just a "T". Maybe hange it from "hooks" to "constraint"
+	notNullable: <T>(msg?: string): PlayFabEntityHooks<T> => ({
+		afterParse: (value) => { if (value == null) throw new Error(msg) }
+	})
+}
 
+
+abstract class PlayFabEntity<T> {
 	constructor(
-		public readonly groupId: string,
-		public readonly hooks: PlayFabEntityHooks<T> = {},
+		public readonly hooks: PlayFabEntityHooks<T>[],
 	) {
 	}
-	
-	private parse(raw: string | undefined): T | null {
-		const deserialized = raw ? JSON.parse(raw, (_key, value) => {
+
+	protected parse(raw: unknown): T | null {
+		const deserialized = raw ? JSON.parse(typeof raw === 'string' ? raw : JSON.stringify(raw), (_key, value) => {
 			if (typeof value === 'string' && DATE_REGEX.test(value))
 				return new Date(value);
 			return value;
 		}) as T : null;
-		return this.hooks.onParse ? this.hooks.onParse(deserialized) : deserialized;
+
+		this.hooks.forEach(h => h.afterParse?.(deserialized));
+		return deserialized;
 	}
 
-	private hasInit = false;
+	public abstract list(): Promise<Record<string, T>>;
+	public abstract get(id: string): Promise<T | null>;
+	public abstract upsert(id: string, value: T): Promise<PlayFabServerModels.UpdateSharedGroupDataResult>;
+	public abstract delete(id: string): Promise<PlayFabServerModels.UpdateSharedGroupDataResult>;
+}
+
+class PlayFabSharedGroupEntity<T> extends PlayFabEntity<T> {
+	protected hasInit = false;
+	constructor(
+		public readonly groupId: string,
+		hooks: PlayFabEntityHooks<T>[] = [],
+	) {
+		super(hooks);
+	}
+
 	/** Init the entity shared group ensuring it exists */
-	private async init(): Promise<void> {
+	protected async init(): Promise<void> {
 		if (this.hasInit)
 			return;
 
@@ -39,19 +64,28 @@ class PlayFabEntity<T> {
 				cb => PlayFabServer.CreateSharedGroup({ SharedGroupId: this.groupId }, cb),
 			);
 		} catch (err) {
+			console.error(err);
 		}
 	}
-	
-	public async list(): Promise<T[]> {
+
+	public async list(): Promise<Record<string, T>> {
 		await this.init();
+
 		try {
 			const result = await pfPromise<PlayFabServerModels.GetSharedGroupDataResult>(
-				cb => PlayFabServer.GetSharedGroupData({ SharedGroupId: this.groupId }, cb),
+				cb => PlayFabServer.GetSharedGroupData({
+					SharedGroupId: this.groupId
+				}, cb),
 			);
-			const values = Object.values(result.Data ?? {});
-			return values.map(v => this.parse(v.Value)).filter(r => r != null);
-		} catch {
-			return [];
+
+			return Object.fromEntries(
+				Object.entries(result.Data ?? {})
+					.map(([key, value]) => [key, this.parse(value.Value)] as const)
+					.filter((entry): entry is [string, T] => entry[1] != null)
+			);
+		} catch (err) {
+			console.error(err);
+			throw err;
 		}
 	}
 
@@ -69,7 +103,7 @@ class PlayFabEntity<T> {
 
 	public async upsert(id: string, value: T): Promise<PlayFabServerModels.UpdateSharedGroupDataResult> {
 		await this.init();
-		if (this.hooks.beforeUpsert) await this.hooks.beforeUpsert(id, value);
+		this.hooks.forEach(async h => h.beforeUpsert?.(id, value));
 		const data = {
 			[id]: JSON.stringify(value),
 		}
@@ -77,48 +111,77 @@ class PlayFabEntity<T> {
 			cb => PlayFabServer.UpdateSharedGroupData({ SharedGroupId: this.groupId, Data: data }, cb),
 		);
 	}
-	
+
 	public async delete(id: string): Promise<PlayFabServerModels.UpdateSharedGroupDataResult> {
 		await this.init();
 		return await pfPromise<PlayFabServerModels.UpdateSharedGroupDataResult>(
 			cb => PlayFabServer.UpdateSharedGroupData({ SharedGroupId: this.groupId, KeysToRemove: [id] }, cb),
 		);
 	}
+}
 
-	public async exists(id: string): Promise<boolean> {
-		await this.init();
+class PlayFabPlayerObjectEntity<T> extends PlayFabEntity<T> {
+	private readonly entity: PlayFabDataModels.EntityKey = { Id: '', Type: 'title_player_account' };
+	constructor(
+		entityId: string,
+		hooks: PlayFabEntityHooks<T>[] = [],
+	) {
+		super(hooks);
+		this.entity.Id = entityId;
+	}
+
+	private async getObjects() {
+		return PlayerObjectsCtx.get({ Entity: this.entity });
+	}
+
+	public async list(): Promise<Record<string, T>> {
 		try {
-			const result = await pfPromise<PlayFabServerModels.GetSharedGroupDataResult>(
-				cb => PlayFabServer.GetSharedGroupData({ SharedGroupId: this.groupId, Keys: [id] }, cb),
+			const result = await this.getObjects();
+
+			return Object.fromEntries(
+				Object.entries(result?.Objects ?? {})
+					.map(([key, value]) => [key, this.parse(value.DataObject)] as const)
+					.filter((entry): entry is [string, T] => entry[1] != null)
 			);
-			return !!result.Data?.[id]?.Value;
-		} catch {
-			return false;
+		} catch (err) {
+			console.error(err);
+			throw err;
 		}
+	}
+
+	public async get(id: GameId): Promise<T | null> {
+		const result = await this.getObjects();
+		return this.parse(result?.Objects?.[id]?.DataObject);
+	}
+
+	public async upsert(id: GameId, value: T): Promise<PlayFabServerModels.UpdateSharedGroupDataResult> {
+		this.hooks.forEach(async h => h.beforeUpsert?.(id, value));
+
+		return PlayerObjectsCtx.set({
+			Entity: this.entity,
+			Objects: [{ ObjectName: id, DataObject: value }],
+		});
+	}
+
+	public async delete(id: GameId): Promise<PlayFabServerModels.UpdateSharedGroupDataResult> {
+		return PlayerObjectsCtx.set({
+			Entity: this.entity,
+			Objects: [{ ObjectName: id, DeleteObject: true }],
+		});
 	}
 }
 
 export class PlayfabCtx {
-	public static readonly rooms = new PlayFabEntity<RoomData>('ROOMS_INDEX', {
-		// Normalize `access` so rooms predating the current access model read with a valid value;
-		// downstream code can then treat `access` as always present. Migrate the old orthogonal
-		// model (a `private` policy + a separate `locked` boolean) onto the single access axis.
-		onParse: (room) => {
-			if (room) {
-				const legacyAccess = room.access as string | undefined;
-				const legacy = room as { locked?: boolean };
-				if (legacy.locked) room.access = 'closed';
-				else if (legacyAccess === 'private') room.access = 'link';
-				room.access = resolveAccessPolicy(room.access);
-				delete legacy.locked;
-			}
-			return room;
-		},
-		beforeUpsert: (_id, value) => { value.lastUpdate = new Date() }
-	});
+	public static readonly rooms = new PlayFabSharedGroupEntity<RoomData>('ROOMS_INDEX', [HOOKS.lastUpdate(), HOOKS.notNullable('Room not found')]);
 
-	public static readonly game: Record<GameType, PlayFabEntity<GameState>> = {
-		'pankov': new PlayFabEntity<PankovGameState>('PANKOV_GAMES_INDEX'),
-		'poker': new PlayFabEntity<PokerGameState>('POKER_GAMES_INDEX'),
+	public static roomGame(gameId: GameId) {
+		const config = GAMES_CONFIG[gameId];
+		if (config.category != 'room')throw new Error(`Game ${gameId} is not a room game`);
+
+		return new PlayFabSharedGroupEntity<GameState>(`${gameId.toUpperCase()}_GAMES_INDEX`, [HOOKS.notNullable('Game not found')]);
+	}
+
+	public static singlePlayerGame(entityId: string) {
+		return new PlayFabPlayerObjectEntity<GameState>(entityId);
 	}
 }

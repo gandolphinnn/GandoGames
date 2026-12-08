@@ -3,7 +3,7 @@ import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BranchName, UserService, UrlService } from '@gandogames/services';
-import { IonButton, IonContent, IonInput } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonInput } from '@ionic/angular';
 
 
 @Component({
@@ -18,7 +18,6 @@ export class SignupComponent {
 	private readonly urlService = inject(UrlService);
 
 	public readonly form = new FormGroup({
-		username: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(20)] }),
 		email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
 		password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] }),
 	});
@@ -27,12 +26,11 @@ export class SignupComponent {
 
 	public async submit(): Promise<void> {
 		if (this.form.invalid) return;
-		const { username, email, password } = this.form.getRawValue();
+		const { email, password } = this.form.getRawValue();
 		this.loading.set(true);
 		try {
-			await this.auth.register(email, password, username);
-			const returnUrl = this.urlService.get('signup').currentVariables().returnUrl?.substring(1) ?? '';
-			await this.urlService.get(returnUrl as BranchName).navigate();
+			await this.auth.register(email, password);
+			await this.urlService.getState(this.urlService.current().queryParams['returnUrl'] ?? 'games').navigate();
 		} finally {
 			this.loading.set(false);
 		}

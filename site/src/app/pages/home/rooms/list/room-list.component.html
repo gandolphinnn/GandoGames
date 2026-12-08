@@ -1,0 +1,94 @@
+<ion-header [translucent]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-menu-button />
+		</ion-buttons>
+		<ion-title>{{ 'ROOM_LIST.TITLE' | translate }}</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<gg-refreshable-content [fullscreen]="true" [onRefresh]="fetchRooms">
+	<div class="rooms-page">
+		<div class="room-list-wrap">
+			<div class="room-controls">
+				<form class="join-code" (submit)="$event.preventDefault(); joinByCode()">
+					<input
+						class="join-code-input"
+						type="text"
+						inputmode="latin"
+						autocapitalize="characters"
+						[attr.aria-label]="'ROOM_LIST.JOIN_PLACEHOLDER' | translate"
+						[placeholder]="'ROOM_LIST.JOIN_PLACEHOLDER' | translate"
+						[value]="joinCode()"
+						(input)="onCodeInput($event)"
+					/>
+					<button class="join-code-submit" type="submit" [disabled]="!joinCode().trim() || checkingCode()"
+						[attr.aria-label]="(checkingCode() ? 'ROOM_LIST.CHECKING' : 'ROOM_LIST.JOIN') | translate">
+						<ion-icon [icon]="arrowForwardCircle" aria-hidden="true" />
+					</button>
+				</form>
+			</div>
+			<div class="room-controls">
+				<select [attr.aria-label]="'ROOM_LIST.GAME' | translate" #gameFilter (change)="selectGame(gameFilter.value)">
+					<option value="" [selected]="!selectedGame()">{{ 'ROOM_LIST.ALL_GAMES' | translate }}</option>
+					@for (game of games; track game.id) {
+						<option [value]="game.id" [selected]="selectedGame()?.id === game.id">{{ game.title | translate }}</option>
+					}
+				</select>
+				<ion-button (click)="goToCreate()">
+					@if (selectedGame(); as game) {
+						{{ 'ROOM_LIST.CREATE_GAME' | translate: { game: (game.title | translate) } }}
+					} @else { {{ 'ROOM_LIST.NEW_ROOM' | translate }} }
+				</ion-button>
+			</div>
+
+			@if (myRooms().length > 0) {
+				<div class="my-rooms">
+					<span class="my-rooms-label">{{ 'ROOM_LIST.YOUR_ROOMS' | translate }}</span>
+					<div class="my-rooms-chips">
+						@for (room of myRooms(); track room.id) {
+							<button type="button" class="my-rooms-chip" [title]="gameLabel(room.gameId) | translate" (click)="navigateToRoom(room)">
+								<i [class]="'my-rooms-chip-icon ' + gameIcon(room.gameId)"></i>
+								<span class="my-rooms-chip-id">{{ room.id }}</span>
+								@if (room.phase === 'playing') {
+									<span class="my-rooms-chip-live" aria-label="Live"></span>
+								}
+							</button>
+						}
+					</div>
+				</div>
+			}
+
+
+			@if (filteredRooms().length === 0) {
+				<div class="empty-state">
+					<ion-icon name="game-controller" class="empty-icon" />
+					<p class="empty-title">{{ 'ROOM_LIST.EMPTY_TITLE' | translate }}</p>
+					<p class="empty-subtitle">{{ 'ROOM_LIST.EMPTY_SUBTITLE' | translate }}</p>
+				</div>
+			} @else {
+				<ul class="room-list">
+					@for (room of filteredRooms(); track room.id) {
+						<li class="room-card" (click)="navigateToRoom(room)">
+							<div class="room-card-info">
+								<span class="room-card-game">
+									{{ gameLabel(room.gameId) | translate }}
+									@if (accessBadge(room); as badge) {
+										<span class="room-card-badge" [title]="badge.label | translate">
+											<ion-icon [name]="badge.icon" />
+										</span>
+									}
+								</span>
+								<span class="room-card-players-list">{{ playerNames(room) }}</span>
+							</div>
+							<span class="room-card-count">
+								{{ room.players.length }}&thinsp;/&thinsp;{{ maxPlayers(room.gameId) }}
+							</span>
+						</li>
+					}
+				</ul>
+			}
+
+		</div>
+	</div>
+</gg-refreshable-content>

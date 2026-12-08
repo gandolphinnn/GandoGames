@@ -1,0 +1,95 @@
+<div class="lobby">
+
+	@if (!room()) {
+		<p class="status-msg">{{ 'LOBBY.LOADING' | translate }}</p>
+	} @else {
+		<gg-game-table
+			class="lobby-table"
+			fit="contain"
+			[variant]="gameInfo().tableVariant"
+			[seats]="seats()"
+			(seatClick)="onSeatClick($event.seat)">
+
+			<div table-center class="lobby-meta">
+				<span class="lobby-meta-game"><i [class]="gameInfo()?.icon"></i> {{ gameInfo()?.title | translate }}</span>
+				<span class="lobby-meta-count">{{ 'LOBBY.PLAYER_COUNT' | translate: { current: room()!.players.length, max: gameInfo()!.maxPlayers } }}</span>
+				<span class="room-access-badge"
+					[class]="room()!.access"
+					[title]="accessBadge().description | translate">
+					<ion-icon [name]="accessBadge().icon" />
+					{{ accessBadge().label | translate }}
+				</span>
+			</div>
+
+			<ng-template ggTableSeat let-seat>
+				@if (seat.player; as p) {
+					@if (p.id === room()!.hostId) {
+						<ion-icon name="ribbon" class="seat-crown" [title]="'LOBBY.HOST' | translate" />
+					}
+					@if (isHost() && p.id !== myId() && room()!.phase === 'waiting') {
+						<button class="seat-btn seat-kick" (click)="kick(p); $event.stopPropagation()" [title]="'LOBBY.KICK_PLAYER' | translate">
+							<ion-icon name="close" />
+						</button>
+					}
+					@if (canAddFriend(p)) {
+						<button class="seat-btn seat-friend" [disabled]="addingFriendId() === p.id"
+							(click)="addFriend(p); $event.stopPropagation()" [title]="'LOBBY.ADD_FRIEND' | translate">
+							<ion-icon name="person-add" />
+						</button>
+					}
+					<gg-player-avatar class="seat-avatar" [player]="p" />
+					<span class="seat-name">{{ p.name }}</span>
+				} @else {
+					<div class="seat-avatar seat-avatar-empty">
+						<ion-icon name="add" />
+					</div>
+					<span class="seat-name seat-name-muted">{{ 'LOBBY.INVITE' | translate }}</span>
+				}
+			</ng-template>
+
+			<div table-footer class="lobby-footer">
+				@switch (room()!.phase) {
+					@case ('waiting') {
+						@if (!isInRoom()) {
+							@if (canJoin()) {
+								<ion-button expand="block" [disabled]="loading()" (click)="join()">
+									{{ (loading() ? 'LOBBY.JOINING' : 'LOBBY.JOIN') | translate }}
+								</ion-button>
+							} @else if (joinBlockedReason()) {
+								<p class="status-msg">{{ joinBlockedReason() | translate }}</p>
+							}
+						} @else if (isHost()) {
+							@if (canStart()) {
+								<ion-button expand="block" [disabled]="loading()" (click)="start()">
+									{{ (loading() ? 'LOBBY.STARTING' : 'LOBBY.START') | translate }}
+								</ion-button>
+							} @else {
+								<p class="hint">{{ 'LOBBY.NEED_PLAYERS' | translate: { count: gameInfo()!.minPlayers } }}</p>
+							}
+						} @else {
+							<p class="status-msg">{{ 'LOBBY.WAITING_FOR_HOST' | translate }}</p>
+						}
+					}
+					@case ('ended') {
+						<div class="game-over">
+							<h2>{{ 'LOBBY.GAME_OVER' | translate }}</h2>
+							<ion-button (click)="leaveRoom()">{{ 'LOBBY.FIND_ANOTHER' | translate }}</ion-button>
+						</div>
+					}
+				}
+			</div>
+		</gg-game-table>
+
+		@if (showInviteModal() && room()) {
+			<gg-invite-modal
+				[room]="room()"
+				[gameId]="room()!.gameId"
+				[isHost]="isHost()"
+				[playerCount]="room()!.players.length"
+				[maxPlayers]="gameInfo()?.maxPlayers ?? 0"
+				[memberIds]="memberIds()"
+				(closed)="showInviteModal.set(false)" />
+		}
+	}
+
+</div>

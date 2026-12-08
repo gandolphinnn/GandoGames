@@ -1,0 +1,21 @@
+<section class="club-entry">
+	<div class="entry-copy">
+		<h1>{{ 'GAMES.CLUB' | translate }}</h1>
+		@if (featured(); as room) {
+			<p>Poker · {{ room.players.length }} / {{ pokerCapacity }}</p>
+		}
+		<button type="button" class="enter-table" (click)="openTable()">{{ (featured() ? 'GAMES.OPEN_TABLE' : 'GAMES.BROWSE_POKER') | translate }} →</button>
+	</div>
+	<div class="table-scene" aria-hidden="true">
+		<div class="lamp"></div>
+		<div class="felt"><span>♣</span></div>
+		@if (featured(); as room) {
+			<div class="portraits">
+				@for (player of room.players; track player.id) {
+					<span [title]="player.name">{{ player.name.slice(0, 1) }}</span>
+				}
+				<span class="open-seat">+</span>
+			</div>
+		}
+	</div>
+</section>

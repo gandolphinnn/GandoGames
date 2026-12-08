@@ -1,8 +1,9 @@
 import { effect, inject, Service } from '@angular/core';
 import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
 import { Subject } from 'rxjs';
-import { ChatMessage, Friend, GameState, GameType, NegotiateResponse, RoomData, SignalREventHandler, SignalREventType } from '@gandogames/shared/dto';
-import { BackendService, UserService } from '@gandogames/services';
+import { API, ChatMessage, Friend, GameState, GameId, NegotiateResponse, RoomData, SignalREventHandler, SignalREventType } from '@gandogames/shared/dto';
+import { BackendService } from './backend.service';
+import { UserService } from './user.service';
 
 @Service()
 export class SignalRService {
@@ -16,7 +17,7 @@ export class SignalRService {
 		roomDeleted: new Subject<string>(),
 		gameStateUpdated: new Subject<{ roomId: string; state: GameState }>(),
 		chatMessage: new Subject<{ roomId: string; message: ChatMessage }>(),
-		roomInvite: new Subject<{ roomId: string; game: GameType }>(),
+		roomInvite: new Subject<{ roomId: string; gameId: GameId }>(),
 		friendRequest: new Subject<Friend>(),
 		friendsChanged: new Subject<void>(),
 	}
@@ -34,7 +35,7 @@ export class SignalRService {
 		if (this.negotiateCache && now < this.negotiateCache.expiresAt) return this.negotiateCache.response;
 		const user = this.userService.user();
 		if (!user) throw new Error('Not authenticated');
-		const res = await this.backend.post<NegotiateResponse>(`/signalr/negotiate?userId=${encodeURIComponent(user.player.id)}`, { sessionTicket: user.sessionTicket });
+		const res = await this.backend.call(API.signalr.negotiate, { query: { userId: user.player.id } });
 		if (!res.url || !res.accessToken) throw new Error('SignalR negotiate failed');
 		this.negotiateCache = { response: res, expiresAt: now + 30_000 };
 		return res;
@@ -61,7 +62,7 @@ export class SignalRService {
 			this.on('roomDeleted', (roomId) => this.events.roomDeleted.next(roomId));
 			this.on('gameStateUpdated', (roomId, state) => this.events.gameStateUpdated.next({ roomId, state }));
 			this.on('chatMessage', (roomId, message) => this.events.chatMessage.next({ roomId, message }));
-			this.on('roomInvite', (roomId, game) => this.events.roomInvite.next({ roomId, game }));
+			this.on('roomInvite', (roomId, gameId) => this.events.roomInvite.next({ roomId, gameId }));
 			this.on('friendRequest', (from) => this.events.friendRequest.next(from));
 			this.on('friendsChanged', () => this.events.friendsChanged.next());
 

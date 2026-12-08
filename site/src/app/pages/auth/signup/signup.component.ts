@@ -18,6 +18,7 @@ export class SignupComponent {
 	private readonly urlService = inject(UrlService);
 
 	public readonly form = new FormGroup({
+		username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
 		email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
 		password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] }),
 	});
@@ -26,10 +27,10 @@ export class SignupComponent {
 
 	public async submit(): Promise<void> {
 		if (this.form.invalid) return;
-		const { email, password } = this.form.getRawValue();
+		const { username, email, password } = this.form.getRawValue();
 		this.loading.set(true);
 		try {
-			await this.auth.register(email, password);
+			await this.auth.register(username, email, password);
 			await this.urlService.getState(this.urlService.current().queryParams['returnUrl'] ?? 'games').navigate();
 		} finally {
 			this.loading.set(false);

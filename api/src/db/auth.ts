@@ -1,8 +1,8 @@
 import { HttpRequest } from '@azure/functions';
-import { AuthResponse, GamePlayer, IconType, LangCode, PlayerRole, Theme } from '@gandogames/shared/dto';
-import { PlayFabClient, PlayFabServer } from 'playfab-sdk';
+import { AuthResponse, GamePlayer, IconType, LangCode, PlayerRole, ProviderId, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { PlayFab, PlayFabClient, PlayFabServer } from 'playfab-sdk';
 import { InnerFunctionNotifier } from '../types';
-import { pfPromise, PlayfabCtx } from '..';
+import { pfPromise } from '..';
 
 const INFO_REQUEST_PARAMS: PlayFabClientModels.GetPlayerCombinedInfoRequestParams = {
 	GetCharacterInventories: false,
@@ -18,14 +18,12 @@ const INFO_REQUEST_PARAMS: PlayFabClientModels.GetPlayerCombinedInfoRequestParam
 	GetUserVirtualCurrency: false,
 };
 
-
-type LoginLike = {
-	PlayFabId?: string;
-	SessionTicket?: string;
-	EntityToken?: PlayFabServerModels.EntityTokenResponse;
-};
-
 export class Auth {
+	/** Returns whether the user is registered or a guest based on their account information */
+	public static isRegistered(info?: PlayFabServerModels.UserAccountInfo): boolean {
+		return !!info?.PrivateInfo?.Email || !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId != undefined);
+	}
+
 	public static async authenticateSession(request: HttpRequest, notifier: InnerFunctionNotifier): Promise<GamePlayer> {
 		const header = request.headers.get('authorization');
 		const sessionTicket = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : undefined
@@ -36,20 +34,23 @@ export class Auth {
 		const authResult = await pfPromise<PlayFabServerModels.AuthenticateSessionTicketResult>(
 			cb => PlayFabServer.AuthenticateSessionTicket({ SessionTicket: sessionTicket }, cb),
 		);
+
 		notifier.errorCode = errorCode;
 		notifier.errorMessage = errorMessage;
+
 		const id = authResult.UserInfo!.PlayFabId!;
 		const entity = authResult.UserInfo!.TitleInfo!.TitlePlayerAccount!.Id;
 		const isGuest = !this.isRegistered(authResult.UserInfo);
-		const name = authResult.UserInfo!.TitleInfo?.DisplayName || authResult.UserInfo!.Username || (isGuest ? 'Guest' : id);
+		const username = authResult.UserInfo!.Username ?? authResult.UserInfo!.PlayFabId!;
+		const name = authResult.UserInfo!.TitleInfo?.DisplayName ?? username;
 		const profileResult = await pfPromise<PlayFabServerModels.GetUserDataResult>(
 			cb => PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb),
 		);
 		const data = profileResult.Data;
 		const player: GamePlayer = {
 			id,
+			username,
 			name,
-			needsDisplayName: !authResult.UserInfo!.TitleInfo?.DisplayName && !authResult.UserInfo!.Username,
 			entityId: entity,
 			icon: (data?.['icon']?.Value as IconType) ?? 'profile',
 			theme: (data?.['theme']?.Value as Theme) ?? 'dark',
@@ -58,6 +59,35 @@ export class Auth {
 			type: isGuest ? 'guest' : 'user',
 		};
 		return player;
+	}
+
+	public static async register(username: string, email: string, password: string): Promise<AuthResponse> {
+		if (username.includes('@')) throw new Error('Username cannot contain @');
+
+		const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(
+			cb => PlayFabClient.RegisterPlayFabUser({
+				Username: username,
+				Email: email,
+				Password: password,
+				DisplayName: username,
+				RequireBothUsernameAndEmail: true,
+			}, cb),
+		);
+		const player: GamePlayer = {
+			id: result.PlayFabId!,
+			username: username,
+			name: username,
+			entityId: result.EntityToken?.Entity!.Id!,
+			type: 'user',
+			icon: 'profile',
+			theme: 'dark',
+			language: 'en',
+			role: '',
+		}
+		return {
+			player,
+			sessionTicket: result.SessionTicket!,
+		}
 	}
 
 	public static async guestLogin(customId: string): Promise<AuthResponse> {
@@ -69,8 +99,8 @@ export class Auth {
 			}, cb),
 		);
 
-		const name = result.InfoResultPayload?.PlayerProfile?.DisplayName;
 		if (result.NewlyCreated) {
+			// Add the new guest player to the registry of guest players, so we can clean them up later if they don't convert to a registered account.
 			const registryData = await pfPromise<PlayFabServerModels.GetTitleDataResult>(
 				cb => PlayFabServer.GetTitleInternalData({ Keys: ['guest_player_ids'] }, cb),
 			);
@@ -80,64 +110,63 @@ export class Auth {
 				cb => PlayFabServer.SetTitleInternalData({ Key: 'guest_player_ids', Value: JSON.stringify(guestIds) }, cb),
 			);
 		}
-
-		return this.toAuthResponse(result, name, true, result.InfoResultPayload?.UserData);
+		return this.toAuthResponse(result);
 	}
 
-	private static readonly googleConnection = 'google';
-
-	public static isRegistered(info?: PlayFabServerModels.UserAccountInfo): boolean {
-		return !!info?.PrivateInfo?.Email || !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId === this.googleConnection);
+	public static async login(term: string, password: string): Promise<AuthResponse> {
+		const result = await pfPromise<PlayFabClientModels.LoginResult>(
+			cb => term.includes('@')
+				? PlayFabClient.LoginWithEmailAddress({ Email: term, Password: password, InfoRequestParameters: INFO_REQUEST_PARAMS }, cb)
+				: PlayFabClient.LoginWithPlayFab({ Username: term, Password: password, InfoRequestParameters: INFO_REQUEST_PARAMS }, cb),
+		);
+		return this.toAuthResponse(result);
 	}
 
-	public static async googleLogin(idToken: string): Promise<AuthResponse> {
+	public static async providerLogin(idToken: string, providerId: ProviderId): Promise<AuthResponse> {
 		const result = await pfPromise<PlayFabClientModels.LoginResult>(
 			cb => PlayFabClient.LoginWithOpenIdConnect({
-				ConnectionId: this.googleConnection,
+				ConnectionId: providerId,
+				IdToken: idToken,
+				CreateAccount: false,
+				InfoRequestParameters: INFO_REQUEST_PARAMS,
+			}, cb),
+		);
+		return this.toAuthResponse(result);
+	}
+
+	public static async providerRegister(idToken: string, providerId: ProviderId): Promise<AuthResponse> {
+		const result = await pfPromise<PlayFabClientModels.LoginResult>(
+			cb => PlayFabClient.LoginWithOpenIdConnect({
+				ConnectionId: providerId,
 				IdToken: idToken,
 				CreateAccount: true,
 				InfoRequestParameters: INFO_REQUEST_PARAMS,
 			}, cb),
 		);
+		return this.toAuthResponse(result);
+	}
+
+	private static toAuthResponse(result: PlayFabClientModels.LoginResult): AuthResponse {
 		const info = result.InfoResultPayload;
-		return this.toAuthResponse(result, info?.PlayerProfile?.DisplayName || info?.AccountInfo?.Username, false, info?.UserData);
-	}
-
-	public static async login(email: string, password: string): Promise<AuthResponse> {
-		const result = await pfPromise<PlayFabClientModels.LoginResult>(
-			cb => PlayFabClient.LoginWithEmailAddress({ Email: email, Password: password, InfoRequestParameters: INFO_REQUEST_PARAMS }, cb),
-		);
-		return this.toAuthResponse(result, result.InfoResultPayload?.PlayerProfile?.DisplayName || result.InfoResultPayload?.AccountInfo?.Username, false, result.InfoResultPayload?.UserData);
-	}
-
-	public static async register(email: string, password: string): Promise<AuthResponse> {
-		const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(
-			cb => PlayFabClient.RegisterPlayFabUser({
-				Email: email,
-				Password: password,
-				RequireBothUsernameAndEmail: false,
-			}, cb),
-		);
-		return this.toAuthResponse(result, undefined, false);
-	}
-
-	private static toAuthResponse = (
-		response: LoginLike,
-		name: string | undefined,
-		isGuest: boolean,
-		userData?: Record<string, PlayFabClientModels.UserDataRecord>,
-	): AuthResponse => ({
-		player: {
-			id: response.PlayFabId!,
-			name: name || response.PlayFabId!,
-			needsDisplayName: isGuest || !name,
-			entityId: response.EntityToken?.Entity!.Id!,
+		const username = info?.AccountInfo?.Username ?? info?.AccountInfo?.PlayFabId!;
+		const name = info?.PlayerProfile?.DisplayName ?? username;
+		const userData = info?.UserData;
+		const isGuest = !this.isRegistered(info?.AccountInfo);
+		const player: GamePlayer = {
+			id: result.PlayFabId!,
+			username,
+			name,
+			entityId: result.EntityToken?.Entity!.Id!,
 			type: isGuest ? 'guest' : 'user',
 			icon: (userData?.['icon']?.Value as IconType) ?? 'profile',
 			theme: (userData?.['theme']?.Value as Theme) ?? 'dark',
 			language: (userData?.['language']?.Value as LangCode) ?? 'en',
 			role: (userData?.['role']?.Value as PlayerRole) ?? '',
-		},
-		sessionTicket: response.SessionTicket!,
-	});
+		};
+		const sessionTicket = result.SessionTicket!;
+		return {
+			player,
+			sessionTicket,
+		};
+	}
 }

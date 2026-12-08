@@ -1,5 +1,5 @@
 import type { AuthResponse, ChatSendRequest, FriendsListResponse, GameActionRequest,
-	GameId, GamePlayer, GameRequest, GameState, GoogleLoginRequest, GuestLoginRequest,
+	GameId, GamePlayer, GameRequest, GameState, ProviderLoginRequest, GuestLoginRequest,
 	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse, ProfileData, ProfileUpdateRequest,
 	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest } from '.';
 
@@ -80,7 +80,7 @@ export const API = {
 	auth: {
 		/** Log in with email + password; mints a new session ticket. */
 		login: endpoint<LoginRequest, AuthResponse>()('auth_login', 'POST', 'auth/login'),
-		googleLogin: endpoint<GoogleLoginRequest, AuthResponse>()('auth_googleLogin', 'POST', 'auth/google'),
+		providerLogin: endpoint<ProviderLoginRequest, AuthResponse>()('auth_providerLogin', 'POST', 'auth/provider'),
 		/** Create a registered account and log it in. */
 		register: endpoint<RegisterRequest, AuthResponse>()('auth_register', 'POST', 'auth/register'),
 		/** Log in (or lazily create) the guest account tied to a client-generated custom id. */

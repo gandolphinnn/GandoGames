@@ -3,26 +3,31 @@ import { LangCode } from "./languages";
 export type Theme = 'dark' | 'light';
 export type IconType = 'profile'| 'luck' | 'cookie' | 'paw' | 'pizza' | 'bot';
 
+export type PlayerType = 'guest' | 'user' | 'bot';
+export type PlayerRole = 'admin' | 'moderator' | '';
+export type ProviderId = 'google';
+
 export interface LoginRequest {
-	email: string;
+	/** Username OR email */
+	term: string;
 	password: string;
 }
 
 export interface RegisterRequest {
+	username: string;
 	email: string;
 	password: string;
 }
 
-export interface GoogleLoginRequest {
+export interface ProviderLoginRequest {
 	idToken: string;
+	provider: ProviderId;
+	register?: boolean;
 }
 
 export interface GuestLoginRequest {
 	customId: string;
 }
-
-export type PlayerType = 'guest' | 'user' | 'bot';
-export type PlayerRole = 'admin' | 'moderator' | '';
 
 /** Profile preferences data */
 export interface ProfileData {
@@ -36,14 +41,20 @@ export interface GamePlayer extends ProfileData {
 	id: string;
 	/** Title player account ID */
 	entityId: string;
+	/** The username used as the player's identifier */
+	username: string;
+	/** The display name for the player */
 	name: string;
-	needsDisplayName?: boolean;
-	role: PlayerRole;
 	type: PlayerType;
+	role: PlayerRole;
 }
 
+/** All information about the authenticated user visible just to them in the profile page */
 export interface AuthResponse {
 	player: GamePlayer;
+	email?: string;
+	/** The list of connected providers the user has used to log in */
+	providers?: ProviderId[];
 	sessionTicket: string;
 }
 

@@ -78,18 +78,18 @@ export class UserService {
 
 	//#region Auth
 	public async loginWithGoogle(idToken: string): Promise<void> {
-		const result = await this.backend.call(API.auth.googleLogin, { body: { idToken } });
+		const result = await this.backend.call(API.auth.providerLogin, { body: { idToken, provider: 'google' } });
 		this.setSession(result);
 	}
 
-	public async login(email: string, password: string): Promise<void> {
-		const request: LoginRequest = { email, password };
+	public async login(term: string, password: string): Promise<void> {
+		const request: LoginRequest = { term, password };
 		const result = await this.backend.call(API.auth.login, { body: request });
 		this.setSession(result);
 	}
 
-	public async register(email: string, password: string): Promise<void> {
-		const request: RegisterRequest = { email, password };
+	public async register(username: string, email: string, password: string): Promise<void> {
+		const request: RegisterRequest = { username, email, password };
 		const result = await this.backend.call(API.auth.register, { body: request });
 		this.setSession(result);
 	}
@@ -161,7 +161,7 @@ export class UserService {
 		if (!current) return;
 		await this.backend.call(API.profile.update, { body: { displayName: name } });
 		if (this.user()?.sessionTicket === current.sessionTicket)
-			this._user.set({ ...current, player: { ...current.player, name, needsDisplayName: false } });
+			this._user.set({ ...current, player: { ...current.player, name } });
 	}
 
 	public deviceLanguage() {

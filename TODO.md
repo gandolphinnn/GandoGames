@@ -9,6 +9,8 @@
 		By flags (like "canAddBot", "canPlayLocally", ecc...) (these flags are just ideas)
 - Og meta tags
 - Profile page enhancement
+	The language and the icon should be saved in the proper fields of playfab
+	Alert guest login that many functionalities are not available and that the profile could be deleted
 	Export user info (GDPR)
 	Ability to change display name
 	Ability to change password

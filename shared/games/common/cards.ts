@@ -10,27 +10,68 @@ export interface Card {
 	rank: Rank;
 }
 
-/** Stable string identity for a card — for keying, dedup, or change tracking. */
-export function cardKey(card: Card): string {
+type CardKey = `${Rank}-${Suit}`
+function toCardKey(card: Card): CardKey {
 	return `${card.rank}-${card.suit}`;
 }
-
-export const SUITS: Suit[] = ['spades', 'hearts', 'diamonds', 'clubs'];
-export const RANKS: Rank[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-
-/** A fresh, ordered deck. Defaults to the full 52 cards; pass `ranks` for a reduced deck. */
-export function createDeck(ranks: readonly Rank[] = RANKS): Card[] {
-	const deck: Card[] = [];
-	for (const suit of SUITS) for (const rank of ranks) deck.push({ suit, rank });
-	return deck;
+function toCard(cardKey: CardKey): Card {
+	const [rank, suit] = cardKey.split('-') as [Rank, Suit];
+	return { rank, suit };
 }
 
-/** Fisher-Yates shuffle returning a new array; the input is left untouched. */
-export function shuffle<T>(arr: T[]): T[] {
-	const a = [...arr];
-	for (let i = a.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
-		[a[i], a[j]] = [a[j]!, a[i]!];
+const SUITS: Suit[] = ['spades', 'hearts', 'diamonds', 'clubs'];
+const RANKS: Rank[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+
+export class Deck {
+	private cards = new Set<CardKey>;
+	
+	public get length() {
+		return this.cards.size;
 	}
-	return a;
+
+	public constructor(cards?: Card[]) {
+		if (cards) {
+			this.cards = new Set(cards.map(toCardKey));
+			return;
+		}
+
+		for (const suit of SUITS) 
+			for (const rank of RANKS) 
+				this.cards.add(toCardKey({ suit, rank }));
+	}
+
+	public shuffle(): this {
+		const cards = [...this.cards]
+		for (let i = cards.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[cards[i], cards[j]] = [cards[j]!, cards[i]!];
+		}
+		this.cards = new Set(cards);
+		return this;
+	}
+
+	public remove(cards: Card[]) {
+		for (const card of cards)
+			this.cards.delete(toCardKey(card));
+		return this;
+	}
+
+	public draw(): Card;
+	public draw(amount: number): Card[];
+	/**
+	 * Draws the requested number of cards from the deck.
+	 * Removes the drawn cards from the deck and returns them.
+	 * Returns a smaller array than expected if the deck does not contain enough cards.
+	 */
+	public draw(amount: number = 1): Card | Card[] {
+		if (!Number.isInteger(amount) || amount < 0)
+			throw new RangeError('Amount must be a non-negative integer.');
+		
+		const keys = [...this.cards].slice(0, amount);
+		for (const key of keys)
+			this.cards.delete(key);
+
+		const cards = keys.map(toCard);
+		return amount === 1 ? cards[0]! : cards;
+	}
 }

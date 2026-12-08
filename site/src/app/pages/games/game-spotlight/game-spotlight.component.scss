@@ -1,0 +1,112 @@
+@use 'styles/variables' as *;
+
+.club-entry {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	align-items: center;
+	overflow: hidden;
+	background: var(--club-entry-background, radial-gradient(ellipse at 75% 0%, #534439, transparent 53%), #101e34);
+	border: 1px solid var(--club-entry-border, #38495c);
+	border-radius: $radius-lg;
+	color: var(--club-entry-ink, #faf4e9);
+}
+
+.entry-copy {
+	padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.entry-copy h1 {
+	font-family: Georgia, serif;
+	font-weight: 500;
+	font-size: clamp(2.4rem, 5vw, 4.6rem);
+	line-height: 1.03;
+}
+
+.entry-copy p {
+	margin-top: .75rem;
+}
+
+.enter-table {
+	margin-top: 1.25rem;
+	padding: .8rem 1.2rem;
+	border-radius: 2rem;
+	background: #f2ba69;
+	color: #172131;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.table-scene {
+	position: relative;
+	min-height: 13rem;
+	height: 100%;
+	isolation: isolate;
+}
+
+.lamp {
+	position: absolute;
+	top: 0;
+	left: 40%;
+	width: 20%;
+	height: 1.7rem;
+	background: linear-gradient(#806441, #e8ba73);
+	border-radius: 0 0 50% 50%;
+	box-shadow: 0 .4rem 1.5rem #ffc67b66;
+}
+
+.felt {
+	position: absolute;
+	inset: 30% 8% 17%;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: radial-gradient(ellipse at 50% 18%, #41785c, #20503d 75%);
+	border: .6rem solid #283339;
+	box-shadow: inset 0 0 0 1px #98b095, 0 .6rem 0 #141e29, 0 1.6rem 2rem #080e1980;
+}
+
+.felt span {
+	font: 2.8rem Georgia, serif;
+	color: #bedac166;
+}
+
+.portraits {
+	position: absolute;
+	bottom: 13%;
+	inset-inline: 5%;
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 3px;
+}
+
+.portraits span {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: #26384b;
+	color: #faf4e9;
+	border: 1px solid #9cadb8;
+}
+
+.portraits .open-seat {
+	border: 2px dashed #7de1de;
+	color: #7de1de;
+}
+
+@media (max-width: 560px) {
+	.club-entry {
+		grid-template-columns: 1fr;
+	}
+
+	.table-scene {
+		grid-row: 1;
+		min-height: 9rem;
+	}
+
+	.entry-copy {
+		padding-top: .25rem;
+	}
+}

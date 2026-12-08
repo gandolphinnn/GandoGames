@@ -1,0 +1,163 @@
+@use 'styles/variables' as *;
+
+:host { display: contents; }
+
+.lobby {
+	padding: $s4;
+	max-width: 940px;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: $s4;
+
+	@media (min-width: $bp-sm) {
+		padding: $s6;
+	}
+}
+
+// ── Centre: room meta ────────────────────────────────────────────────────────
+
+.lobby-meta {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: $s2;
+
+	&-game {
+		font-weight: 700;
+		font-size: $text-lg;
+		display: inline-flex;
+		align-items: center;
+		gap: $s2;
+	}
+
+	&-count {
+		font-size: $text-sm;
+		opacity: 0.75;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.room-access-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: $s1;
+	padding: 2px $s2;
+	border: 1px solid currentColor;
+	border-radius: $radius-full;
+	font-size: $text-sm;
+	opacity: 0.9;
+
+	ion-icon { font-size: 0.95rem; }
+
+	&.public { color: $color-success; }
+	&.link { color: $color-warning; }
+	&.closed { color: $color-danger; }
+}
+
+// ── Seats (rendered inside gg-game-table's seat wrappers) ─────────────────────
+
+.seat-avatar {
+	width: clamp(36px, 11cqw, 56px);
+	height: clamp(36px, 11cqw, 56px);
+	border-radius: $radius-full;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: clamp(1rem, 5cqw, 1.5rem);
+	flex-shrink: 0;
+
+	&-empty {
+		background: transparent;
+		color: inherit;
+		opacity: 0.7;
+	}
+}
+
+.seat-name {
+	font-size: $text-sm;
+	font-weight: 600;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	&-muted { font-weight: 500; opacity: 0.8; }
+}
+
+.seat-crown {
+	position: absolute;
+	top: -7px;
+	left: -7px;
+	font-size: 1rem;
+	color: $accent;
+}
+
+.seat-btn {
+	position: absolute;
+	width: 22px;
+	height: 22px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	background: $bg-card;
+	border: 1px solid $border;
+	border-radius: $radius-full;
+	color: $text-muted;
+	font-size: 0.7rem;
+	cursor: pointer;
+	transition: color $transition, border-color $transition, background $transition;
+
+	// Expand the tap target to >=44x44px (CLAUDE.md) without enlarging the visual chip.
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -11px;
+	}
+
+	&:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.seat-kick {
+	top: -8px;
+	right: -8px;
+
+	&:hover { color: $color-danger; border-color: $color-danger-border; background: $color-danger-bg; }
+}
+
+.seat-friend {
+	bottom: -8px;
+	right: -8px;
+
+	&:hover { color: $accent; border-color: $accent; background: $accent-subtle; }
+}
+
+// ── Footer ───────────────────────────────────────────────────────────────────
+
+.lobby-footer {
+	max-width: 460px;
+	margin: $s4 auto 0;
+	display: flex;
+	flex-direction: column;
+	gap: $s3;
+}
+
+.lobby-config-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: $s3;
+	justify-content: center;
+}
+
+.game-over {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: $s4;
+
+	h2 { font-size: $text-2xl; font-weight: 700; letter-spacing: -0.02em; }
+}
+
+.status-msg { color: $text-muted; font-size: $text-sm; text-align: center; }
+.hint { color: $text-muted; font-size: $text-sm; text-align: center; }

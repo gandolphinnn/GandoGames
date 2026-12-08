@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { AuthResponse, BaseRequest, GamePlayer, GuestLoginRequest, LANGUAGES, LoginRequest, ProfileData, ProfileUpdateRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { API, AuthResponse, GamePlayer, GuestLoginRequest, LANGUAGES, LoginRequest, ProfileData, ProfileUpdateRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
@@ -24,7 +24,7 @@ export class UserService {
 
 	public readonly theme = computed(() => this._preview()?.theme ?? this.user()?.player.theme ?? 'dark');
 	public readonly isDarkTheme = computed(() => this.theme() !== 'light');
-	public readonly language = computed(() => this._preview()?.language ?? this.user()?.player.language ?? 'en');
+	public readonly language = computed(() => this._preview()?.language ?? this.user()?.player.language ?? this.deviceLanguage());
 	public readonly locale = computed(() => LANGUAGES.find(l => l.value === this.language())?.locale ?? 'en-US');
 
 	/** The player as it looks with the pending preview applied — what the profile UI renders. */
@@ -47,7 +47,11 @@ export class UserService {
 	//#region Init
 	constructor() {
 		effect(() => this.applyThemeToDom(this.theme()));
-		effect(() => this.translate.use(this.language()));
+		effect(() => {
+			const language = this.language();
+			document.documentElement.lang = language;
+			this.translate.use(language);
+		});
 	}
 
 	public async init(): Promise<void> {
@@ -55,16 +59,15 @@ export class UserService {
 			const ticket = this.storage.getString('sessionTicket');
 			if (!ticket) return; //! If there is not the sesssion ticket, don't log automatically as guest.
 
-			const request: BaseRequest = { sessionTicket: ticket };
-			const result = await this.backend.post<AuthResponse>('/auth/check', request);
-			this.setSession(result);
+			const player = await this.backend.call(API.auth.check);
+			this.setSession({ player, sessionTicket: ticket });
 		} catch {
 			this.storage.remove('sessionTicket');
 			const guestId = this.storage.getString('guestId');
 			if (!guestId) return;
 			try {
 				const request: GuestLoginRequest = { customId: guestId };
-				const result = await this.backend.post<AuthResponse>('/auth/guestLogin', request);
+				const result = await this.backend.call(API.auth.guestLogin, { body: request });
 				this.setSession(result);
 			} catch {
 				this.storage.remove('guestId');
@@ -74,15 +77,20 @@ export class UserService {
 	//#endregion Init
 
 	//#region Auth
-	public async login(email: string, password: string): Promise<void> {
-		const request: LoginRequest = { email, password };
-		const result = await this.backend.post<AuthResponse>('/auth/login', request);
+	public async loginWithGoogle(idToken: string): Promise<void> {
+		const result = await this.backend.call(API.auth.googleLogin, { body: { idToken } });
 		this.setSession(result);
 	}
 
-	public async register(email: string, password: string, username: string): Promise<void> {
-		const request: RegisterRequest = { email, password, username };
-		const result = await this.backend.post<AuthResponse>('/auth/register', request);
+	public async login(email: string, password: string): Promise<void> {
+		const request: LoginRequest = { email, password };
+		const result = await this.backend.call(API.auth.login, { body: request });
+		this.setSession(result);
+	}
+
+	public async register(email: string, password: string): Promise<void> {
+		const request: RegisterRequest = { email, password };
+		const result = await this.backend.call(API.auth.register, { body: request });
 		this.setSession(result);
 	}
 
@@ -95,7 +103,7 @@ export class UserService {
 			this.storage.setString('guestId', customId);
 		}
 		const request: GuestLoginRequest = { customId };
-		const result = await this.backend.post<AuthResponse>('/auth/guestLogin', request);
+		const result = await this.backend.call(API.auth.guestLogin, { body: request });
 		this.setSession(result);
 	}
 
@@ -119,23 +127,25 @@ export class UserService {
 	}
 
 	/** Persist the pending preview in a single API call. On failure the preview is kept, so it can be retried. */
-	public async saveProfile(): Promise<void> {
+	public async saveProfile(displayName?: string): Promise<void> {
 		const user = this._user();
 		const preview = this._preview();
-		if (!user || !preview) return;
-		const request: ProfileUpdateRequest = { sessionTicket: user.sessionTicket, ...preview };
-		const result = await this.backend.post<ProfileData>('/profile/update', request);
+		if (!user || (!preview && !displayName)) return;
+		const request: ProfileUpdateRequest = { ...preview };
+		if (displayName) request.displayName = displayName;
+		const result = await this.backend.call(API.profile.update, { body: request });
 		const current = this._user();
-		if (current) this._user.set({ ...current, player: { ...current.player, ...result } });
+		if (current?.sessionTicket !== user.sessionTicket) return;
+		const player = { ...current.player, ...(preview ? result : {}) };
+		if (displayName) player.name = displayName;
+		this._user.set({ ...current, player });
 		this._preview.set(null);
 	}
 	//#endregion Profile preview
 
 	public async deleteAccount(): Promise<void> {
-		const user = this._user();
-		if (!user) return;
-		const request: BaseRequest = { sessionTicket: user.sessionTicket };
-		await this.backend.post<void>('/profile/delete', request);
+		if (!this._user()) return;
+		await this.backend.call(API.profile.delete);
 		this.logout();
 	}
 
@@ -144,6 +154,23 @@ export class UserService {
 		// so the two never diverge (e.g. a guest restored via /auth/check stays a guest).
 		this._user.set(response);
 		this.storage.setString('sessionTicket', response.sessionTicket);
+	}
+
+	public async saveDisplayName(name: string): Promise<void> {
+		const current = this.user();
+		if (!current) return;
+		await this.backend.call(API.profile.update, { body: { displayName: name } });
+		if (this.user()?.sessionTicket === current.sessionTicket)
+			this._user.set({ ...current, player: { ...current.player, name, needsDisplayName: false } });
+	}
+
+	public deviceLanguage() {
+		const preferred = navigator.languages?.length ? navigator.languages : [navigator.language];
+		for (const tag of preferred) {
+			const language = LANGUAGES.find(option => option.value === tag.toLowerCase().split('-')[0]);
+			if (language) return language.value;
+		}
+		return 'en';
 	}
 
 	private applyThemeToDom(theme: Theme): void {

@@ -1,14 +1,21 @@
-import { HttpHandler, InvocationContext } from '@azure/functions';
-import { BaseRequest } from '@gandogames/shared/dto';
-import { authenticateSession, InnerFunctionNotifier, registerBaseFunction, signalRInput } from '../..';
+import { HttpHandler, input, InvocationContext } from '@azure/functions';
+import { API } from '@gandogames/shared/dto';
+import { Auth, InnerFunctionNotifier, registerBaseEndpoint } from '../..';
+
+const signalRInput = input.generic({
+	type: 'signalRConnectionInfo',
+	name: 'connectionInfo',
+	hubName: 'gameHub',
+	connectionStringSetting: 'AzureSignalRConnectionString',
+	userId: '{query.userId}',
+});
 
 const negotiateHandler: HttpHandler = async (request, context: InvocationContext) => {
 	try {
-		const body = await request.json().catch(() => undefined) as BaseRequest;
 		const notifier = new InnerFunctionNotifier();
 		notifier.errorCode = 401;
 		notifier.errorMessage = 'Unauthorized';
-		const player = await authenticateSession(body, notifier);
+		const player = await Auth.authenticateSession(request, notifier);
 		if (player.id !== request.query.get('userId')) {
 			return { status: 401, jsonBody: { error: 'Unauthorized' } };
 		}
@@ -18,4 +25,4 @@ const negotiateHandler: HttpHandler = async (request, context: InvocationContext
 	}
 };
 
-registerBaseFunction('signalr_negotiate', 'signalr/negotiate', negotiateHandler, [signalRInput]);
+registerBaseEndpoint(API.signalr.negotiate, negotiateHandler, [signalRInput]);

@@ -1,4 +1,10 @@
 {
+	"WELCOME": {
+		"TITLE": "Welcome to GandoGames!",
+		"RETURNING": "Welcome back, {{name}}!",
+		"DESCRIPTION": "GandoGames is an online games lounge. Join a table with other players or pick a game to play on your own.",
+		"GAMES": "Explore games"
+	},
 	"COMMON": {
 		"YES": "Yes",
 		"NO": "No",
@@ -12,9 +18,12 @@
 		"PLAY_AGAIN": "Play Again"
 	},
 	"MENU": {
+		"ADMIN": "Admin",
 		"PLAY": "Play",
+		"ROOMS": "Rooms",
 		"SOCIAL": "Social",
-		"ACTIVE_ROOMS": "Active Rooms"
+		"ACTIVE_ROOMS": "Active Rooms",
+		"LOGIN": "Log in"
 	},
 	"ABOUT": {
 		"TITLE": "About",
@@ -23,6 +32,10 @@
 		"STACK": "Built with Angular, Azure Functions, and PlayFab."
 	},
 	"AUTH": {
+		"PROFILE_TITLE": "How should other players see you?",
+		"GUEST_NOTICE": "Guest accounts have limited features and your profile may be deleted.",
+		"PROFILE_FAILED": "Could not save your profile. Check the name and try again.",
+		"GOOGLE_UNAVAILABLE": "Google sign-in is temporarily unavailable.",
 		"WELCOME_BACK": "Welcome back",
 		"LOGIN_SUBTITLE": "Log in to GandoGames",
 		"EMAIL": "Email",
@@ -49,7 +62,21 @@
 			"USERNAME_MAX_LENGTH": "At most 20 characters"
 		}
 	},
+	"ADMIN": {
+		"TITLE": "Admin",
+		"ROOMS": {
+			"ID": "Room id",
+			"HOST": "Host",
+			"GAME": "Game",
+			"PLAYERS": "Players",
+			"ACCESS": "Access",
+			"PHASE": "Phase",
+			"LAST_UPDATED": "Last update"
+		}
+	},
 	"PROFILE": {
+		"DISPLAY_NAME": "Display name",
+		"NAME_LENGTH": "Enter 3 to 25 characters.",
 		"TITLE": "Profile",
 		"LOGOUT": "Logout",
 		"THEME": "Theme",
@@ -88,7 +115,20 @@
 		"REQUEST_RECEIVED": "{{name}} sent you a friend request",
 		"REQUEST_SENT": "Friend request sent to {{name}}"
 	},
+	"GAMES": {
+		"CLUB": "Midnight Club",
+		"TABLES": "Table games",
+		"SOLO": "Play solo",
+		"OPEN_TABLE": "Enter the table",
+		"BROWSE_POKER": "Browse poker tables",
+		"BROWSE": "Browse tables",
+		"TITLE": "Games"
+	},
 	"ROOM_LIST": {
+		"FILTERS": "Filter rooms",
+		"GAME": "Game",
+		"ALL_GAMES": "All games",
+		"CREATE_GAME": "Create {{game}} room",
 		"TITLE": "Play",
 		"JOIN_PLACEHOLDER": "Have a code? Enter it to join a private room",
 		"JOIN": "Join",
@@ -103,13 +143,43 @@
 		"CREATE": "Create Room",
 		"CREATING": "Creating…"
 	},
-	"GAMES": {
+	"GAME": {
 		"PLAYER_COUNT_FIXED": "{{count}} players",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} players",
+		"MASTERMIND": {
+			"POSITION": "Position ({{color}})",
+			"NO_POSITION": "Undetermined",
+			"NOTES": "Color notes",
+			"UNKNOWN": "Unknown",
+			"SAFE": "Confirmed",
+			"EXCLUDED": "Ruled out",
+			"NEW": "New game",
+			"NEW_CONFIRM": "Start a new game? Your guesses and notes for this game will be lost.",
+			"EDIT_HINT": "Select any slot, including an empty one, then choose a color.",
+			"SWAP_HINT": "Choose a new color from the palette or select another peg to swap them.",
+			"ATTEMPT": "Attempt {{current}} of {{max}}",
+			"SUBMIT": "Submit guess",
+			"WON": "Code solved!",
+			"SOLUTION": "Solution",
+			"HOW": "How to play",
+			"BOARD": "Board",
+			"COLORS": {"red": "Red", "green": "Green", "blue": "Blue", "yellow": "Yellow", "purple": "Purple", "cyan": "Cyan"},
+			"RULES": "Guess four different colors in nine attempts. Black means correct position, white means correct color in another position.",
+			"PICK": "Choose colors",
+			"UNDO": "Undo",
+			"EXACT": "Correct position",
+			"MISPLACED": "Wrong position",
+			"GUESS": "Guess",
+			"FINISHED": "Game over",
+			"TITLE": "Mastermind",
+			"DESCRIPTION": "Guess the color combination"
+		},
 		"PANKOV": {
+			"TITLE": "Pankov",
 			"DESCRIPTION": "Roll two dice and bluff your way to victory. Call out liars or lose a life."
 		},
 		"POKER": {
+			"TITLE": "Texas Hold'em",
 			"DESCRIPTION": "Bet, bluff, and outlast everyone at the table."
 		}
 	},
@@ -138,13 +208,10 @@
 		"STARTING": "Starting…",
 		"NEED_PLAYERS": "Need at least {{count}} players to start.",
 		"WAITING_FOR_HOST": "Waiting for the host to start…",
-		"GAME_SETTINGS": "Game settings",
-		"VIEW_SETTINGS": "View settings",
 		"GAME_OVER": "Game Over",
 		"FIND_ANOTHER": "Find another room",
 		"BLOCKED_KICKED": "You have been kicked from this room.",
 		"BLOCKED_CLOSED": "This room is closed.",
-		"BLOCKED_FRIENDS": "Only the host's friends can join this room.",
 		"BLOCKED_FULL": "This room is full.",
 		"KICK_CONFIRM": "Kick {{name}} from the room?"
 	},
@@ -171,17 +238,12 @@
 	},
 	"ACCESS_MODAL": {
 		"TITLE": "Room access",
-		"HOST_ONLY": "Only the host can change room access.",
 		"SAVED": "Room access updated"
 	},
 	"ROOM_ACCESS": {
 		"PUBLIC": {
 			"LABEL": "Public",
 			"DESCRIPTION": "Anyone can find and join this room."
-		},
-		"FRIENDS": {
-			"LABEL": "Friends only",
-			"DESCRIPTION": "Only your friends can join, others see it locked."
 		},
 		"LINK": {
 			"LABEL": "With link",
@@ -192,43 +254,6 @@
 			"DESCRIPTION": "No one new can join."
 		}
 	},
-	"SETTINGS_MODAL": {
-		"TITLE": "{{game}} settings",
-		"HOST_ONLY": "Only the host can change these settings.",
-		"RESET": "Reset to defaults",
-		"SAVED": "Game settings saved",
-		"BIG_BLIND": "BB",
-		"DURATION": "Duration (min)",
-		"LAST_LEVEL_HINT": "The last level runs until the game ends",
-		"REMOVE_LEVEL": "Remove level",
-		"ADD_LEVEL": "+ Add level"
-	},
-	"GAME_SETTINGS": {
-		"PANKOV": {
-			"INITIAL_LIVES": {
-				"LABEL": "Lives",
-				"HINT": "Lives each player starts with."
-			},
-			"SUDDEN_DEATH": {
-				"LABEL": "Sudden death",
-				"HINT": "On a Pankov run, a wrong challenge costs double each consecutive turn (1, 2, 4, …)."
-			}
-		},
-		"POKER": {
-			"STARTING_CHIPS": {
-				"LABEL": "Player pot",
-				"HINT": "Starting chips per player."
-			},
-			"BLIND_LEVELS": {
-				"LABEL": "Blind levels",
-				"HINT": "Big blind schedule; small blind is half. The last level runs to the end."
-			},
-			"SMALLER_DECK": {
-				"LABEL": "Smaller deck",
-				"HINT": "The lowest card is (11 - players)<br>Fewer players ⇒ Less cards."
-			}
-		}
-	},
 	"PANKOV": {
 		"CURRENT_CLAIM": "Current claim",
 		"BY": "by {{name}}",
@@ -237,8 +262,6 @@
 		"YOUR_TURN_FIRST": "Your turn, go first",
 		"ROLL_DICE": "Roll dice",
 		"CHALLENGE": "Challenge!",
-		"CHALLENGE_STAKE": "Challenge! (-{{count}} lives)",
-		"SUDDEN_DEATH_HINT": "Sudden death! a wrong challenge now costs {{count}} lives.",
 		"YOU_ROLLED": "You rolled",
 		"DECLARE_HIGHER": "Must beat or equal {{value}}",
 		"CHOOSE_DECLARE": "Choose what to declare",
@@ -255,8 +278,9 @@
 		"VALUE_PAIR": "Pair of {{n}}s"
 	},
 	"POKER": {
+		"SHOW_CHIPS": "Show in chips",
+		"SHOW_BB": "Show in big blinds",
 		"BIG_BLIND": "Big blind {{amount}}",
-		"LEVEL": "Lv {{current}}/{{total}}",
 		"BLINDS_UP_NEXT": "Blinds up next hand",
 		"POT": "Pot: {{amount}}",
 		"ALL_IN_TAG": "ALL-IN",
@@ -266,6 +290,8 @@
 		"FOLD": "Fold",
 		"CHECK": "Check",
 		"CALL": "Call {{amount}}",
+		"POT_PRESET": "Pot",
+		"RAISE_TO": "Raise to {{amount}}",
 		"RAISE": "Raise",
 		"ALL_IN_BTN": "All In ({{amount}})",
 		"ALL_IN_CONFIRM": "Go all in with {{amount}} chips? This bets your entire stack.",

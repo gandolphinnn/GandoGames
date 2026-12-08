@@ -7,31 +7,22 @@
 	</ion-toolbar>
 </ion-header>
 
-<gg-refreshable-content [fullscreen]="true" [onRefresh]="refreshFn">
-	<table>
-		<thead>
-			<tr>
-				<th>{{ 'ADMIN.ROOMS.ID' | translate }}</th>
-				<th>{{ 'ADMIN.ROOMS.HOST' | translate }}</th>
-				<th>{{ 'ADMIN.ROOMS.GAME' | translate }}</th>
-				<th>{{ 'ADMIN.ROOMS.PHASE' | translate }}</th>
-				<th>{{ 'ADMIN.ROOMS.LAST_UPDATED' | translate }}</th>
-				<th></th>
-			</tr>
-		</thead>
-		<tbody>
-			@for (room of rooms(); track room.id) {
-				<tr>
-					<td>{{ room.id }}</td>
-					<td>{{ room.host }}</td>
-					<td>{{ room.game }}</td>
-					<td>{{ room.phase }}</td>
-					<td>{{ room.lastUpdate| date:'short':'':locale() }}</td>
-					<td><ion-button [disabled]="loading()" (click)="deleteRoom(room.id)" fill="clear">
-						<ion-icon name="trash"></ion-icon>
-					</ion-button></td>
-				</tr>
-			}
-		</tbody>
-	</table>
-</gg-refreshable-content>
+<ion-content [fullscreen]="false">
+	<ion-router-outlet />
+	<ion-tabs>
+		<ion-tab-bar slot="bottom">
+			<ion-tab-button tab="rooms">
+				<ion-icon name="list-outline"></ion-icon>
+				Rooms
+			</ion-tab-button>
+			<!-- <ion-tab-button tab="Labels">
+				<ion-icon name="language-outline"></ion-icon>
+				Labels
+			</ion-tab-button> -->
+			<ion-tab-button tab="playground">
+				<ion-icon name="color-palette-outline"></ion-icon>
+				Playground
+			</ion-tab-button>
+		</ion-tab-bar>
+	</ion-tabs>
+</ion-content>

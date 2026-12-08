@@ -1,16 +1,17 @@
-import { InnerTimeFunction, PlayFabAdmin, PlayFabServer, PlayfabCtx, pfPromise, registerTimeFunction } from '../../';
+import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
+import { Auth, InnerTimeFunction, PlayfabCtx, pfPromise } from '../../';
 
 const DAYS = 1;
 
 const cleanerRoomsInner: InnerTimeFunction = async (_timer, notifier) => {
 	const rooms = await PlayfabCtx.rooms.list();
 	const twentyMinutesAgo = new Date(Date.now() - 20 * 60 * 1000);
-	const inactiveRooms = rooms.filter(r => r.lastUpdate < twentyMinutesAgo);
+	const inactiveRooms = Object.values(rooms).filter(r => r.lastUpdate < twentyMinutesAgo);
 	if (!inactiveRooms.length) return;
 
 	for (const room of inactiveRooms) {
 		await PlayfabCtx.rooms.delete(room.id);
-		await PlayfabCtx.game[room.game].delete(room.id);
+		await PlayfabCtx.roomGame(room.gameId).delete(room.id);
 		notifier.roomDeleted(room.id);
 	}
 };
@@ -37,7 +38,7 @@ const cleanerPlayersInner: InnerTimeFunction = async (_timer, _context) => {
 		} catch {
 			continue; // already deleted — drop from registry
 		}
-		if (userInfo?.Username) continue; // converted to registered account — drop from registry, don't delete
+		if (Auth.isRegistered(userInfo)) continue; // converted to registered account — drop from registry, don't delete
 		const lastLogin = userInfo?.TitleInfo?.LastLogin;
 		if (!lastLogin || new Date(lastLogin) >= cutoff) {
 			toKeep.push(playFabId);

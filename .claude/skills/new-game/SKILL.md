@@ -13,29 +13,9 @@ Scaffold a complete new multiplayer game called **$ARGUMENTS** into the GandoGam
 
 Read every file listed below before asking the user anything or generating any code. These give you the conventions, patterns, and exact shapes to follow.
 
-**Documentation:**
-- `_docs/PLAY.md` — game component contract and full room lifecycle
-- `_docs/STRUCTURE.md` — monorepo layout and data-flow pattern
-- `_docs/API.md` — all API endpoints and shared types
-- `CLAUDE.md` — coding conventions: CSS naming, component prefix `gg-`, mobile-first, visibility modifiers, no test files
-
-**Reference implementation (pankov — the canonical game):**
-- `shared/games/pankov.ts` — shared state/player/action types
-- `api/src/games/game.ts` — abstract `Game<TState>` class; `shared/games/config.ts` — `GAMES_CONFIG` (player limits)
-- `api/src/games/pankov.ts` — complete `Game` implementation
-- `api/src/games/index.ts` — `Game.Factory` wiring
-- `site/lib/games/pankov/src/pankov.models.ts` — frontend models + constants
-- `site/lib/games/pankov/src/pankov-game.component.ts` — game component pattern (implements `GameComponent`)
-- `site/lib/games/pankov/src/pankov-game.component.html` — template patterns (`@let`, `@switch`, input-signal-driven state)
-- `site/lib/games/pankov/src/pankov-game.component.scss` — SCSS conventions
-- `site/lib/games/pankov/index.ts` — package export
-- `site/lib/common/` — reusable game widgets (french-card, chips, game-table, player-avatar) to compose from
-
-**Files to modify (read before editing):**
-- `shared/dto/game.ts` — `GameType` union
-- `shared/index.ts` — top-level re-exports
-- `site/tsconfig.json` — path aliases
-- `site/lib/game-registry.ts` — `GAME_REGISTRY` (`Record<GameType, GameDescriptor>`, including each game's `component`)
+- Read `.docs/STRUCTURE.md`, `.docs/ARCHITECTURE.md` and `.docs/ROUTES.md`.
+- Use `shared/games/pankov.ts`, `api/src/games/pankov/pankov.ts` and `site/lib/games/pankov/pankov-game.component.ts` as a reference for a room game.
+- Read `shared/dto/game_config.ts`, `api/src/games/game.ts`, `api/src/games/index.ts`, `site/lib/game-registry.ts` and `site/src/app/components/game-shell/game-shell.component.ts` for the integration contracts.
 
 ---
 
@@ -75,105 +55,22 @@ Wait for all answers before continuing.
 
 ---
 
-## Step 3 — Generate files in this exact order
+## Step 3 — Implement the game
 
-Use `<name>` for the lowercase game name and `<Name>` for PascalCase.
+Use `<name>` for the lowercase ID and `<Name>` for PascalCase.
 
-### 3.1 `shared/games/<name>.ts`
-
-Follow `shared/games/pankov.ts` as the template:
-- `<Name>Player extends GamePlayer` — add game-specific player fields
-- `<Name>GameState extends GameState` — must include `gamePhase`, `players: <Name>Player[]`, optional `winnerName?: string`, plus any round-result or turn-tracking fields
-- `<Name>RoundResult` (if applicable)
-- `<Name>RoomState extends RoomData`
-
-### 3.2 `shared/dto/game.ts`
-
-Add `| '<name>'` to the `GameType` union. Nothing else.
-
-### 3.3 `api/src/games/<name>.ts`
-
-Implement `<Name>Game extends Game<<Name>GameState>`:
-- `public override minPlayers` / `maxPlayers`
-- `initialize(players)` — build initial state; always set `gamePhase` and `lastUpdate: new Date()`
-- `getPublicState(playerId)` — strip hidden fields from opponents if applicable
-- `action(player, action, data)` — dispatch to private methods; update `state.lastUpdate = new Date()` in each; return `this.state!` for unknown actions
-
-### 3.4 `shared/games/config.ts`
-
-Add `'<name>': { minPlayers: N, maxPlayers: M }` to `GAMES_CONFIG` (shared by the API and the site registry).
-
-### 3.5 `api/src/games/index.ts`
-
-Add `case '<name>': return new <Name>Game();` to `Game.Factory` and `export * from './<name>';` at the bottom.
-
-### 3.6 `site/tsconfig.json`
-
-No change needed. `@gandogames/shared/<name>` already resolves through the existing `@gandogames/shared/*` → `../shared/games/*` wildcard, and the game component import through the `@gandogames/lib/*` wildcard. (Both `site/` and `api/` tsconfigs already have these wildcards.)
-
-### 3.7 `site/lib/games/<name>/src/<name>.models.ts`
-
-Re-export shared types + frontend-only constants (display labels, etc.).
-
-### 3.8 `site/lib/games/<name>/src/<name>-game.component.ts`
-
-Standalone Angular component following `pankov-game.component.ts` exactly. It implements `GameComponent<<Name>GameState>` (`site/lib/game-registry.ts`) and is **driven by `RoomPlayComponent`** — it injects no services, fetches no state, and does not know the `roomId`:
-- Selector: `gg-<name>-game`
-- Inputs (signals): `gameState = input.required<<Name>GameState | null>()`, `loading = input.required<boolean>()`, `error = input.required<string | null>()`, `myPlayFabId = input.required<string | null>()`
-- Outputs: `gameAction = output<{ action: string; data?: unknown }>()`, `playAgain = output<void>()`
-- Action handlers emit, e.g. `this.gameAction.emit({ action: 'roll' })`; `RoomPlayComponent` POSTs `/game/action` and feeds the next state back into `gameState`
-- Derive view state with `computed()` from the `gameState()` input (e.g. `isMyTurn`, current player)
-- Reuse shared widgets from `site/lib/common` where applicable (e.g. `GameTableComponent`, `FrenchCardComponent`); if a widget could serve other games, add it there rather than inline
-- Use `public` for the interface inputs/outputs and `private`/`protected` for the rest; `protected` for template-only members
-
-### 3.9 `site/lib/games/<name>/src/<name>-game.component.html`
-
-Required structure:
-```html
-@let gs = gameState();
-@if (!gs) {
-  <div class="game-loading"><p>Loading game…</p></div>
-} @else {
-  <div class="<name>-game">
-    <!-- players strip -->
-    <main class="game-panel">
-      @switch (gs.gamePhase) {
-        @case ('...') { ... }
-        @case ('game-over') {
-          <div class="panel panel-centered">
-            <h2>{{ gs.winnerName }}</h2>
-            <button class="btn btn-primary" (click)="playAgain.emit()">Play Again</button>
-          </div>
-        }
-      }
-    </main>
-  </div>
-}
-```
-
-### 3.10 `site/lib/games/<name>/src/<name>-game.component.scss`
-
-Mobile-first SCSS. Class names use hyphens only — no `__` or `--`. Root block: `.<name>-game { display: flex; flex-direction: column; height: 100%; }`.
-
-### 3.11 `site/lib/games/<name>/index.ts`
-
-```ts
-export { <Name>GameComponent } from './src/<name>-game.component';
-```
-
-### 3.12 `site/lib/game-registry.ts`
-
-Add a `GameDescriptor` entry to `GAME_REGISTRY` (keyed by `GameType`) with `id`, `name`, `description`, `minPlayers`, `maxPlayers`, and `component` — import `<Name>GameComponent` from `@gandogames/lib/games/<name>` and set it as the descriptor's `component`.
-
----
+1. Define the game state and any game-specific player and action types in `shared/games/<name>.ts`. Use `GameState` from `@gandogames/shared/dto`. Include phases, turn data and results as needed.
+2. Add the ID to `GameId` and an entry in `GAMES_CONFIG` in `shared/dto/game_config.ts`. Set `category: 'room'`, `minPlayers`, `maxPlayers` and `supportsBots`.
+3. Implement `<Name>Game` in `api/src/games/<name>/<name>.ts`. Extend `Game<<Name>GameState>` and pass the game ID and state to the base constructor. Implement `initialize(players): void`, `getPublicState(requestingPlayerId)` and `action(player, action, data)`. Validate actions and turn order on the server. Keep private information out of public state.
+4. Wire the game into `Game.Factory` in `api/src/games/index.ts`. Pass the typed state to the game's constructor, following the existing cases.
+5. Implement a standalone component under `site/lib/games/<name>/` using the `gg-` prefix. Implement `GameComponent<<Name>GameState>` with the required signal inputs `gameState`, `loading` and `myPlayFabId`, plus `gameAction` and `playAgain` outputs. The shell handles initial state, SignalR updates and requests to the API. Reuse shared game widgets where applicable.
+6. Add the entry to `GAME_REGISTRY` in `site/lib/game-registry.ts`. Import the component from its component file, spread the shared configuration, and provide `id`, `icon`, `title`, `description`, `component` and `tableVariant`. Add the title and description keys to `site/src/i18n/en.json` and `site/src/i18n/it.json`.
 
 ## Step 4 — Verify
 
-Run both checks and fix every error before reporting done:
+From the repository root, build both packages:
 
-```bash
-cd api && npm run build
-cd ../site && npx tsc --noEmit
+```sh
+npm run build --prefix api
+npm run build --prefix site
 ```
-
-Do not declare the scaffold complete until both commands exit cleanly.

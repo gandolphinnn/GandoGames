@@ -6,7 +6,6 @@ import { Component, input } from '@angular/core';
  */
 @Component({
 	selector: 'gg-chip-count',
-	standalone: true,
 	template: `{{ amount() }}<span class="chip-glyph">●</span>`,
 	styleUrl: './chip-count.component.scss',
 	host: { class: 'chip-count' },

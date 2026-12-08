@@ -1,6 +1,7 @@
 import { InvocationContext, Timer } from '@azure/functions';
-import { BaseRequest, ChatMessage, Friend, GamePlayer, GameState, RoomData, SignalREventType } from '@gandogames/shared/dto';
+import { AnyEndpoint, ChatMessage, EndpointParams, EndpointRequest, EndpointResponse, Friend, GameId, GamePlayer, GameState, RoomData, SignalREventType } from '@gandogames/shared/dto';
 import { signalROutput } from '.';
+import { Game } from './games';
 
 export type SignalRMessage =
 	| { target: SignalREventType; arguments: unknown[]; }
@@ -18,40 +19,46 @@ export class InnerFunctionNotifier {
 	private signalR: SignalRMessage[] = [];
 
 	//#region SignalR methods
-	addToGroup(userId: string, groupName: string) {
+	public addToGroup(userId: string, groupName: string) {
 		this.signalR.push({ action: 'add', userId, groupName: `room-${groupName}`});
 	}
-	removeFromGroup(userId: string, groupName: string) {
+	public removeFromGroup(userId: string, groupName: string) {
 		this.signalR.push({ action: 'remove', userId, groupName: `room-${groupName}`});
 	}
-	roomUpsert(room: RoomData) {
+	public roomUpsert(room: RoomData) {
 		this.signalR.push({ target: 'roomUpsert', arguments: [room] });
 	}
-	roomDeleted(roomId: string) {
+	public roomDeleted(roomId: string) {
 		this.signalR.push({ target: 'roomDeleted', arguments: [roomId] });
 	}
-	gameStateUpdatedForPlayer(userId: string, roomId: string, state: GameState) {
+	public gameStateUpdatedForAll(room: RoomData, game: Game) {
+		for (const p of room.players)
+			this.gameStateUpdatedForPlayer(p.id, game.getPublicState(p.id), room.id)
+	}
+	public gameStateUpdatedForPlayer(userId: string, state: GameState, roomId?: string) {
 		this.signalR.push({ target: 'gameStateUpdated', arguments: [roomId, state], userId });
 	}
-	chatMessage(roomId: string, message: ChatMessage) {
+	public chatMessage(roomId: string, message: ChatMessage) {
 		this.signalR.push({ target: 'chatMessage', arguments: [roomId, message], groupName: `room-${roomId}` });
 	}
-	roomInviteForPlayer(userId: string, roomId: string, game: string) {
-		this.signalR.push({ target: 'roomInvite', arguments: [roomId, game], userId });
+	public roomInviteForPlayer(userId: string, roomId: string, gameId: GameId) {
+		this.signalR.push({ target: 'roomInvite', arguments: [roomId, gameId], userId });
 	}
-	friendRequest(userId: string, from: Friend) {
+	public friendRequest(userId: string, from: Friend) {
 		this.signalR.push({ target: 'friendRequest', arguments: [from], userId });
 	}
-	friendsChanged(userId: string) {
+	public friendsChanged(userId: string) {
 		this.signalR.push({ target: 'friendsChanged', arguments: [], userId });
 	}
 	//#endregion SignalR methods
 
-	prepareContext(context: InvocationContext) {
+	public prepareContext(context: InvocationContext) {
 		if (this.signalR.length) context.extraOutputs.set(signalROutput, this.signalR);
 	}
 };
 
-export type InnerPublicFunction<TReq, TRes> = (body: TReq, notifier: InnerFunctionNotifier) => Promise<TRes>;
-export type InnerFunction<TReq extends BaseRequest, TRes> = (body: TReq, notifier: InnerFunctionNotifier, player: GamePlayer) => Promise<TRes>;
+// Handler signatures are derived from the endpoint definition (shared/dto/endpoints.ts):
+// the body, path params and return type all come from the same contract the site consumes.
+export type InnerPublicFunction<E extends AnyEndpoint> = (body: EndpointRequest<E>, notifier: InnerFunctionNotifier) => Promise<EndpointResponse<E>>;
+export type InnerFunction<E extends AnyEndpoint> = (body: EndpointRequest<E>, params: EndpointParams<E>, notifier: InnerFunctionNotifier, player: GamePlayer) => Promise<EndpointResponse<E>>;
 export type InnerTimeFunction = (timer: Timer, notifier: InnerFunctionNotifier) => Promise<void>;

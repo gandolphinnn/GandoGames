@@ -1,16 +1,37 @@
-import { Service, signal } from '@angular/core';
+import { computed, Service, signal } from '@angular/core';
 
-export type ToastType = 'info' | 'success' | 'warning' | 'error';
+export type ToastType = 'info' | 'success' | 'warning' | 'error' | 'yesNo';
 
-export interface Toast {
-	id: number;
-	message: string;
-	type: ToastType;
-	yesno?: boolean;
-	resolve?: (result: boolean) => void;
+export class Toast {
+
+	public result: Promise<boolean>;
+	private promiseResolver: (output: boolean) => void = (_= true) => {};
+
+	constructor(
+		public id: number,
+		public message: string,
+		public type: ToastType,
+		public duration: number,
+		private toastService: ToastService,
+	) {
+		this.result = new Promise(resolve => {
+			this.promiseResolver = resolve;
+			if (duration > 0)
+				setTimeout(() => { this.resolve(false); }, duration);
+		});
+	}
+
+	public resolve(output: boolean) {
+		this.toastService.dismiss(this.id);
+		this.promiseResolver(output);
+	}
 }
 
-const DEFAULT_DURATION = 4000;
+const DEFAULT_INFO_DURATION = 2000;
+const DEFAULT_ERROR_DURATION = 5000;
+const DEFAULT_SUCCESS_DURATION = 2000;
+const DEFAULT_WARNING_DURATION = 3500;
+const DEFAULT_YESNO_DURATION = 30000;
 
 @Service()
 export class ToastService {
@@ -18,42 +39,40 @@ export class ToastService {
 	private readonly _toasts = signal<Toast[]>([]);
 	public readonly toasts = this._toasts.asReadonly();
 
-	public show(message: string, type: ToastType = 'info', duration = DEFAULT_DURATION): void {
-		this.add({ message, type }, duration);
+	public info(message: string, duration = DEFAULT_INFO_DURATION): Toast {
+		return this.add(message, 'info', duration);
 	}
 
-	public error(message: string | Error, duration = DEFAULT_DURATION): void {
-		this.add({ message: message instanceof Error ? message.message : message, type: 'error' }, duration);
+	public success(message: string, duration = DEFAULT_SUCCESS_DURATION): Toast {
+		return this.add(message, 'success', duration);
 	}
 
-	public success(message: string, duration = DEFAULT_DURATION): void {
-		this.add({ message, type: 'success' }, duration);
+	public warning(message: string, duration = DEFAULT_WARNING_DURATION): Toast {
+		return this.add(message, 'warning', duration);
 	}
 
-	public warning(message: string, duration = DEFAULT_DURATION): void {
-		this.add({ message, type: 'warning' }, duration);
+	public error(error: string | Error, duration = DEFAULT_ERROR_DURATION): Toast {
+		const message = error instanceof Error ? error.message : error;
+		return this.add(message, 'error', duration);
 	}
 
-	public progress(message: string): number {
-		return this.add({ message, type: 'info' }, 0);
-	}
-
-	public yesNo(message: string): Promise<boolean> {
-		return new Promise(resolve => {
-			const id = this.add({ message, type: 'info', yesno: true, resolve }, 0);
-			setTimeout(() => { this.dismiss(id); resolve(false); }, 30000);
+	public yesNo(message: string, duration = DEFAULT_YESNO_DURATION): Toast {
+		const duplicateToasts = this.toasts().filter(t => t.type == 'yesNo' && t.message == message);
+		duplicateToasts.forEach(t => {
+			t.resolve(false);
+			this.dismiss(t.id);
 		});
-		// TODO: add a progress bar counting down the 30 seconds until auto-dismissal, to make it more clear to the user that this is a time-sensitive prompt.
+		return this.add(message, 'yesNo', duration);
 	}
-
+	
 	public dismiss(id: number): void {
 		this._toasts.update(t => t.filter(toast => toast.id !== id));
 	}
-
-	private add(partial: Omit<Toast, 'id'>, duration: number): number {
+	
+	private add(message: string, type: ToastType, duration: number): Toast {
 		const id = this.nextId++;
-		this._toasts.update(t => [...t, { id, ...partial }]);
-		if (duration > 0) setTimeout(() => this.dismiss(id), duration);
-		return id;
+		const newToast = new Toast(id, message, type, duration, this);
+		this._toasts.update(t => [...t, newToast]);
+		return newToast;
 	}
 }

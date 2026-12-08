@@ -1,14 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Friend } from '@gandogames/shared/dto';
-import { ION_IMPORTS } from '@gandogames/lib/ion-imports';
+import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { FriendService, UserService, ToastService } from '@gandogames/services';
 import { RefreshableContentComponent, PlayerAvatarComponent } from '@gandogames/components';
 
 @Component({
 	selector: 'gg-social',
 	host: { class: 'ion-page' },
-	imports: [...ION_IMPORTS, PlayerAvatarComponent, RefreshableContentComponent],
+	imports: [...BASE_IMPORTS, PlayerAvatarComponent, RefreshableContentComponent],
 	templateUrl: './social.component.html',
 	styleUrl: './social.component.scss',
 })
@@ -26,7 +26,7 @@ export class SocialComponent {
 	/** Id of the friend currently being acted on, to disable its buttons. */
 	public readonly busyId = signal<string | null>(null);
 
-	public readonly refreshFn = async (): Promise<void> => {
+	public async refreshFn() {
 		if (!this.isGuest()) await this.friendService.loadFriends();
 	};
 
@@ -41,7 +41,8 @@ export class SocialComponent {
 
 	public async remove(friend: Friend, kind: 'decline' | 'cancel' | 'unfriend'): Promise<void> {
 		const params = { name: friend.name };
-		if (kind === 'unfriend' && !(await this.toast.yesNo(this.translate.instant('SOCIAL.REMOVE_CONFIRM', params) as string))) return;
+		const msg = this.translate.instant('SOCIAL.REMOVE_CONFIRM', params) as string;
+		if (kind === 'unfriend' && !(await this.toast.yesNo(msg).result)) return;
 		this.busyId.set(friend.id);
 		try {
 			await this.friendService.removeFriend(friend.id);
@@ -50,7 +51,7 @@ export class SocialComponent {
 				: kind === 'decline'
 					? 'SOCIAL.DECLINED'
 					: 'SOCIAL.CANCELLED';
-			this.toast.show(this.translate.instant(messageKey, params) as string, 'success');
+			this.toast.success(this.translate.instant(messageKey, params) as string);
 		} finally {
 			this.busyId.set(null);
 		}

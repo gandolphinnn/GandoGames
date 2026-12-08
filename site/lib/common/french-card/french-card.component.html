@@ -1,5 +1,10 @@
 @if (faceDown()) {
 	<i [class]="backIcon()" aria-hidden="true"></i>
-} @else {
-	{{ text() }}
+} @else if (card(); as face) {
+	<span class="corners" role="img" [attr.aria-label]="face.rank + suitSymbols[face.suit]">
+		<b>{{ face.rank }}</b>
+		@for (corner of [1, 2, 3]; track corner) {
+			<span>{{ suitSymbols[face.suit] }}</span>
+		}
+	</span>
 }

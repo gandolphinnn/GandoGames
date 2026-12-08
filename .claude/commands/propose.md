@@ -4,11 +4,11 @@ The game name is: $ARGUMENTS
 
 Follow these steps exactly:
 
-1. **Extract the game name.** Use the provided argument as the game name. If no argument was provided, ask the user: "Please provide a game name: `/propose-new-game <gameName>`" and stop.
+1. **Extract the game name.** Use the provided argument as the game name. If no argument was provided, ask the user: "Please provide a game name: `/propose <gameName>`" and stop.
 
 2. **Check for an existing issue.** Run:
    ```
-   gh issue list --search "NEW GAME - <gameName>" --state all --json number,title
+   gh issue list --search "NEW GAME - <gameName>" --state all --json number,title,url
    ```
    Parse the output. If any issue has a title that exactly matches `NEW GAME - <gameName>` (case-insensitive), report its URL and stop — do not create a duplicate.
 

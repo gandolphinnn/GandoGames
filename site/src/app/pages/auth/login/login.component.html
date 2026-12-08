@@ -32,9 +32,14 @@
 
 			<div class="auth-divider"><span>{{ 'AUTH.OR' | translate }}</span></div>
 
-			<ion-button fill="outline" expand="block" type="button" [disabled]="loading()" (click)="continueAsGuest()">
+			@if (googleClientId) {
+				<div #googleButton></div>
+				@if (googleUnavailable()) { <p role="status">{{ 'AUTH.GOOGLE_UNAVAILABLE' | translate }}</p> }
+			}
+			<ion-button fill="outline" expand="block" type="button" [disabled]="loading()" (click)="continueAsGuest()" aria-describedby="guest-notice">
 				{{ 'AUTH.CONTINUE_AS_GUEST' | translate }}
 			</ion-button>
+			<p id="guest-notice" class="auth-footer">{{ 'AUTH.GUEST_NOTICE' | translate }}</p>
 		</div>
 	</div>
 </ion-content>

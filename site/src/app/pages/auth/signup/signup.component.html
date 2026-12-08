@@ -6,18 +6,6 @@
 
 			<form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
 				<div class="field">
-					<label class="field-label">{{ 'AUTH.USERNAME' | translate }}</label>
-					<ion-input fill="outline" type="text" formControlName="username"
-						[placeholder]="'AUTH.USERNAME_PLACEHOLDER' | translate" autocomplete="username" />
-					@if (form.controls.username.touched && form.controls.username.hasError('required')) {
-						<span class="field-error">{{ 'AUTH.ERRORS.USERNAME_REQUIRED' | translate }}</span>
-					} @else if (form.controls.username.touched && form.controls.username.hasError('minlength')) {
-						<span class="field-error">{{ 'AUTH.ERRORS.USERNAME_MIN_LENGTH' | translate }}</span>
-					} @else if (form.controls.username.touched && form.controls.username.hasError('maxlength')) {
-						<span class="field-error">{{ 'AUTH.ERRORS.USERNAME_MAX_LENGTH' | translate }}</span>
-					}
-				</div>
-				<div class="field">
 					<label class="field-label">{{ 'AUTH.EMAIL' | translate }}</label>
 					<ion-input fill="outline" type="email" formControlName="email"
 						placeholder="you@example.com" autocomplete="email" />

@@ -1,27 +1,27 @@
-- Redo the behaviour when a user leave a room and when a game is over
-	Display who won and for what reason (game based win or forfeit)
-	BUG: If a player leaves and just one player remain, that player win the game and remove the room from its list but the room stays open for everyone else to see.
-- Save/import game settings presets:
-	Let a player save a favourite combination of game settings and import them into a room in one click.
-	(The per-room Game settings editor — game/settings/get & set, schema-driven modal, pankov & poker settings — is already implemented; this presets feature was deferred.)
-- Improved login page:
-	login with other means (google, facebook, apple...)
-	alert guest login that many functionalities are not available and that the profile could be deleted
 - Push notifications
-- Game statistics
-- AI bot mutation logic: higly tested code, with random number generation based on an initial seed.
-- Room list filters
-	By games (dropdown combo)
-	By friends only (DEPENDS ON FRIENDS FEATURE)
-	By players range
-	By flags (like "canAddBot", "canPlayLocally", ecc...) (these flags are just ideas)
-- Online player counter based on last request done
-	Just an idea: i need to verify if its really the best approach.
-- Guest login with custom displayName
-	Still need to decide if i want to implement this
+- Tab titles for every page
+- Room list enhancement
+	- Should clearly display that is filtering for a specific game.
+	- The button to create a room should clearly display that it will create a specific game room, if it does.
+	- Filters
+		By games (dropdown combo)
+		By players range
+		By flags (like "canAddBot", "canPlayLocally", ecc...) (these flags are just ideas)
+- Og meta tags
 - Profile page enhancement
+	The language and the icon should be saved in the proper fields of playfab
+	Alert guest login that many functionalities are not available and that the profile could be deleted
+	Export user info (GDPR)
 	Ability to change display name
 	Ability to change password
 	Ability to convert a guest user to a logged one
+- Game statistics
+- Admin tabs
+	Labels: CRUD on all labels in multiple languages
+	Games: CMS for names and descriptions, visibility ecc... (only on existing games, this feature is not for creating or changing games and their behaviour)
+	Users: list all active users, change roles, ban. (TODO: see if its actually feasible, otherwise just use the playfab page) 
+- API middleware to apply DRY on api methods for checks early returns
+- Online player counter based on last request done
+	Just an idea: i need to verify if its really the best approach.
 - Queue system if 20 signalR connection are already occupied
 	really low priority

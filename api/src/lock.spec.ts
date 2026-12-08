@@ -1,6 +1,6 @@
 import { withInProcessLock } from './lock';
 
-// These tests cover the MOCK_BACKEND path (the in-process async mutex). The Blob-lease path
+// These tests cover the in-process async mutex. The Blob-lease path
 // needs a real Azure Storage account, so it is left to integration/manual verification.
 
 const delay = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));

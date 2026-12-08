@@ -84,8 +84,8 @@ describe('UserService', () => {
 
 		it('register() sets user with isGuest false', async () => {
 			backendSpy.call.and.returnValue(Promise.resolve(MOCK_RESPONSE));
-			await service.register('alice@example.com', 'pw', 'Alice');
-			expect(backendSpy.call).toHaveBeenCalledWith(API.auth.register, { body: { email: 'alice@example.com', password: 'pw', username: 'Alice' } });
+			await service.register('alice@example.com', 'pw');
+			expect(backendSpy.call).toHaveBeenCalledWith(API.auth.register, { body: { email: 'alice@example.com', password: 'pw' } });
 			expect(service.user()?.player.type).toBe('user');
 		});
 

@@ -4,21 +4,20 @@ import { PlayFab, PlayFabClient, PlayFabServer } from 'playfab-sdk';
 import { InnerFunctionNotifier } from '../types';
 import { pfPromise } from '..';
 
-const INFO_REQUEST_PARAMS: PlayFabClientModels.GetPlayerCombinedInfoRequestParams = {
-	GetCharacterInventories: false,
-	GetCharacterList: false,
-	GetPlayerProfile: true,
-	GetPlayerStatistics: false,
-	GetTitleData: false,
-	GetUserAccountInfo: true,
-	GetUserData: true,
-	UserDataKeys: ['icon', 'theme', 'language', 'role'],
-	GetUserInventory: false,
-	GetUserReadOnlyData: false,
-	GetUserVirtualCurrency: false,
-};
-
 export class Auth {
+	public static readonly INFO_REQUEST_PARAMS: PlayFabClientModels.GetPlayerCombinedInfoRequestParams = {
+		GetCharacterInventories: false,
+		GetCharacterList: false,
+		GetPlayerProfile: true,
+		GetPlayerStatistics: false,
+		GetTitleData: false,
+		GetUserAccountInfo: true,
+		GetUserData: true,
+		GetUserInventory: false,
+		GetUserReadOnlyData: false,
+		GetUserVirtualCurrency: false,
+	};
+
 	/** Returns whether the user is registered or a guest based on their account information */
 	public static isRegistered(info?: PlayFabServerModels.UserAccountInfo): boolean {
 		return !!info?.PrivateInfo?.Email || !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId != undefined);
@@ -49,7 +48,6 @@ export class Auth {
 		const data = profileResult.Data;
 		const player: GamePlayer = {
 			id,
-			username,
 			name,
 			entityId: entity,
 			icon: (data?.['icon']?.Value as IconType) ?? 'profile',
@@ -77,7 +75,6 @@ export class Auth {
 		);
 		const player: GamePlayer = {
 			id: result.PlayFabId!,
-			username: username,
 			name: username,
 			entityId: result.EntityToken?.Entity!.Id!,
 			type: 'user',
@@ -88,6 +85,9 @@ export class Auth {
 		}
 		return {
 			player,
+			username,
+			email,
+			providers: [],
 			sessionTicket: result.SessionTicket!,
 		}
 	}
@@ -97,7 +97,7 @@ export class Auth {
 			cb => PlayFabClient.LoginWithCustomID({
 				CustomId: customId,
 				CreateAccount: true,
-				InfoRequestParameters: INFO_REQUEST_PARAMS,
+				InfoRequestParameters: this.INFO_REQUEST_PARAMS,
 			}, cb),
 		);
 
@@ -118,8 +118,8 @@ export class Auth {
 	public static async login(term: string, password: string): Promise<AuthResponse> {
 		const result = await pfPromise<PlayFabClientModels.LoginResult>(
 			cb => term.includes('@')
-				? PlayFabClient.LoginWithEmailAddress({ Email: term, Password: password, InfoRequestParameters: INFO_REQUEST_PARAMS }, cb)
-				: PlayFabClient.LoginWithPlayFab({ Username: term, Password: password, InfoRequestParameters: INFO_REQUEST_PARAMS }, cb),
+				? PlayFabClient.LoginWithEmailAddress({ Email: term, Password: password, InfoRequestParameters: this.INFO_REQUEST_PARAMS }, cb)
+				: PlayFabClient.LoginWithPlayFab({ Username: term, Password: password, InfoRequestParameters: this.INFO_REQUEST_PARAMS }, cb),
 		);
 		return this.toAuthResponse(result);
 	}
@@ -130,7 +130,7 @@ export class Auth {
 				ConnectionId: providerId,
 				IdToken: idToken,
 				CreateAccount: false,
-				InfoRequestParameters: INFO_REQUEST_PARAMS,
+				InfoRequestParameters: this.INFO_REQUEST_PARAMS,
 			}, cb),
 		);
 		return this.toAuthResponse(result);
@@ -142,7 +142,7 @@ export class Auth {
 				ConnectionId: providerId,
 				IdToken: idToken,
 				CreateAccount: true,
-				InfoRequestParameters: INFO_REQUEST_PARAMS,
+				InfoRequestParameters: this.INFO_REQUEST_PARAMS,
 			}, cb),
 		);
 		return this.toAuthResponse(result);
@@ -156,7 +156,6 @@ export class Auth {
 		const isGuest = !this.isRegistered(info?.AccountInfo);
 		const player: GamePlayer = {
 			id: result.PlayFabId!,
-			username,
 			name,
 			entityId: result.EntityToken?.Entity!.Id!,
 			type: isGuest ? 'guest' : 'user',
@@ -165,9 +164,14 @@ export class Auth {
 			language: (userData?.['language']?.Value as LangCode) ?? 'en',
 			role: (userData?.['role']?.Value as PlayerRole) ?? '',
 		};
+		const email = info?.AccountInfo?.PrivateInfo?.Email;
+		const providers = info?.AccountInfo?.OpenIdInfo?.map(provider => provider.ConnectionId as ProviderId);
 		const sessionTicket = result.SessionTicket!;
 		return {
 			player,
+			username,
+			email,
+			providers,
 			sessionTicket,
 		};
 	}

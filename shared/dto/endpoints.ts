@@ -1,6 +1,6 @@
 import type { AuthResponse, ChatSendRequest, FriendsListResponse, GameActionRequest,
 	GameId, GamePlayer, GameRequest, GameState, ProviderLoginRequest, GuestLoginRequest,
-	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse, ProfileData, ProfileUpdateRequest,
+	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse, ProfileData,
 	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest } from '.';
 
 /**
@@ -118,11 +118,12 @@ export const API = {
 		},
 	},
 	profile: {
-		get: endpoint<void, ProfileData>()('profile_get', 'GET', 'profile'),
 		/** Partially update the caller's profile; returns the resulting full profile. */
-		update: endpoint<ProfileUpdateRequest, ProfileData>()('profile_update', 'PATCH', 'profile'),
+		update: endpoint<Partial<ProfileData>, ProfileData>()('profile_update', 'PATCH', 'profile'),
 		/** Permanently delete the caller's account. */
 		delete: endpoint<void, void>()('profile_delete', 'DELETE', 'profile'),
+		/** Add a login method to this account. */
+		addMethod: endpoint<void, void>()('profile_add_method', 'POST', 'profile/methods'),
 	},
 	rooms: {
 		create: endpoint<RoomCreateRequest, RoomData>()('room_create', 'POST', 'rooms'),

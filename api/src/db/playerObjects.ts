@@ -15,12 +15,6 @@ export class PlayerObjectsCtx {
 		return await this.playerObjects<PlayFabDataModels.SetObjectsResponse>('Object/SetObjects', body);
 	}
 
-	public static async setLanguage(entityId: string, language: string): Promise<void> {
-		await this.playerObjects('Profile/SetProfileLanguage', {
-			Entity: { Id: entityId, Type: 'title_player_account' }, Language: language,
-		});
-	}
-
 	// The Node SDK reads a process-wide entity token. Keep this credential scoped
 	// to server-side Object API calls, including when multiple players share a worker.
 	private static async playerObjects<T>(operation: string, body: unknown): Promise<T> {

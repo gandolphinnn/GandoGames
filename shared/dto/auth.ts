@@ -7,7 +7,7 @@ export type PlayerType = 'guest' | 'user' | 'bot';
 export type PlayerRole = 'admin' | 'moderator' | '';
 export type ProviderId = 'google';
 
-export const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,20}$/;
+export const USERNAME_REGEX = /^[a-zA-Z0-9_-]{4,20}$/;
 
 export interface LoginRequest {
 	/** Username OR email */
@@ -31,22 +31,21 @@ export interface GuestLoginRequest {
 	customId: string;
 }
 
-/** Profile preferences data */
+/** The basic editable information for a player's profile */
 export interface ProfileData {
+	/** The display name for the player */
+	name: string;
 	theme: Theme;
 	icon: IconType;
 	language: LangCode;
 }
 
+/** Contains all public information about a game player */
 export interface GamePlayer extends ProfileData {
 	/** Master player account ID */
 	id: string;
 	/** Title player account ID */
 	entityId: string;
-	/** The username used as the player's identifier */
-	username: string;
-	/** The display name for the player */
-	name: string;
 	type: PlayerType;
 	role: PlayerRole;
 }
@@ -54,11 +53,10 @@ export interface GamePlayer extends ProfileData {
 /** All information about the authenticated user visible just to them in the profile page */
 export interface AuthResponse {
 	player: GamePlayer;
+	/** The username used as the player's identifier */
+	username: string;
 	email?: string;
 	/** The list of connected providers the user has used to log in */
 	providers?: ProviderId[];
 	sessionTicket: string;
 }
-
-/** Partial profile update — only the provided fields change. */
-export type ProfileUpdateRequest = Partial<ProfileData> & { displayName?: string };

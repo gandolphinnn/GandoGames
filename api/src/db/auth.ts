@@ -1,5 +1,5 @@
 import { HttpRequest } from '@azure/functions';
-import { AuthResponse, GamePlayer, IconType, LangCode, PlayerRole, ProviderId, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { AuthResponse, GamePlayer, IconType, LangCode, PlayerRole, ProviderId, RegisterRequest, Theme, USERNAME_REGEX } from '@gandogames/shared/dto';
 import { PlayFab, PlayFabClient, PlayFabServer } from 'playfab-sdk';
 import { InnerFunctionNotifier } from '../types';
 import { pfPromise } from '..';
@@ -62,7 +62,9 @@ export class Auth {
 	}
 
 	public static async register(username: string, email: string, password: string): Promise<AuthResponse> {
-		if (username.includes('@')) throw new Error('Username cannot contain @');
+		if (!USERNAME_REGEX.test(username)) throw new Error('Invalid username');
+		if (!email) throw new Error('Invalid email');
+		if (password.length < 6) throw new Error('Password must be at least 6 characters long');
 
 		const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(
 			cb => PlayFabClient.RegisterPlayFabUser({

@@ -1,4 +1,4 @@
-import { API, RegisterRequest } from '@gandogames/shared/dto';
+import { API } from '@gandogames/shared/dto';
 import { Auth, InnerFunction, InnerPublicFunction, registerEndpoint, registerPublicEndpoint } from '../..';
 
 const guestLoginInner: InnerPublicFunction<typeof API.auth.guestLogin> = async (body, notifier) => {
@@ -20,18 +20,9 @@ const providerLoginInner: InnerPublicFunction<typeof API.auth.providerLogin> = a
 	return Auth.providerLogin(body.idToken, body.provider);
 };
 
-function validateCredentials(body: RegisterRequest): void {
-	if (!/^[a-zA-Z0-9_-]{3,20}$/.test(body?.username ?? '') ||
-		typeof body?.email !== 'string' || !body.email ||
-		typeof body.password !== 'string' || body.password.length < 6) {
-		throw new Error('Invalid credentials');
-	}
-}
-
 const registerInner: InnerPublicFunction<typeof API.auth.register> = async (body, notifier) => {
 	notifier.errorCode = 400;
 	notifier.errorMessage = 'Invalid registration data';
-	validateCredentials(body);
 	return await Auth.register(body.username, body.email, body.password);
 };
 

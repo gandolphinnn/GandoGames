@@ -7,6 +7,8 @@ export type PlayerType = 'guest' | 'user' | 'bot';
 export type PlayerRole = 'admin' | 'moderator' | '';
 export type ProviderId = 'google';
 
+export const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,20}$/;
+
 export interface LoginRequest {
 	/** Username OR email */
 	term: string;

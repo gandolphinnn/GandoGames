@@ -11,7 +11,11 @@ function storage(gameId: GameId, player: GamePlayer, roomId?: string) {
 	}
 	if (roomId) throw new Error('Unexpected room id');
 	const store = PlayfabCtx.singlePlayerGame(player.entityId);
-	return { key: 'single/' + player.entityId + '/' + gameId, read: () => store.get(gameId), save: (state: GameState) => store.upsert(gameId, state) };
+	return {
+		key: 'single/' + player.entityId + '/' + gameId,
+		read: () => store.get(gameId),
+		save: (state: GameState) => store.upsert(gameId, state),
+	};
 }
 
 function newGame(id: GameId, players: GamePlayer[]) {

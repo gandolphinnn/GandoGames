@@ -165,7 +165,7 @@ export class Auth {
 			role: (userData?.['role']?.Value as PlayerRole) ?? '',
 		};
 		const email = info?.AccountInfo?.PrivateInfo?.Email;
-		const providers = info?.AccountInfo?.OpenIdInfo?.map(provider => provider.ConnectionId as ProviderId);
+		const providers = info?.AccountInfo?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId);
 		const sessionTicket = result.SessionTicket!;
 		return {
 			player,

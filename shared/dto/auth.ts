@@ -60,3 +60,19 @@ export interface AuthResponse {
 	providers?: ProviderId[];
 	sessionTicket: string;
 }
+
+export type ProviderAddRequest = {
+	idToken: string;
+	provider: ProviderId;
+} | {
+	provider: 'credentials';
+	username: string;
+	email: string;
+	password: string;
+}
+
+export interface ProviderAddResponse {
+	username?: string;
+	email?: string;
+	providers: ProviderId[];
+}

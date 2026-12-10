@@ -1,5 +1,5 @@
-import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
-import { API, IconType, LANGUAGES, PLAYER_ICONS, LangCode, ProfileData, Theme, AuthResponse, USERNAME_REGEX } from '@gandogames/shared/dto';
+import { PlayFabAdmin, PlayFabClient, PlayFabServer } from 'playfab-sdk';
+import { API, IconType, LANGUAGES, PLAYER_ICONS, LangCode, ProfileData, Theme, AuthResponse, USERNAME_REGEX, ProviderId } from '@gandogames/shared/dto';
 import { Auth, InnerFunction, pfPromise, registerEndpoint } from '../..';
 
 const DEFAULT_PROFILE_DATA: Omit<ProfileData, 'name'> = {
@@ -45,8 +45,24 @@ const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body
 	};
 };
 
-const profileAddMethodInner: InnerFunction<typeof API.profile.addMethod> = async (_body, _params, _notifier, player) => {
-	//TODO
+const profileAddMethodInner: InnerFunction<typeof API.profile.addMethod> = async (body, _params, _notifier, player) => {
+	if (body.provider == 'credentials') {
+		await pfPromise(
+			cb => PlayFabClient.AddUsernamePassword({ Email: body.email, Username: body.username, Password: body.password }, cb),
+		);
+	}
+	else {
+		await pfPromise(
+			cb => PlayFabClient.LinkOpenIdConnect({ ConnectionId: body.provider, IdToken: body.idToken }, cb),
+		);
+	}
+	const result = await pfPromise<PlayFabClientModels.GetAccountInfoResult>(
+		cb => PlayFabClient.GetAccountInfo({ PlayFabId: player.id }, cb),
+	);
+	const username = result.AccountInfo?.Username;
+	const email = result.AccountInfo?.PrivateInfo?.Email;
+	const providers = result.AccountInfo?.OpenIdInfo?.map(a => a.Issuer as ProviderId) ?? [];
+	return { username, email, providers };
 };
 
 const profileDeleteInner: InnerFunction<typeof API.profile.delete> = async (_body, _params, _notifier, player) => {

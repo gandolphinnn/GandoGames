@@ -1,7 +1,9 @@
-import type { AuthResponse, ChatSendRequest, FriendsListResponse, GameActionRequest,
-	GameId, GamePlayer, GameRequest, GameState, ProviderLoginRequest, GuestLoginRequest,
-	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse, ProfileData,
-	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest } from '.';
+import type { AuthResponse, ChatSendRequest, FriendsListResponse,
+	GameActionRequest, GameId, GamePlayer, GameRequest, GameState, GuestLoginRequest,
+	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse,
+	ProfileData, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest,
+	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest
+} from ".";
 
 /**
  * ─── The API contract ─────────────────────────────────────────────────────────────
@@ -123,7 +125,7 @@ export const API = {
 		/** Permanently delete the caller's account. */
 		delete: endpoint<void, void>()('profile_delete', 'DELETE', 'profile'),
 		/** Add a login method to this account. */
-		addMethod: endpoint<void, void>()('profile_add_method', 'POST', 'profile/methods'),
+		addMethod: endpoint<ProviderAddRequest, ProviderAddResponse>()('profile_add_method', 'POST', 'profile/methods'),
 	},
 	rooms: {
 		create: endpoint<RoomCreateRequest, RoomData>()('room_create', 'POST', 'rooms'),

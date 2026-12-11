@@ -5,6 +5,7 @@ export * from './game';
 export * from './languages';
 export * from './moderator';
 export * from './player-icons';
+export * from './profile';
 export * from './room';
 export * from './signalr';
 export * from './game_config';

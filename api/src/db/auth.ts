@@ -1,6 +1,6 @@
 import { HttpRequest } from '@azure/functions';
-import { AuthResponse, GamePlayer, IconType, LangCode, PlayerRole, ProviderId, RegisterRequest, Theme, USERNAME_REGEX } from '@gandogames/shared/dto';
-import { PlayFab, PlayFabClient, PlayFabServer } from 'playfab-sdk';
+import { AuthResponse, IconType, LangCode, PlayerRole, Player, ProviderId, RegisterRequest, Theme, USERNAME_REGEX } from '@gandogames/shared/dto';
+import { PlayFabClient, PlayFabServer } from 'playfab-sdk';
 import { InnerFunctionNotifier } from '../types';
 import { pfPromise } from '..';
 
@@ -23,7 +23,7 @@ export class Auth {
 		return !!info?.PrivateInfo?.Email || !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId != undefined);
 	}
 
-	public static async authenticateSession(request: HttpRequest, notifier: InnerFunctionNotifier): Promise<GamePlayer> {
+	public static async authenticateSession(request: HttpRequest, notifier: InnerFunctionNotifier): Promise<Player> {
 		const header = request.headers.get('authorization');
 		const sessionTicket = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : undefined
 		const { errorCode, errorMessage } = notifier;
@@ -37,26 +37,25 @@ export class Auth {
 		notifier.errorCode = errorCode;
 		notifier.errorMessage = errorMessage;
 
-		const id = authResult.UserInfo!.PlayFabId!;
-		const entity = authResult.UserInfo!.TitleInfo!.TitlePlayerAccount!.Id;
-		const isGuest = !this.isRegistered(authResult.UserInfo);
-		const username = authResult.UserInfo!.Username ?? authResult.UserInfo!.PlayFabId!;
-		const name = authResult.UserInfo!.TitleInfo?.DisplayName ?? username;
+		const userInfo = authResult.UserInfo!;
+		const id = userInfo!.PlayFabId!;
 		const profileResult = await pfPromise<PlayFabServerModels.GetUserDataResult>(
 			cb => PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb),
 		);
 		const data = profileResult.Data;
-		const player: GamePlayer = {
-			id,
-			name,
-			entityId: entity,
+		return {
+			id: id,
+			entityId: userInfo!.TitleInfo!.TitlePlayerAccount!.Id,
+			username: userInfo!.Username,
+			email: userInfo?.PrivateInfo?.Email,
+			providers: userInfo?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId),
+			type: this.isRegistered(userInfo) ? 'user' : 'guest',
+			role: (data?.['role']?.Value as PlayerRole) ?? '',
+			name: userInfo!.TitleInfo?.DisplayName!,
 			icon: (data?.['icon']?.Value as IconType) ?? 'profile',
 			theme: (data?.['theme']?.Value as Theme) ?? 'dark',
 			language: (data?.['language']?.Value as LangCode) ?? 'en',
-			role: (data?.['role']?.Value as PlayerRole) ?? '',
-			type: isGuest ? 'guest' : 'user',
 		};
-		return player;
 	}
 
 	public static async register(username: string, email: string, password: string): Promise<AuthResponse> {
@@ -73,21 +72,20 @@ export class Auth {
 				RequireBothUsernameAndEmail: true,
 			}, cb),
 		);
-		const player: GamePlayer = {
-			id: result.PlayFabId!,
-			name: username,
-			entityId: result.EntityToken?.Entity!.Id!,
-			type: 'user',
-			icon: 'profile',
-			theme: 'dark',
-			language: 'en',
-			role: '',
-		}
 		return {
-			player,
-			username,
-			email,
-			providers: [],
+			player: {
+				id: result.PlayFabId!,
+				entityId: result.EntityToken?.Entity!.Id!,
+				username: username,
+				email,
+				providers: [],
+				type: 'user',
+				role: '',
+				name: username,
+				theme: 'dark',
+				icon: 'profile',
+				language: 'en',
+			},
 			sessionTicket: result.SessionTicket!,
 		}
 	}
@@ -149,30 +147,24 @@ export class Auth {
 	}
 
 	private static toAuthResponse(result: PlayFabClientModels.LoginResult): AuthResponse {
-		const info = result.InfoResultPayload;
-		const username = info?.AccountInfo?.Username ?? info?.AccountInfo?.PlayFabId!;
-		const name = info?.PlayerProfile?.DisplayName ?? username;
-		const userData = info?.UserData;
-		const isGuest = !this.isRegistered(info?.AccountInfo);
-		const player: GamePlayer = {
-			id: result.PlayFabId!,
-			name,
-			entityId: result.EntityToken?.Entity!.Id!,
-			type: isGuest ? 'guest' : 'user',
-			icon: (userData?.['icon']?.Value as IconType) ?? 'profile',
-			theme: (userData?.['theme']?.Value as Theme) ?? 'dark',
-			language: (userData?.['language']?.Value as LangCode) ?? 'en',
-			role: (userData?.['role']?.Value as PlayerRole) ?? '',
-		};
-		const email = info?.AccountInfo?.PrivateInfo?.Email;
-		const providers = info?.AccountInfo?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId);
-		const sessionTicket = result.SessionTicket!;
+		const payload = result.InfoResultPayload;
+		const info = payload?.AccountInfo;
+		const userData = payload?.UserData;
 		return {
-			player,
-			username,
-			email,
-			providers,
-			sessionTicket,
+			player: {
+				id: result.PlayFabId!,
+				entityId: result.EntityToken?.Entity!.Id!,
+				username: info?.Username,
+				email: info?.PrivateInfo?.Email,
+				providers: info?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId),
+				type: this.isRegistered(info) ? 'user' : 'guest',
+				role: (userData?.['role']?.Value as PlayerRole) ?? '',
+				name: payload?.PlayerProfile?.DisplayName!,
+				theme: (userData?.['theme']?.Value as Theme) ?? 'dark',
+				icon: (userData?.['icon']?.Value as IconType) ?? 'profile',
+				language: (userData?.['language']?.Value as LangCode) ?? 'en',
+			},
+			sessionTicket: result.SessionTicket!,
 		};
 	}
 }

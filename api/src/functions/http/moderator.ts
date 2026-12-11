@@ -1,8 +1,8 @@
-import { PlayerRole, API, GAMES_CONFIG, GameId, GameState, RoomData, GamePlayer, ModeratorGameState } from '@gandogames/shared/dto';
+import { PlayerRole, API, GAMES_CONFIG, GameId, GameState, RoomData, ModeratorGameState, Player } from '@gandogames/shared/dto';
 import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
 
 const moderatorRoles = ['moderator', 'admin'] as readonly PlayerRole[];
-function ensureCallerPermissions(player: GamePlayer) {
+function ensureCallerPermissions(player: Player) {
 	const isModerator = moderatorRoles.includes(player.role);
 	if (!isModerator) throw new Error('Unauthorized');
 }

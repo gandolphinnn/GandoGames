@@ -1,8 +1,8 @@
 import { PlayFabAdmin, PlayFabClient, PlayFabServer } from 'playfab-sdk';
-import { API, IconType, LANGUAGES, PLAYER_ICONS, LangCode, ProfileData, Theme, AuthResponse, USERNAME_REGEX, ProviderId } from '@gandogames/shared/dto';
+import { API, IconType, LANGUAGES, PLAYER_ICONS, LangCode, PlayerData, Theme, USERNAME_REGEX, ProviderId } from '@gandogames/shared/dto';
 import { Auth, InnerFunction, pfPromise, registerEndpoint } from '../..';
 
-const DEFAULT_PROFILE_DATA: Omit<ProfileData, 'name'> = {
+const DEFAULT_PROFILE_DATA: Omit<PlayerData, 'name'> = {
 	theme: 'light',
 	icon: 'profile',
 	language: 'en',

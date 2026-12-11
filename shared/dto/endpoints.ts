@@ -1,7 +1,7 @@
 import type { AuthResponse, ChatSendRequest, FriendsListResponse,
-	GameActionRequest, GameId, GamePlayer, GameRequest, GameState, GuestLoginRequest,
+	GameActionRequest, GameId, GameRequest, GameState, GuestLoginRequest,
 	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse,
-	ProfileData, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest,
+	PlayerData, Player, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest,
 	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest
 } from ".";
 
@@ -87,8 +87,8 @@ export const API = {
 		register: endpoint<RegisterRequest, AuthResponse>()('auth_register', 'POST', 'auth/register'),
 		/** Log in (or lazily create) the guest account tied to a client-generated custom id. */
 		guestLogin: endpoint<GuestLoginRequest, AuthResponse>()('auth_guestLogin', 'POST', 'auth/guestLogin'),
-		/** Validate the caller's session ticket and return their player. */
-		check: endpoint<void, GamePlayer>()('auth_check', 'GET', 'auth/check'),
+		/** Validate the caller's session ticket and return their profile. */
+		check: endpoint<void, Player>()('auth_check', 'GET', 'auth/check'),
 	},
 	chat: {
 		send: endpoint<ChatSendRequest, void>()('chat_send', 'POST', 'rooms/{roomId}/chat'),
@@ -121,7 +121,7 @@ export const API = {
 	},
 	profile: {
 		/** Partially update the caller's profile; returns the resulting full profile. */
-		update: endpoint<Partial<ProfileData>, ProfileData>()('profile_update', 'PATCH', 'profile'),
+		update: endpoint<Partial<PlayerData>, PlayerData>()('profile_update', 'PATCH', 'profile'),
 		/** Permanently delete the caller's account. */
 		delete: endpoint<void, void>()('profile_delete', 'DELETE', 'profile'),
 		/** Add a login method to this account. */

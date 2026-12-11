@@ -199,7 +199,6 @@ const roomAddBotInner: InnerFunction<typeof API.rooms.addBot> = async (_body, pa
 		icon: 'bot',
 		theme: 'light',
 		language: 'en',
-		role: '',
 	};
 	room.players.push(bot);
 	await PlayfabCtx.rooms.upsert(params.roomId, room);

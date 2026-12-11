@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { API, AuthResponse, GamePlayer, GuestLoginRequest, LANGUAGES, LoginRequest, ProfileData, ProfileUpdateRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { API, AuthResponse, GamePlayer, GuestLoginRequest, LANGUAGES, LoginRequest, PlayerData, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
@@ -20,7 +20,7 @@ export class UserService {
 	 * preview through the theme/language effects. Persisted only by `saveProfile()`;
 	 * `discardPreview()` reverts everything to the saved profile.
 	 */
-	private readonly _preview = signal<Partial<ProfileData> | null>(null);
+	private readonly _preview = signal<Partial<PlayerData> | null>(null);
 
 	public readonly theme = computed(() => this._preview()?.theme ?? this.user()?.player.theme ?? 'dark');
 	public readonly isDarkTheme = computed(() => this.theme() !== 'light');
@@ -40,7 +40,7 @@ export class UserService {
 		const user = this.user();
 		const preview = this._preview();
 		if (!user || !preview) return false;
-		return (Object.entries(preview) as [keyof ProfileData, ProfileData[keyof ProfileData]][])
+		return (Object.entries(preview) as [keyof PlayerData, PlayerData[keyof PlayerData]][])
 			.some(([key, value]) => user.player[key] !== value);
 	});
 
@@ -60,7 +60,7 @@ export class UserService {
 			if (!ticket) return; //! If there is not the sesssion ticket, don't log automatically as guest.
 
 			const player = await this.backend.call(API.auth.check);
-			this.setSession({ player, sessionTicket: ticket });
+			this.setSession({ player: player, sessionTicket: ticket });
 		} catch {
 			this.storage.remove('sessionTicket');
 			const guestId = this.storage.getString('guestId');
@@ -116,7 +116,7 @@ export class UserService {
 
 	//#region Profile preview
 	/** Stage profile changes as a live preview; nothing is sent to the API until `saveProfile()`. */
-	public previewProfileData(data: Partial<ProfileData>): void {
+	public previewProfileData(data: Partial<PlayerData>): void {
 		if (!this._user()) return;
 		this._preview.update(preview => ({ ...preview, ...data }));
 	}
@@ -131,14 +131,14 @@ export class UserService {
 		const user = this._user();
 		const preview = this._preview();
 		if (!user || (!preview && !displayName)) return;
-		const request: ProfileUpdateRequest = { ...preview };
-		if (displayName) request.displayName = displayName;
+		const request: Partial<PlayerData> = { ...preview };
+		if (displayName) request.name = displayName;
 		const result = await this.backend.call(API.profile.update, { body: request });
 		const current = this._user();
 		if (current?.sessionTicket !== user.sessionTicket) return;
 		const player = { ...current.player, ...(preview ? result : {}) };
 		if (displayName) player.name = displayName;
-		this._user.set({ ...current, player });
+		this._user.set({ ...current, player: player });
 		this._preview.set(null);
 	}
 	//#endregion Profile preview
@@ -154,14 +154,6 @@ export class UserService {
 		// so the two never diverge (e.g. a guest restored via /auth/check stays a guest).
 		this._user.set(response);
 		this.storage.setString('sessionTicket', response.sessionTicket);
-	}
-
-	public async saveDisplayName(name: string): Promise<void> {
-		const current = this.user();
-		if (!current) return;
-		await this.backend.call(API.profile.update, { body: { displayName: name } });
-		if (this.user()?.sessionTicket === current.sessionTicket)
-			this._user.set({ ...current, player: { ...current.player, name } });
 	}
 
 	public deviceLanguage() {

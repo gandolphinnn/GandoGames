@@ -3,7 +3,8 @@
 		"TITLE": "Welcome to GandoGames!",
 		"RETURNING": "Welcome back, {{name}}!",
 		"DESCRIPTION": "GandoGames is an online games lounge. Join a table with other players or pick a game to play on your own.",
-		"GAMES": "Explore games"
+		"GAMES": "Explore games",
+		"ABOUT": "TThis project is a work in progress, open source, and built with Angular, Azure Functions, and PlayFab."
 	},
 	"COMMON": {
 		"YES": "Yes",
@@ -24,12 +25,6 @@
 		"SOCIAL": "Social",
 		"ACTIVE_ROOMS": "Active Rooms",
 		"LOGIN": "Log in"
-	},
-	"ABOUT": {
-		"TITLE": "About",
-		"HEADING": "About GandoGames",
-		"TAGLINE": "A small collection of multiplayer party games playable in your browser.",
-		"STACK": "Built with Angular, Azure Functions, and PlayFab."
 	},
 	"AUTH": {
 		"PROFILE_TITLE": "How should other players see you?",

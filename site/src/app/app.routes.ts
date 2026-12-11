@@ -3,10 +3,6 @@ import { noAuthGuard } from './guards/no-auth.guard';
 
 export const routes: Routes = [
 	{
-		path: 'about',
-		loadComponent: () => import('./pages/about/about.component').then((m) => m.AboutComponent),
-	},
-	{
 		path: 'games',
 		loadComponent: () => import('./pages/games/games.component').then((m) => m.GamesComponent),
 	},

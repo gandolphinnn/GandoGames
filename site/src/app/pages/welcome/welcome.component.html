@@ -9,16 +9,21 @@
 	<main>
 		<h1>
 			@if (user(); as session) {
-				{{ 'WELCOME.RETURNING' | translate: { name: session.player.name } }}
+			{{ 'WELCOME.RETURNING' | translate: { name: session.player.name } }}
 			} @else {
-				{{ 'WELCOME.TITLE' | translate }}
+			{{ 'WELCOME.TITLE' | translate }}
 			}
 		</h1>
 		<p>{{ 'WELCOME.DESCRIPTION' | translate }}</p>
+		<p>
+			{{ 'WELCOME.ABOUT' | translate }}
+			<a class="github-link" href="https://github.com/gandolphinnn/GandoGames" target="_blank" rel="noopener">
+				<ion-icon name="logo-github" size="small"></ion-icon>
+			</a>
+		</p>
 		<nav>
 			<a class="primary" routerLink="/games">{{ 'WELCOME.GAMES' | translate }}</a>
 			@if (!user()) { <a routerLink="/login">{{ 'MENU.LOGIN' | translate }}</a> }
-			<a routerLink="/about">{{ 'ABOUT.TITLE' | translate }}</a>
 		</nav>
 	</main>
 </ion-content>

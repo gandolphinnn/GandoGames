@@ -3,7 +3,8 @@
 		"TITLE": "Benvenuto su GandoGames!",
 		"RETURNING": "Bentornato, {{name}}!",
 		"DESCRIPTION": "GandoGames è una ludoteca online. Siediti a un tavolo con altri giocatori oppure scegli un gioco da provare in solitaria.",
-		"GAMES": "Esplora i giochi"
+		"GAMES": "Esplora i giochi",
+		"ABOUT": "Il progetto è work in progress, open source e realizzato con Angular, Azure Functions e PlayFab."
 	},
 	"COMMON": {
 		"YES": "Sì",
@@ -24,12 +25,6 @@
 		"SOCIAL": "Social",
 		"ACTIVE_ROOMS": "Stanze attive",
 		"LOGIN": "Accedi"
-	},
-	"ABOUT": {
-		"TITLE": "Informazioni",
-		"HEADING": "Informazioni su GandoGames",
-		"TAGLINE": "Una piccola raccolta di party game multiplayer giocabili nel browser.",
-		"STACK": "Realizzato con Angular, Azure Functions e PlayFab."
 	},
 	"AUTH": {
 		"PROFILE_TITLE": "Come vuoi apparire agli altri giocatori?",

@@ -9,3 +9,16 @@
 		}
 	</div>
 }
+@if (facebookAppId) {
+	<div class="provider" [attr.aria-busy]="facebookLoading() || loading()">
+		@if (facebookLoading()) {
+			<ion-spinner name="crescent"></ion-spinner>
+		} @else if (facebookUnavailable()) {
+			<p role="status">{{ 'AUTH.FACEBOOK_UNAVAILABLE' | translate }}</p>
+		} @else {
+			<ion-button type="button" fill="outline" expand="block" [disabled]="loading()" (click)="loginWithFacebook()">
+				{{ (method() === 'register' ? 'AUTH.FACEBOOK_SIGNUP' : 'AUTH.FACEBOOK_LOGIN') | translate }}
+			</ion-button>
+		}
+	</div>
+}

@@ -1,5 +1,5 @@
 import { HttpRequest } from '@azure/functions';
-import { AuthResponse, IconType, LangCode, PlayerRole, Player, ProviderId, RegisterRequest, Theme, USERNAME_REGEX } from '@gandogames/shared/dto';
+import { AuthResponse, IconType, LangCode, PlayerRole, Player, ProviderCredential, ProviderLoginRequest, ProviderId, RegisterRequest, Theme, USERNAME_REGEX } from '@gandogames/shared/dto';
 import { PlayFabClient, PlayFabServer } from 'playfab-sdk';
 import { InnerFunctionNotifier } from '../types';
 import { pfPromise } from '..';
@@ -20,7 +20,7 @@ export class Auth {
 
 	/** Returns whether the user is registered or a guest based on their account information */
 	public static isRegistered(info?: PlayFabServerModels.UserAccountInfo): boolean {
-		return !!info?.PrivateInfo?.Email || !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId != undefined);
+		return !!info?.PrivateInfo?.Email || !!info?.Username || !!info?.FacebookInfo?.FacebookId || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId != undefined);
 	}
 
 	public static async authenticateSession(request: HttpRequest, notifier: InnerFunctionNotifier): Promise<Player> {
@@ -48,7 +48,7 @@ export class Auth {
 			entityId: userInfo!.TitleInfo!.TitlePlayerAccount!.Id,
 			username: userInfo!.Username,
 			email: userInfo?.PrivateInfo?.Email,
-			providers: userInfo?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId),
+			providers: this.providers(userInfo),
 			type: this.isRegistered(userInfo) ? 'user' : 'guest',
 			role: (data?.['role']?.Value as PlayerRole) ?? '',
 			name: userInfo!.TitleInfo?.DisplayName!,
@@ -122,42 +122,46 @@ export class Auth {
 		return this.toAuthResponse(result);
 	}
 
-	public static async providerLogin(idToken: string, providerId: ProviderId): Promise<AuthResponse> {
+	public static async providerLogin(request: ProviderLoginRequest): Promise<AuthResponse> {
+		const createAccount = request.register === true;
 		const result = await pfPromise<PlayFabClientModels.LoginResult>(
-			cb => PlayFabClient.LoginWithOpenIdConnect({
-				ConnectionId: providerId,
-				IdToken: idToken,
-				CreateAccount: false,
-				InfoRequestParameters: this.INFO_REQUEST_PARAMS,
-			}, cb),
+			cb => request.provider === 'facebook'
+				? PlayFabClient.LoginWithFacebook({
+					AccessToken: request.accessToken,
+					CreateAccount: createAccount,
+					InfoRequestParameters: this.INFO_REQUEST_PARAMS,
+				}, cb)
+				: PlayFabClient.LoginWithOpenIdConnect({
+					ConnectionId: request.provider,
+					IdToken: request.idToken,
+					CreateAccount: createAccount,
+					InfoRequestParameters: this.INFO_REQUEST_PARAMS,
+				}, cb),
 		);
-		return this.toAuthResponse(result);
+		return this.toAuthResponse(result, request.provider);
 	}
 
-	public static async providerRegister(idToken: string, providerId: ProviderId): Promise<AuthResponse> {
-		const result = await pfPromise<PlayFabClientModels.LoginResult>(
-			cb => PlayFabClient.LoginWithOpenIdConnect({
-				ConnectionId: providerId,
-				IdToken: idToken,
-				CreateAccount: true,
-				InfoRequestParameters: this.INFO_REQUEST_PARAMS,
-			}, cb),
-		);
-		return this.toAuthResponse(result);
+	private static providers(info?: PlayFabServerModels.UserAccountInfo): ProviderId[] {
+		const providers: ProviderId[] = [];
+		if (info?.OpenIdInfo?.some(provider => provider.ConnectionId === 'google')) providers.push('google');
+		if (info?.FacebookInfo?.FacebookId) providers.push('facebook');
+		return providers;
 	}
 
-	private static toAuthResponse(result: PlayFabClientModels.LoginResult): AuthResponse {
+	private static toAuthResponse(result: PlayFabClientModels.LoginResult, provider?: ProviderCredential['provider']): AuthResponse {
 		const payload = result.InfoResultPayload;
 		const info = payload?.AccountInfo;
 		const userData = payload?.UserData;
+		const providers = this.providers(info);
+		if (provider && !providers.includes(provider)) providers.push(provider);
 		return {
 			player: {
 				id: result.PlayFabId!,
 				entityId: result.EntityToken?.Entity!.Id!,
 				username: info?.Username,
 				email: info?.PrivateInfo?.Email,
-				providers: info?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId),
-				type: this.isRegistered(info) ? 'user' : 'guest',
+				providers,
+				type: provider || this.isRegistered(info) ? 'user' : 'guest',
 				role: (userData?.['role']?.Value as PlayerRole) ?? '',
 				name: payload?.PlayerProfile?.DisplayName!,
 				theme: (userData?.['theme']?.Value as Theme) ?? 'dark',

@@ -1,4 +1,4 @@
-import { Player, ProviderId, PlayerType, PlayerData } from "./profile";
+import { Player, PlayerType, PlayerData } from "./profile";
 
 export interface LoginRequest {
 	/** Username OR email */
@@ -12,11 +12,11 @@ export interface RegisterRequest {
 	password: string;
 }
 
-export interface ProviderLoginRequest {
-	idToken: string;
-	provider: ProviderId;
-	register?: boolean;
-}
+export type ProviderCredential =
+	| { provider: 'google'; idToken: string }
+	| { provider: 'facebook'; accessToken: string };
+
+export type ProviderLoginRequest = ProviderCredential & { register?: boolean };
 
 export interface GuestLoginRequest {
 	customId: string;

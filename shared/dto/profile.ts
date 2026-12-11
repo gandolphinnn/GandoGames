@@ -6,7 +6,7 @@ export type IconType = 'profile'| 'luck' | 'cookie' | 'paw' | 'pizza' | 'bot';
 export type PlayerType = 'guest' | 'user' | 'bot';
 export type PlayerRole = 'admin' | 'moderator' | '';
 
-export type ProviderId = 'google';
+export type ProviderId = 'google' | 'facebook';
 
 export const USERNAME_REGEX = /^[a-zA-Z0-9_-]{4,20}$/;
 
@@ -36,7 +36,7 @@ export interface Player extends PlayerData {
 
 export type ProviderAddRequest = {
 	idToken: string;
-	provider: ProviderId;
+	provider: 'google';
 } | {
 	provider: 'credentials';
 	username: string;

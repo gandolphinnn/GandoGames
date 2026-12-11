@@ -16,12 +16,11 @@ const loginInner: InnerPublicFunction<typeof API.auth.login> = async (body, noti
 const providerLoginInner: InnerPublicFunction<typeof API.auth.providerLogin> = async (body, notifier) => {
 	notifier.errorCode = 401;
 	notifier.errorMessage = 'Invalid provider credential';
-	if (body?.provider !== 'google' || typeof body.idToken !== 'string' || !body.idToken.trim()) {
-		throw new Error('Invalid provider credential');
-	}
-	return body.register === true
-		? Auth.providerRegister(body.idToken, body.provider)
-		: Auth.providerLogin(body.idToken, body.provider);
+	const token = body?.provider === 'google' ? body.idToken
+		: body?.provider === 'facebook' ? body.accessToken : undefined;
+	if (typeof token !== 'string' || !token.trim()) throw new Error('Invalid provider credential');
+
+	return Auth.providerLogin(body);
 };
 
 const registerInner: InnerPublicFunction<typeof API.auth.register> = async (body, notifier) => {

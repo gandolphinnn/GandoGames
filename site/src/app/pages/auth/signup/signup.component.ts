@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ProviderLoginRequest } from '@gandogames/shared/dto';
+import { ProviderCredential } from '@gandogames/shared/dto';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProvidersComponent } from '@gandogames/components';
 import { UserService, UrlService } from '@gandogames/services';
@@ -27,7 +27,7 @@ export class SignupComponent {
 
 	public readonly loading = signal(false);
 
-	protected authenticateProvider(credential: Pick<ProviderLoginRequest, 'provider' | 'idToken'>): Promise<void> {
+	protected authenticateProvider(credential: ProviderCredential): Promise<void> {
 		return this.run(() => this.auth.loginWithProvider({ ...credential, register: true }));
 	}
 

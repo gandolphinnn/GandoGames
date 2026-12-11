@@ -10,7 +10,7 @@ import { RefreshableContentComponent } from '@gandogames/components';
 @Component({
 	selector: 'gg-room-list',
 	host: { class: 'ion-page' },
-	imports: [...BASE_IMPORTS, RefreshableContentComponent],
+	imports: [BASE_IMPORTS, RefreshableContentComponent],
 	templateUrl: './room-list.component.html',
 	styleUrl: './room-list.component.scss',
 })

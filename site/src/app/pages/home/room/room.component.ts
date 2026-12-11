@@ -17,7 +17,7 @@ import { RoomLobbyComponent } from './lobby/room-lobby.component';
 @Component({
 	selector: 'gg-room',
 	host: { class: 'ion-page' },
-	imports: [...BASE_IMPORTS, ChatComponent, RefreshableContentComponent, RoomAccessModalComponent, GameShellComponent, RoomLobbyComponent, RouterLink],
+	imports: [BASE_IMPORTS, ChatComponent, RefreshableContentComponent, RoomAccessModalComponent, GameShellComponent, RoomLobbyComponent, RouterLink],
 	templateUrl: './room.component.html',
 	styleUrl: './room.component.scss',
 })

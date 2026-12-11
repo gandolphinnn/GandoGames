@@ -9,9 +9,9 @@
 	<main>
 		<h1>
 			@if (user(); as session) {
-			{{ 'WELCOME.RETURNING' | translate: { name: session.player.name } }}
+				{{ 'WELCOME.RETURNING' | translate: { name: session.player.name } }}
 			} @else {
-			{{ 'WELCOME.TITLE' | translate }}
+				{{ 'WELCOME.TITLE' | translate }}
 			}
 		</h1>
 		<p>{{ 'WELCOME.DESCRIPTION' | translate }}</p>

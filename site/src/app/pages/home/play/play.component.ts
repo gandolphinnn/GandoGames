@@ -8,7 +8,7 @@ import { GameShellComponent, RefreshableContentComponent } from '@gandogames/com
 
 @Component({
 	selector: 'gg-play',
-	imports: [...BASE_IMPORTS, RefreshableContentComponent, GameShellComponent, RouterLink],
+	imports: [BASE_IMPORTS, RefreshableContentComponent, GameShellComponent, RouterLink],
 	templateUrl: './play.component.html',
 	styleUrl: './play.component.scss',
 })

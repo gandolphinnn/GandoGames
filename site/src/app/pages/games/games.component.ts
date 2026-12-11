@@ -10,7 +10,7 @@ import { GameSpotlightComponent } from './game-spotlight/game-spotlight.componen
 @Component({
 	selector: 'gg-games',
 	host: { class: 'ion-page' },
-	imports: [...BASE_IMPORTS, RefreshableContentComponent, GameSpotlightComponent],
+	imports: [BASE_IMPORTS, RefreshableContentComponent, GameSpotlightComponent],
 	templateUrl: './games.component.html',
 	styleUrl: './games.component.scss',
 })

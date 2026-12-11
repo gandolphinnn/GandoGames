@@ -11,7 +11,7 @@ import { InviteModalComponent, PlayerAvatarComponent } from '@gandogames/compone
 /** Lobby body for a waiting/ended room. Header, chat and layout are owned by RoomComponent. */
 @Component({
 	selector: 'gg-room-lobby',
-	imports: [...BASE_IMPORTS, GameTableComponent, GameTableSeatDef, InviteModalComponent, PlayerAvatarComponent],
+	imports: [BASE_IMPORTS, GameTableComponent, GameTableSeatDef, InviteModalComponent, PlayerAvatarComponent],
 	templateUrl: './room-lobby.component.html',
 	styleUrl: './room-lobby.component.scss',
 })

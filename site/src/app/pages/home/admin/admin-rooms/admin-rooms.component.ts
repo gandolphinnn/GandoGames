@@ -9,7 +9,7 @@ import { ModeratorGameState } from '@gandogames/shared/dto';
 @Component({
 	selector: 'gg-admin-rooms',
 	host: { class: 'ion-page' },
-	imports: [...BASE_IMPORTS, RefreshableContentComponent, DatePipe],
+	imports: [BASE_IMPORTS, RefreshableContentComponent, DatePipe],
 	templateUrl: './admin-rooms.component.html',
 	styleUrl: './admin-rooms.component.scss',
 })

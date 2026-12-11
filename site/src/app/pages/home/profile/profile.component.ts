@@ -12,7 +12,7 @@ import { PlayerAvatarComponent } from '@gandogames/components';
 	selector: 'gg-profile',
 	host: { class: 'ion-page' },
 	imports: [
-		...BASE_IMPORTS,
+		BASE_IMPORTS,
 		IonCard, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, PlayerAvatarComponent,
 	],
 	templateUrl: './profile.component.html',

@@ -1,0 +1,98 @@
+@use 'styles/variables' as *;
+
+ion-content {
+	--background: radial-gradient(ellipse at 50% 0%, #{$accent-tint}, transparent 65%), #{$bg};
+}
+
+.auth-page {
+	display: grid;
+	place-items: center;
+	min-height: 100dvh;
+	padding: clamp(1rem, 5vw, 2.5rem);
+}
+
+.auth-card {
+	display: grid;
+	gap: $s4;
+	width: min(100%, 28rem);
+	padding: clamp(1rem, 5vw, 2rem);
+	color: $text;
+	background: $bg-card;
+	border: 1px solid $border;
+	border-radius: $radius-lg;
+	box-shadow: $shadow-card;
+}
+
+.auth-header {
+	display: flex;
+	align-items: center;
+	gap: $s3;
+	font-size: $text-lg;
+	font-weight: 700;
+}
+
+.auth-title {
+	margin: 0;
+	font-size: clamp(1.5rem, 4vw, 2rem);
+	font-weight: 700;
+}
+
+.auth-subtitle {
+	margin: -$s2 0 0;
+	color: $text-muted;
+}
+
+.auth-form {
+	display: grid;
+	gap: $s3;
+}
+
+.field ion-input {
+	--background: #{$bg-surface};
+	--border-radius: #{$radius-md};
+	--border-color: #{$border};
+	--highlight-color-focused: #{$accent};
+}
+
+.field ion-icon {
+	color: $text-muted;
+	font-size: 1.25rem;
+}
+
+.field-error {
+	display: block;
+	margin-top: $s1;
+	color: var(--ion-color-danger);
+	font-size: $text-sm;
+}
+
+.auth-form ion-button {
+	min-height: 3rem;
+}
+
+.auth-divider {
+	display: flex;
+	align-items: center;
+	gap: $s3;
+	color: $text-muted;
+	font-size: $text-sm;
+
+	&::before,
+	&::after {
+		content: '';
+		flex: 1;
+		border-top: 1px solid $border;
+	}
+}
+
+.auth-footer {
+	margin: 0;
+	text-align: center;
+	color: $text-muted;
+	font-size: $text-sm;
+}
+
+.auth-link {
+	color: $accent;
+	font-weight: 600;
+}

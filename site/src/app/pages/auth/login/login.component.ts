@@ -1,9 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { lockClosedOutline, mailOutline } from 'ionicons/icons';
 import { ProviderLoginRequest } from '@gandogames/shared/dto';
 
-import { IonInput } from '@ionic/angular';
+import { IonInput, IonInputPasswordToggle } from '@ionic/angular';
 import { UserService, UrlService } from '@gandogames/services';
 import { ProvidersComponent } from '@gandogames/components';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
@@ -12,13 +13,16 @@ import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 @Component({
 	selector: 'gg-login',
 	host: { class: 'ion-page' },
-	imports: [BASE_IMPORTS, IonInput, ReactiveFormsModule, RouterLink, ProvidersComponent],
+	imports: [BASE_IMPORTS, IonInput, IonInputPasswordToggle, ReactiveFormsModule, RouterLink, ProvidersComponent],
 	templateUrl: './login.component.html',
-	styleUrl: './login.component.scss',
+	styleUrl: '../auth.scss',
 })
 export class LoginComponent {
 	protected readonly auth = inject(UserService);
 	private readonly urlService = inject(UrlService);
+
+	protected readonly lockClosedOutline = lockClosedOutline;
+	protected readonly mailOutline = mailOutline;
 
 	public readonly form = new FormGroup({
 		email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
@@ -32,6 +36,7 @@ export class LoginComponent {
 	}
 
 	public async submit(): Promise<void> {
+		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 		const { email, password } = this.form.getRawValue();
 		await this.run(() => this.auth.login(email, password));

@@ -1,23 +1,28 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { lockClosedOutline, mailOutline, personOutline } from 'ionicons/icons';
 import { ProviderLoginRequest } from '@gandogames/shared/dto';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProvidersComponent } from '@gandogames/components';
 import { UserService, UrlService } from '@gandogames/services';
-import { IonButton, IonContent, IonInput } from '@ionic/angular';
+import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonIcon } from '@ionic/angular';
 
 
 @Component({
 	selector: 'gg-signup',
 	host: { class: 'ion-page' },
-	imports: [IonButton, IonContent, IonInput, ReactiveFormsModule, RouterLink, TranslatePipe, ProvidersComponent],
+	imports: [IonButton, IonContent, IonInput, IonInputPasswordToggle, IonIcon, ReactiveFormsModule, RouterLink, TranslatePipe, ProvidersComponent],
 	templateUrl: './signup.component.html',
-	styleUrl: './signup.component.scss',
+	styleUrl: '../auth.scss',
 })
 export class SignupComponent {
 	protected readonly auth = inject(UserService);
 	private readonly urlService = inject(UrlService);
+
+	protected readonly lockClosedOutline = lockClosedOutline;
+	protected readonly mailOutline = mailOutline;
+	protected readonly personOutline = personOutline;
 
 	public readonly form = new FormGroup({
 		username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -32,6 +37,7 @@ export class SignupComponent {
 	}
 
 	public async submit(): Promise<void> {
+		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 		const { username, email, password } = this.form.getRawValue();
 		await this.run(() => this.auth.register(username, email, password));

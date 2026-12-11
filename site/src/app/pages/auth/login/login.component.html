@@ -1,14 +1,19 @@
 <ion-content [fullscreen]="true">
 	<div class="auth-page">
 		<div class="auth-card">
+			<header class="auth-header">
+				<img src="icons/icon-96x96.png" width="48" height="48" alt="" />
+				<span>GandoGames</span>
+			</header>
 			<h1 class="auth-title">{{ 'AUTH.WELCOME_BACK' | translate }}</h1>
 			<p class="auth-subtitle">{{ 'AUTH.LOGIN_SUBTITLE' | translate }}</p>
 
 			<form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
 				<div class="field">
-					<label class="field-label">{{ 'AUTH.EMAIL' | translate }}</label>
-					<ion-input fill="outline" type="email" formControlName="email"
-						placeholder="you@example.com" autocomplete="email" />
+					<ion-input fill="outline" type="email" formControlName="email" autocomplete="email"
+						[attr.aria-label]="'AUTH.EMAIL' | translate" [placeholder]="'AUTH.EMAIL' | translate">
+						<ion-icon slot="start" [icon]="mailOutline" aria-hidden="true" />
+					</ion-input>
 					@if (form.controls.email.touched && form.controls.email.hasError('required')) {
 						<span class="field-error">{{ 'AUTH.ERRORS.EMAIL_REQUIRED' | translate }}</span>
 					} @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
@@ -16,9 +21,11 @@
 					}
 				</div>
 				<div class="field">
-					<label class="field-label">{{ 'AUTH.PASSWORD' | translate }}</label>
-					<ion-input fill="outline" type="password" formControlName="password"
-						placeholder="••••••••" autocomplete="current-password" />
+					<ion-input fill="outline" type="password" formControlName="password" autocomplete="current-password"
+						[attr.aria-label]="'AUTH.PASSWORD' | translate" [placeholder]="'AUTH.PASSWORD' | translate">
+						<ion-icon slot="start" [icon]="lockClosedOutline" aria-hidden="true" />
+						<ion-input-password-toggle slot="end" />
+					</ion-input>
 					@if (form.controls.password.touched && form.controls.password.hasError('required')) {
 						<span class="field-error">{{ 'AUTH.ERRORS.PASSWORD_REQUIRED' | translate }}</span>
 					}
@@ -28,8 +35,6 @@
 				</ion-button>
 			</form>
 
-			<p class="auth-footer">{{ 'AUTH.NO_ACCOUNT' | translate }} <a class="auth-link" routerLink="/signup">{{ 'AUTH.SIGN_UP' | translate }}</a></p>
-
 			<div class="auth-divider"><span>{{ 'AUTH.OR' | translate }}</span></div>
 
 			<gg-providers method="login" [loading]="loading()" [locale]="auth.language()"
@@ -38,6 +43,7 @@
 				{{ 'AUTH.CONTINUE_AS_GUEST' | translate }}
 			</ion-button>
 			<p id="guest-notice" class="auth-footer">{{ 'AUTH.GUEST_NOTICE' | translate }}</p>
+			<p class="auth-footer">{{ 'AUTH.NO_ACCOUNT' | translate }} <a class="auth-link" routerLink="/signup" queryParamsHandling="preserve">{{ 'AUTH.SIGN_UP' | translate }}</a></p>
 		</div>
 	</div>
 </ion-content>

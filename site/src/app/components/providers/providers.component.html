@@ -1,0 +1,11 @@
+@if (googleClientId) {
+	<div class="provider" [attr.aria-busy]="googleLoading() || loading()">
+		<div #googleButton [attr.inert]="loading() ? '' : null"></div>
+		@if (googleLoading()) {
+			<ion-spinner name="crescent"></ion-spinner>
+		}
+		@if (googleUnavailable()) {
+			<p role="status">{{ 'AUTH.GOOGLE_UNAVAILABLE' | translate }}</p>
+		}
+	</div>
+}

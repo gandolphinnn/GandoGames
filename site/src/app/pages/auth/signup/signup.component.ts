@@ -1,20 +1,22 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ProviderLoginRequest } from '@gandogames/shared/dto';
 import { TranslatePipe } from '@ngx-translate/core';
-import { BranchName, UserService, UrlService } from '@gandogames/services';
+import { ProvidersComponent } from '@gandogames/components';
+import { UserService, UrlService } from '@gandogames/services';
 import { IonButton, IonContent, IonInput } from '@ionic/angular';
 
 
 @Component({
 	selector: 'gg-signup',
 	host: { class: 'ion-page' },
-	imports: [IonButton, IonContent, IonInput, ReactiveFormsModule, RouterLink, TranslatePipe],
+	imports: [IonButton, IonContent, IonInput, ReactiveFormsModule, RouterLink, TranslatePipe, ProvidersComponent],
 	templateUrl: './signup.component.html',
 	styleUrl: './signup.component.scss',
 })
 export class SignupComponent {
-	private readonly auth = inject(UserService);
+	protected readonly auth = inject(UserService);
 	private readonly urlService = inject(UrlService);
 
 	public readonly form = new FormGroup({
@@ -23,15 +25,26 @@ export class SignupComponent {
 		password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] }),
 	});
 
-	public loading = signal(false);
+	public readonly loading = signal(false);
+
+	protected authenticateProvider(credential: Pick<ProviderLoginRequest, 'provider' | 'idToken'>): Promise<void> {
+		return this.run(() => this.auth.loginWithProvider({ ...credential, register: true }));
+	}
 
 	public async submit(): Promise<void> {
 		if (this.form.invalid) return;
 		const { username, email, password } = this.form.getRawValue();
+		await this.run(() => this.auth.register(username, email, password));
+	}
+
+	private async run(action: () => Promise<void>): Promise<void> {
+		if (this.loading()) return;
 		this.loading.set(true);
 		try {
-			await this.auth.register(username, email, password);
+			await action();
 			await this.urlService.getState(this.urlService.current().queryParams['returnUrl'] ?? 'games').navigate();
+		} catch {
+			// BackendService reports the error.
 		} finally {
 			this.loading.set(false);
 		}

@@ -2,6 +2,7 @@ export { ChatComponent } from './chat/chat.component';
 export { GameShellComponent } from './game-shell/game-shell.component';
 export { InviteModalComponent } from './invite-modal/invite-modal.component';
 export { PlayerAvatarComponent } from './player-avatar/player-avatar.component';
+export { ProvidersComponent } from './providers/providers.component';
 export { RefreshableContentComponent } from './refreshable-content/refreshable-content.component';
 export { RoomAccessModalComponent } from './room-access-modal/room-access-modal.component';
 export { Navigator } from './navigator/navigator.component';

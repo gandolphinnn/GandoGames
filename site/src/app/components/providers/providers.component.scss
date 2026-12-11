@@ -1,0 +1,11 @@
+:host {
+	display: block;
+}
+
+:host:empty {
+	display: none;
+}
+
+.provider ion-spinner {
+	width: 100%;
+}

@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { API, AuthResponse, GamePlayer, GuestLoginRequest, LANGUAGES, LoginRequest, PlayerData, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { API, AuthResponse, GamePlayer, GuestLoginRequest, LANGUAGES, LoginRequest, PlayerData, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
@@ -77,8 +77,8 @@ export class UserService {
 	//#endregion Init
 
 	//#region Auth
-	public async loginWithGoogle(idToken: string): Promise<void> {
-		const result = await this.backend.call(API.auth.providerLogin, { body: { idToken, provider: 'google' } });
+	public async loginWithProvider(body: ProviderLoginRequest): Promise<void> {
+		const result = await this.backend.call(API.auth.providerLogin, { body });
 		this.setSession(result);
 	}
 

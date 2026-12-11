@@ -32,10 +32,8 @@
 
 			<div class="auth-divider"><span>{{ 'AUTH.OR' | translate }}</span></div>
 
-			@if (googleClientId) {
-				<div #googleButton></div>
-				@if (googleUnavailable()) { <p role="status">{{ 'AUTH.GOOGLE_UNAVAILABLE' | translate }}</p> }
-			}
+			<gg-providers method="login" [loading]="loading()" [locale]="auth.language()"
+				(credential)="authenticateProvider($event)" />
 			<ion-button fill="outline" expand="block" type="button" [disabled]="loading()" (click)="continueAsGuest()" aria-describedby="guest-notice">
 				{{ 'AUTH.CONTINUE_AS_GUEST' | translate }}
 			</ion-button>

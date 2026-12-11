@@ -31,6 +31,8 @@
 			</form>
 
 			<p class="auth-footer">{{ 'AUTH.ALREADY_HAVE_ACCOUNT' | translate }} <a class="auth-link" routerLink="/login">{{ 'AUTH.LOGIN' | translate }}</a></p>
+			<gg-providers method="register" [loading]="loading()" [locale]="auth.language()"
+				(credential)="authenticateProvider($event)" />
 		</div>
 	</div>
 </ion-content>

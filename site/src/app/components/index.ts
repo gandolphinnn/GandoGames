@@ -1,6 +1,7 @@
 export { ChatComponent } from './chat/chat.component';
 export { GameShellComponent } from './game-shell/game-shell.component';
 export { InviteModalComponent } from './invite-modal/invite-modal.component';
+export { LanguagePickerComponent } from './language-picker/language-picker.component';
 export { PlayerAvatarComponent } from './player-avatar/player-avatar.component';
 export { ProvidersComponent } from './providers/providers.component';
 export { RefreshableContentComponent } from './refreshable-content/refreshable-content.component';

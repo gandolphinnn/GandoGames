@@ -94,12 +94,6 @@ ion-segment {
 	width: 180px;
 }
 
-ion-select {
-	max-width: 180px;
-	--padding-start: #{$s2};
-	--padding-end: #{$s1};
-}
-
 .icon-picker {
 	display: flex;
 	gap: $s2;

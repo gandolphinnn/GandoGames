@@ -1,9 +1,8 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, inject, input, output, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnChanges, OnDestroy, input, output, signal, viewChild } from '@angular/core';
 import { ProviderId, ProviderLoginRequest } from '@gandogames/shared/dto';
 import { TranslatePipe } from '@ngx-translate/core';
 import { environment } from '../../../environments/environment';
 import { loadGoogleIdentity } from './google-identity';
-import { StorageService } from '@gandogames/services';
 import { IonSpinner } from '@ionic/angular';
 
 @Component({
@@ -12,7 +11,7 @@ import { IonSpinner } from '@ionic/angular';
 	styleUrl: './providers.component.scss',
 	templateUrl: './providers.component.html',
 })
-export class ProvidersComponent implements AfterViewInit, OnDestroy {
+export class ProvidersComponent implements AfterViewInit, OnChanges, OnDestroy {
 	public readonly method = input.required<'login' | 'register'>();
 	public readonly loading = input(false);
 	public readonly locale = input('en');
@@ -25,6 +24,11 @@ export class ProvidersComponent implements AfterViewInit, OnDestroy {
 	private readonly googleButton = viewChild<ElementRef<HTMLElement>>('googleButton');
 	private destroyed = false;
 	private buttonObserver?: ResizeObserver;
+	private renderGoogleButton?: () => void;
+
+	public ngOnChanges(): void {
+		this.renderGoogleButton?.();
+	}
 
 	public async ngAfterViewInit(): Promise<void> {
 		const target = this.googleButton()?.nativeElement;
@@ -42,24 +46,27 @@ export class ProvidersComponent implements AfterViewInit, OnDestroy {
 				},
 			});
 			let renderedWidth = 0;
-			const render = () => {
+			let renderedLocale: string | undefined;
+			this.renderGoogleButton = () => {
 				const width = Math.min(400, target.clientWidth);
-				if (!width || width === renderedWidth) return;
+				const locale = this.locale();
+				if (this.destroyed || !width || (width === renderedWidth && locale === renderedLocale)) return;
 				target.replaceChildren();
 				identity.renderButton(target, {
 					theme: 'outline',
 					size: 'large',
 					width,
-					locale: this.locale(),
+					locale,
 					text: this.method() === 'register' ? 'signup_with' : 'signin_with',
 					click_listener: () => {
 						if (!this.destroyed && !this.loading()) this.providerClick.emit('google');
 					},
 				});
 				renderedWidth = width;
+				renderedLocale = locale;
 			};
-			render();
-			this.buttonObserver = new ResizeObserver(render);
+			this.renderGoogleButton();
+			this.buttonObserver = new ResizeObserver(this.renderGoogleButton);
 			this.buttonObserver.observe(target);
 		} catch {
 			if (!this.destroyed) this.googleUnavailable.set(true);

@@ -54,11 +54,7 @@
 							<ion-icon name="language-outline" />
 							<span>{{ 'PROFILE.LANGUAGE' | translate }}</span>
 						</div>
-						<ion-select [value]="p.language" interface="popover" (ionChange)="setLanguage($event.detail.value)">
-							@for (lang of languages; track lang.value) {
-								<ion-select-option [value]="lang.value">{{ lang.text }}</ion-select-option>
-							}
-						</ion-select>
+						<gg-language-picker [language]="p.language" (languageChange)="setLanguage($event)"></gg-language-picker>
 					</div>
 					<div class="setting-row setting-row-stacked">
 						<div class="setting-label">

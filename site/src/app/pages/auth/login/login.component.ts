@@ -6,14 +6,14 @@ import { ProviderLoginRequest } from '@gandogames/shared/dto';
 
 import { IonInput, IonInputPasswordToggle } from '@ionic/angular';
 import { UserService, UrlService } from '@gandogames/services';
-import { ProvidersComponent } from '@gandogames/components';
+import { LanguagePickerComponent, ProvidersComponent } from '@gandogames/components';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 
 
 @Component({
 	selector: 'gg-login',
 	host: { class: 'ion-page' },
-	imports: [BASE_IMPORTS, IonInput, IonInputPasswordToggle, ReactiveFormsModule, RouterLink, ProvidersComponent],
+	imports: [BASE_IMPORTS, IonInput, IonInputPasswordToggle, ReactiveFormsModule, RouterLink, ProvidersComponent, LanguagePickerComponent],
 	templateUrl: './login.component.html',
 	styleUrl: '../auth.scss',
 })

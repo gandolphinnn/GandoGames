@@ -2,18 +2,18 @@ import { Component, computed, inject, signal, Signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { addIcons } from 'ionicons';
 import { contrastOutline, languageOutline, logOutOutline, moonOutline, sunnyOutline, trashOutline } from 'ionicons/icons';
-import { IonCard, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, ViewDidLeave, } from '@ionic/angular';
-import { GamePlayer, IconType, LangCode, LANGUAGES, PLAYER_ICONS, PlayerIcon } from '@gandogames/shared/dto';
+import { IonCard, IonSegment, IonSegmentButton, ViewDidLeave } from '@ionic/angular';
+import { GamePlayer, IconType, LangCode, PLAYER_ICONS, PlayerIcon } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { UserService, ToastService, UrlService } from '@gandogames/services';
-import { PlayerAvatarComponent } from '@gandogames/components';
+import { LanguagePickerComponent, PlayerAvatarComponent } from '@gandogames/components';
 
 @Component({
 	selector: 'gg-profile',
 	host: { class: 'ion-page' },
 	imports: [
 		BASE_IMPORTS,
-		IonCard, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, PlayerAvatarComponent,
+		IonCard, IonSegment, IonSegmentButton, PlayerAvatarComponent, LanguagePickerComponent,
 	],
 	templateUrl: './profile.component.html',
 	styleUrl: './profile.component.scss',
@@ -42,7 +42,6 @@ export class ProfileComponent implements ViewDidLeave {
 	public readonly isDark = this.userService.isDarkTheme;
 
 	public readonly icons: PlayerIcon[] = PLAYER_ICONS.filter(i => !i.reserved);
-	public readonly languages = LANGUAGES;
 
 	/** Leaving the page drops any unsaved preview, restoring the saved settings. */
 	public ionViewDidLeave(): void {

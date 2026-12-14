@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { API, AuthResponse, GamePlayer, GuestLoginRequest, LANGUAGES, LoginRequest, PlayerData, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { API, AuthResponse, GamePlayer, GuestLoginRequest, LangCode, LANGUAGES, LoginRequest, PlayerData, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
@@ -24,7 +24,12 @@ export class UserService {
 
 	public readonly theme = computed(() => this._preview()?.theme ?? this.user()?.player.theme ?? 'dark');
 	public readonly isDarkTheme = computed(() => this.theme() !== 'light');
-	public readonly language = computed(() => this._preview()?.language ?? this.user()?.player.language ?? this.deviceLanguage());
+	private readonly authLanguage = signal(this.storage.getString('authLanguage'));
+
+	public readonly language = computed(() => {
+		const preferred = LANGUAGES.find(option => option.value === this.authLanguage());
+		return this._preview()?.language ?? this.user()?.player.language ?? preferred?.value ?? this.deviceLanguage();
+	});
 	public readonly locale = computed(() => LANGUAGES.find(l => l.value === this.language())?.locale ?? 'en-US');
 
 	/** The player as it looks with the pending preview applied — what the profile UI renders. */
@@ -77,6 +82,11 @@ export class UserService {
 	//#endregion Init
 
 	//#region Auth
+	public setAuthLanguage(language: LangCode): void {
+		this.storage.setString('authLanguage', language);
+		this.authLanguage.set(language);
+	}
+
 	public async loginWithProvider(body: ProviderLoginRequest): Promise<void> {
 		const result = await this.backend.call(API.auth.providerLogin, { body });
 		this.setSession(result);

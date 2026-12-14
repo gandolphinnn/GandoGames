@@ -4,15 +4,16 @@ import { RouterLink } from '@angular/router';
 import { lockClosedOutline, mailOutline, personOutline } from 'ionicons/icons';
 import { ProviderLoginRequest } from '@gandogames/shared/dto';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ProvidersComponent } from '@gandogames/components';
+import { LanguagePickerComponent, ProvidersComponent } from '@gandogames/components';
 import { UserService, UrlService } from '@gandogames/services';
 import { IonButton, IonContent, IonInput, IonInputPasswordToggle, IonIcon } from '@ionic/angular';
+import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 
 
 @Component({
 	selector: 'gg-signup',
 	host: { class: 'ion-page' },
-	imports: [IonButton, IonContent, IonInput, IonInputPasswordToggle, IonIcon, ReactiveFormsModule, RouterLink, TranslatePipe, ProvidersComponent],
+	imports: [BASE_IMPORTS, IonInput, IonInputPasswordToggle, ReactiveFormsModule, RouterLink, ProvidersComponent, LanguagePickerComponent],
 	templateUrl: './signup.component.html',
 	styleUrl: '../auth.scss',
 })

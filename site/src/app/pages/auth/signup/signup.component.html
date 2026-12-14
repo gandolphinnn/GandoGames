@@ -2,10 +2,13 @@
 	<div class="auth-page">
 		<div class="auth-card">
 			<header class="auth-header">
-				<img src="icons/icon-96x96.png" width="48" height="48" alt="" />
-				<span>GandoGames</span>
+				<div class="auth-brand">
+					<img src="icons/icon-96x96.png" width="48" height="48" alt="" />
+					<span>GandoGames</span>
+				</div>
+				<gg-language-picker [language]="auth.language()" (languageChange)="auth.setAuthLanguage($event)" />
 			</header>
-			<h1 class="auth-title">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</h1>
+			<h1 class="auth-title">{{ 'AUTH.WELCOME_IN' | translate }}</h1>
 			<p class="auth-subtitle">{{ 'AUTH.SIGNUP_SUBTITLE' | translate }}</p>
 
 			<form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">

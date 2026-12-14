@@ -32,6 +32,7 @@
 		"PROFILE_FAILED": "Could not save your profile. Check the name and try again.",
 		"GOOGLE_UNAVAILABLE": "Google sign-in is temporarily unavailable.",
 		"WELCOME_BACK": "Welcome back",
+		"WELCOME_IN": "Welcome",
 		"LOGIN_SUBTITLE": "Log in to GandoGames",
 		"EMAIL": "Email",
 		"PASSWORD": "Password",

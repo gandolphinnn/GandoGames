@@ -25,6 +25,17 @@ ion-content {
 
 .auth-header {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: $s2 $s3;
+
+	gg-language-picker {
+		margin-inline-start: auto;
+	}
+}
+
+.auth-brand {
+	display: flex;
 	align-items: center;
 	gap: $s3;
 	font-size: $text-lg;

@@ -1,7 +1,7 @@
 import { PlayerObjectsCtx } from "./playerObjects";
 import { PlayFabServer } from "playfab-sdk";
 import { pfPromise } from "..";
-import { GameState, GameId, RoomData, GAMES_CONFIG } from "@gandogames/shared/dto";
+import { GameState, GameId, RoomData, GAMES_CONFIG, ErrorCode } from "@gandogames/shared/dto";
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
@@ -15,8 +15,8 @@ const HOOKS = {
 		beforeUpsert: (_id, value) => { value.lastUpdate = new Date() }
 	}),
 	//TODO if a PlayFabEntity gets this hook, it should not return a "T | null" but just a "T". Maybe hange it from "hooks" to "constraint"
-	notNullable: <T>(msg?: string): PlayFabEntityHooks<T> => ({
-		afterParse: (value) => { if (value == null) throw new Error(msg) }
+	notNullable: <T>(code: ErrorCode): PlayFabEntityHooks<T> => ({
+		afterParse: (value) => { if (value == null) throw new Error(code) }
 	})
 }
 
@@ -59,46 +59,33 @@ class PlayFabSharedGroupEntity<T> extends PlayFabEntity<T> {
 			return;
 
 		this.hasInit = true;
-		try {
-			await pfPromise<PlayFabServerModels.CreateSharedGroupResult>(
-				cb => PlayFabServer.CreateSharedGroup({ SharedGroupId: this.groupId }, cb),
-			);
-		} catch (err) {
-			console.error(err);
-		}
+		await pfPromise<PlayFabServerModels.CreateSharedGroupResult>(
+			cb => PlayFabServer.CreateSharedGroup({ SharedGroupId: this.groupId }, cb),
+		);
 	}
 
 	public async list(): Promise<Record<string, T>> {
 		await this.init();
 
-		try {
-			const result = await pfPromise<PlayFabServerModels.GetSharedGroupDataResult>(
-				cb => PlayFabServer.GetSharedGroupData({
-					SharedGroupId: this.groupId
-				}, cb),
-			);
+		const result = await pfPromise<PlayFabServerModels.GetSharedGroupDataResult>(
+			cb => PlayFabServer.GetSharedGroupData({
+				SharedGroupId: this.groupId
+			}, cb),
+		);
 
-			return Object.fromEntries(
-				Object.entries(result.Data ?? {})
-					.map(([key, value]) => [key, this.parse(value.Value)] as const)
-					.filter((entry): entry is [string, T] => entry[1] != null)
-			);
-		} catch (err) {
-			console.error(err);
-			throw err;
-		}
+		return Object.fromEntries(
+			Object.entries(result.Data ?? {})
+				.map(([key, value]) => [key, this.parse(value.Value)] as const)
+				.filter((entry): entry is [string, T] => entry[1] != null)
+		);
 	}
 
 	public async get(id: string): Promise<T | null> {
 		await this.init();
-		try {
-			const result = await pfPromise<PlayFabServerModels.GetSharedGroupDataResult>(
-				cb => PlayFabServer.GetSharedGroupData({ SharedGroupId: this.groupId, Keys: [id] }, cb),
-			);
-			return this.parse(result.Data?.[id]?.Value);
-		} catch {
-			return null;
-		}
+		const result = await pfPromise<PlayFabServerModels.GetSharedGroupDataResult>(
+			cb => PlayFabServer.GetSharedGroupData({ SharedGroupId: this.groupId, Keys: [id] }, cb),
+		);
+		return this.parse(result.Data?.[id]?.Value);
 	}
 
 	public async upsert(id: string, value: T): Promise<PlayFabServerModels.UpdateSharedGroupDataResult> {
@@ -135,18 +122,13 @@ class PlayFabPlayerObjectEntity<T> extends PlayFabEntity<T> {
 	}
 
 	public async list(): Promise<Record<string, T>> {
-		try {
-			const result = await this.getObjects();
+		const result = await this.getObjects();
 
-			return Object.fromEntries(
-				Object.entries(result?.Objects ?? {})
-					.map(([key, value]) => [key, this.parse(value.DataObject)] as const)
-					.filter((entry): entry is [string, T] => entry[1] != null)
-			);
-		} catch (err) {
-			console.error(err);
-			throw err;
-		}
+		return Object.fromEntries(
+			Object.entries(result?.Objects ?? {})
+				.map(([key, value]) => [key, this.parse(value.DataObject)] as const)
+				.filter((entry): entry is [string, T] => entry[1] != null)
+		);
 	}
 
 	public async get(id: GameId): Promise<T | null> {
@@ -172,13 +154,13 @@ class PlayFabPlayerObjectEntity<T> extends PlayFabEntity<T> {
 }
 
 export class PlayfabCtx {
-	public static readonly rooms = new PlayFabSharedGroupEntity<RoomData>('ROOMS_INDEX', [HOOKS.lastUpdate(), HOOKS.notNullable('Room not found')]);
+	public static readonly rooms = new PlayFabSharedGroupEntity<RoomData>('ROOMS_INDEX', [HOOKS.lastUpdate(), HOOKS.notNullable(ErrorCode.RoomNotFound)]);
 
 	public static roomGame(gameId: GameId) {
 		const config = GAMES_CONFIG[gameId];
-		if (config.category != 'room')throw new Error(`Game ${gameId} is not a room game`);
+		if (config.category != 'room') throw new Error(ErrorCode.InternalServerError);
 
-		return new PlayFabSharedGroupEntity<GameState>(`${gameId.toUpperCase()}_GAMES_INDEX`, [HOOKS.notNullable('Game not found')]);
+		return new PlayFabSharedGroupEntity<GameState>(`${gameId.toUpperCase()}_GAMES_INDEX`, [HOOKS.notNullable(ErrorCode.GameNotFound)]);
 	}
 
 	public static singlePlayerGame(entityId: string) {

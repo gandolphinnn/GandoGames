@@ -1,3 +1,4 @@
+import { ErrorCode } from '@gandogames/shared/dto';
 import { PlayFab } from 'playfab-sdk';
 
 interface TitleToken { EntityToken: string; TokenExpiration: string }
@@ -42,7 +43,7 @@ export class PlayerObjectsCtx {
 
 	private static async request<T>(path: string, header: string, credential: string | undefined, body: unknown): Promise<T> {
 		const title = PlayFab.settings.titleId;
-		if (!title || !credential) throw new Error('Missing PlayFab server configuration');
+		if (!title || !credential) throw new Error(ErrorCode.InternalServerError);
 		// The SDK exports these transport methods at runtime but omits their declarations.
 		const sdk = PlayFab as typeof PlayFab & {
 			GetServerUrl(): string;

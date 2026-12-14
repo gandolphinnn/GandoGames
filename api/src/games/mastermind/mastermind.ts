@@ -36,7 +36,7 @@ export class MastermindGame extends Game<StoredState> {
 
 	public override action(player: GamePlayer, action: string, data: unknown): StoredState {
 		if (action !== 'guess' || this.state.phase !== 'playing' || this.state.players[0]?.id !== player.id || !this.validGuess(data))
-			throw new Error('Invalid Mastermind move');
+			return this.state;
 		return this.guess(data);
 	}
 

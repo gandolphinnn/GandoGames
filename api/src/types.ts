@@ -1,5 +1,5 @@
 import { InvocationContext, Timer } from '@azure/functions';
-import { AnyEndpoint, ChatMessage, EndpointParams, EndpointRequest, EndpointResponse, Friend, GameId, GameState, Player, RoomData, SignalREventType } from '@gandogames/shared/dto';
+import { AnyEndpoint, ChatMessage, EndpointParams, EndpointRequest, EndpointResponse, ErrorCode, Friend, GameId, GameState, Player, RoomData, SignalREventType } from '@gandogames/shared/dto';
 import { signalROutput } from '.';
 import { Game } from './games';
 
@@ -12,8 +12,8 @@ export type SignalRMessage =
 export class InnerFunctionNotifier {
 	/** The HTTP status code for an error response when no FunctionError is thrown. Default is 500. */
 	errorCode = 500;
-	/** The error message for an error response when no FunctionError is thrown. Default is the caught exception message. */
-	errorMessage?: string;
+	/** The public error code to use if the operation fails. */
+	errorMessage?: ErrorCode;
 
 	/** SignalR messages to broadcast after a successful response. */
 	private signalR: SignalRMessage[] = [];

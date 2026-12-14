@@ -1,5 +1,5 @@
 import { HttpRequest } from '@azure/functions';
-import { AuthResponse, IconType, LangCode, PlayerRole, Player, ProviderId, RegisterRequest, Theme, USERNAME_REGEX } from '@gandogames/shared/dto';
+import { AuthResponse, IconType, LangCode, PlayerRole, Player, ProviderId, RegisterRequest, Theme, USERNAME_REGEX, ErrorCode } from '@gandogames/shared/dto';
 import { PlayFabClient, PlayFabServer } from 'playfab-sdk';
 import { InnerFunctionNotifier } from '../types';
 import { pfPromise } from '..';
@@ -24,44 +24,42 @@ export class Auth {
 	}
 
 	public static async authenticateSession(request: HttpRequest, notifier: InnerFunctionNotifier): Promise<Player> {
-		const header = request.headers.get('authorization');
-		const sessionTicket = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : undefined
-		const { errorCode, errorMessage } = notifier;
-		notifier.errorCode = 401;
-		notifier.errorMessage = 'Session expired';
-		if (!sessionTicket) throw new Error('Missing session ticket');
-		const authResult = await pfPromise<PlayFabServerModels.AuthenticateSessionTicketResult>(
-			cb => PlayFabServer.AuthenticateSessionTicket({ SessionTicket: sessionTicket }, cb),
-		);
-
-		notifier.errorCode = errorCode;
-		notifier.errorMessage = errorMessage;
-
-		const userInfo = authResult.UserInfo!;
-		const id = userInfo!.PlayFabId!;
-		const profileResult = await pfPromise<PlayFabServerModels.GetUserDataResult>(
-			cb => PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb),
-		);
-		const data = profileResult.Data;
-		return {
-			id: id,
-			entityId: userInfo!.TitleInfo!.TitlePlayerAccount!.Id,
-			username: userInfo!.Username,
-			email: userInfo?.PrivateInfo?.Email,
-			providers: userInfo?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId),
-			type: this.isRegistered(userInfo) ? 'user' : 'guest',
-			role: (data?.['role']?.Value as PlayerRole) ?? '',
-			name: userInfo!.TitleInfo?.DisplayName!,
-			icon: (data?.['icon']?.Value as IconType) ?? 'profile',
-			theme: (data?.['theme']?.Value as Theme) ?? 'dark',
-			language: (data?.['language']?.Value as LangCode) ?? 'en',
-		};
+		try {
+			const header = request.headers.get('authorization');
+			const sessionTicket = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : undefined
+			if (!sessionTicket) throw new Error();
+			const authResult = await pfPromise<PlayFabServerModels.AuthenticateSessionTicketResult>(
+				cb => PlayFabServer.AuthenticateSessionTicket({ SessionTicket: sessionTicket }, cb),
+			);
+			
+			const userInfo = authResult.UserInfo!;
+			const id = userInfo!.PlayFabId!;
+			const profileResult = await pfPromise<PlayFabServerModels.GetUserDataResult>(
+				cb => PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb),
+			);
+			const data = profileResult.Data;
+			return {
+				id: id,
+				entityId: userInfo!.TitleInfo!.TitlePlayerAccount!.Id,
+				username: userInfo!.Username,
+				email: userInfo?.PrivateInfo?.Email,
+				providers: userInfo?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId),
+				type: this.isRegistered(userInfo) ? 'user' : 'guest',
+				role: (data?.['role']?.Value as PlayerRole) ?? '',
+				name: userInfo!.TitleInfo?.DisplayName!,
+				icon: (data?.['icon']?.Value as IconType) ?? 'profile',
+				theme: (data?.['theme']?.Value as Theme) ?? 'dark',
+				language: (data?.['language']?.Value as LangCode) ?? 'en',
+			};
+		} catch (error) {
+			throw new Error(ErrorCode.SessionExpired);
+		}
 	}
 
 	public static async register(username: string, email: string, password: string): Promise<AuthResponse> {
-		if (!USERNAME_REGEX.test(username)) throw new Error('Invalid username');
-		if (!email) throw new Error('Invalid email');
-		if (password.length < 6) throw new Error('Password must be at least 6 characters long');
+		if (!USERNAME_REGEX.test(username)) throw new Error(ErrorCode.InvalidName);
+		if (!email) throw new Error(ErrorCode.InvalidEmail);
+		if (password.length < 6) throw new Error(ErrorCode.PasswordTooShort);
 
 		const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(
 			cb => PlayFabClient.RegisterPlayFabUser({

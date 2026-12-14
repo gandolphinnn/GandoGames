@@ -1,5 +1,6 @@
 export * from './auth';
 export * from './endpoints';
+export * from './errors';
 export * from './friends';
 export * from './game';
 export * from './languages';

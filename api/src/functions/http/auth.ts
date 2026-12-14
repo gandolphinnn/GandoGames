@@ -1,23 +1,22 @@
-import { API } from '@gandogames/shared/dto';
+import { API, ErrorCode } from '@gandogames/shared/dto';
 import { Auth, InnerFunction, InnerPublicFunction, registerEndpoint, registerPublicEndpoint } from '../..';
 
 const guestLoginInner: InnerPublicFunction<typeof API.auth.guestLogin> = async (body, notifier) => {
 	notifier.errorCode = 401;
-	notifier.errorMessage = 'Invalid custom ID';
+	notifier.errorMessage = ErrorCode.InvalidCustomId;
 	return await Auth.guestLogin(body.customId);
 };
 
 const loginInner: InnerPublicFunction<typeof API.auth.login> = async (body, notifier) => {
 	notifier.errorCode = 401;
-	notifier.errorMessage = 'Invalid username or password';
+	notifier.errorMessage = ErrorCode.InvalidCredentials;
 	return await Auth.login(body.term, body.password);
 };
 
 const providerLoginInner: InnerPublicFunction<typeof API.auth.providerLogin> = async (body, notifier) => {
 	notifier.errorCode = 401;
-	notifier.errorMessage = 'Invalid provider credential';
 	if (body?.provider !== 'google' || typeof body.idToken !== 'string' || !body.idToken.trim()) {
-		throw new Error('Invalid provider credential');
+		throw new Error(ErrorCode.InvalidProviderCredential);
 	}
 	return body.register === true
 		? Auth.providerRegister(body.idToken, body.provider)
@@ -26,7 +25,7 @@ const providerLoginInner: InnerPublicFunction<typeof API.auth.providerLogin> = a
 
 const registerInner: InnerPublicFunction<typeof API.auth.register> = async (body, notifier) => {
 	notifier.errorCode = 400;
-	notifier.errorMessage = 'Invalid registration data';
+	notifier.errorMessage = ErrorCode.InvalidRegistrationData;
 	return await Auth.register(body.username, body.email, body.password);
 };
 

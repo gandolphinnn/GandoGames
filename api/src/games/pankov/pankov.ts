@@ -49,7 +49,6 @@ export class PankovGame extends Game<PankovGameState> {
 	}
 
 	public override getPublicState(playerId: string): PankovGameState {
-		if (!this.state.players) throw new Error('Game not initialized');
 		const currentPlayer = this.state.players[this.state.currentPlayerIndex];
 		const state: PankovGameState = {
 			...this.state,
@@ -60,7 +59,6 @@ export class PankovGame extends Game<PankovGameState> {
 	}
 
 	public override action(player: GamePlayer, action: string, data: any): PankovGameState {
-		if (!this.state.players) throw new Error('Game not initialized');
 		if (action === 'roll') return this.applyRoll(player.id);
 		if (action === 'declare') return this.applyDeclare(player.id, data?.declaration as RollValue);
 		if (action === 'challenge') return this.applyChallenge(player.id);

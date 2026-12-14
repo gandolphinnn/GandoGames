@@ -1,5 +1,5 @@
 import { PlayFabAdmin, PlayFabClient, PlayFabServer } from 'playfab-sdk';
-import { API, IconType, LANGUAGES, PLAYER_ICONS, LangCode, PlayerData, Theme, USERNAME_REGEX, ProviderId } from '@gandogames/shared/dto';
+import { API, IconType, LANGUAGES, PLAYER_ICONS, LangCode, PlayerData, Theme, USERNAME_REGEX, ProviderId, ErrorCode } from '@gandogames/shared/dto';
 import { Auth, InnerFunction, pfPromise, registerEndpoint } from '../..';
 
 const DEFAULT_PROFILE_DATA: Omit<PlayerData, 'name'> = {
@@ -10,12 +10,12 @@ const DEFAULT_PROFILE_DATA: Omit<PlayerData, 'name'> = {
 
 const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body, _params, notifier, player) => {
 	const data: Record<string, string> = {};
-	if (body.icon && !PLAYER_ICONS.some(icon => icon.id === body.icon && !icon.reserved)) throw new Error('Invalid icon');
-	if (body.language && !LANGUAGES.some(language => language.value === body.language)) throw new Error('Invalid language');
+	if (body.icon && !PLAYER_ICONS.some(icon => icon.id === body.icon && !icon.reserved)) throw new Error(ErrorCode.InvalidIcon);
+	if (body.language && !LANGUAGES.some(language => language.value === body.language)) throw new Error(ErrorCode.InvalidLanguage);
 	const name = body.name?.trim();
 	if (!name || !USERNAME_REGEX.test(name)) {
 		notifier.errorCode = 400;
-		throw new Error('Invalid name');
+		throw new Error(ErrorCode.InvalidName);
 	}
 	if (body.theme) data['theme'] = body.theme;
 	if (body.icon) data['icon'] = body.icon;

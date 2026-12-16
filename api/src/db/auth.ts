@@ -1,6 +1,6 @@
 import { HttpRequest } from '@azure/functions';
-import { AuthResponse, IconType, LangCode, PlayerRole, Player, ProviderId, RegisterRequest, Theme, USERNAME_REGEX, ErrorCode } from '@gandogames/shared/dto';
-import { PlayFabClient, PlayFabServer } from 'playfab-sdk';
+import { AuthResponse, IconType, LangCode, PlayerRole, Player, ProviderId, Theme, USERNAME_REGEX, ErrorCode, GandoError, PlayerType, PlayerData } from '@gandogames/shared/dto';
+import { PlayFabAdmin, PlayFabClient, PlayFabServer } from 'playfab-sdk';
 import { InnerFunctionNotifier } from '../types';
 import { pfPromise } from '..';
 
@@ -17,6 +17,12 @@ export class Auth {
 		GetUserReadOnlyData: false,
 		GetUserVirtualCurrency: false,
 	};
+
+	public static readonly DEF_DATA: Omit<PlayerData, 'name'> = {
+		theme: 'dark',
+		icon: 'profile',
+		language: 'en',
+	}
 
 	/** Returns whether the user is registered or a guest based on their account information */
 	public static isRegistered(info?: PlayFabServerModels.UserAccountInfo): boolean {
@@ -61,87 +67,126 @@ export class Auth {
 		if (!email) throw new Error(ErrorCode.InvalidEmail);
 		if (password.length < 6) throw new Error(ErrorCode.PasswordTooShort);
 
-		const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(
-			cb => PlayFabClient.RegisterPlayFabUser({
-				Username: username,
-				Email: email,
-				Password: password,
-				DisplayName: username,
-				RequireBothUsernameAndEmail: true,
-			}, cb),
-		);
-		return {
-			player: {
-				id: result.PlayFabId!,
-				entityId: result.EntityToken?.Entity!.Id!,
-				username: username,
-				email,
-				providers: [],
-				type: 'user',
-				role: '',
-				name: username,
-				theme: 'dark',
-				icon: 'profile',
-				language: 'en',
-			},
-			sessionTicket: result.SessionTicket!,
+		try {
+			const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(
+				cb => PlayFabClient.RegisterPlayFabUser({
+					Username: username,
+					Email: email,
+					Password: password,
+					DisplayName: username,
+					RequireBothUsernameAndEmail: true,
+				}, cb),
+			);
+			return {
+				player: {
+					id: result.PlayFabId!,
+					entityId: result.EntityToken?.Entity!.Id!,
+					username: username,
+					email,
+					providers: [],
+					type: 'user',
+					role: '',
+					name: username,
+					...this.DEF_DATA,
+				},
+				sessionTicket: result.SessionTicket!,
+			}
+		} catch (err: any) {
+			switch (err.mgs) {
+				case 'Email address not available':
+					throw new GandoError(ErrorCode.EmailTaken, 409, err);
+				case 'The display name entered is not available.':
+					throw new GandoError(ErrorCode.NameTaken, 409, err);
+				case 'Invalid input parameters':
+					throw new GandoError(ErrorCode.InvalidData, 400, err);
+				default:
+					throw new GandoError(ErrorCode.InternalServerError, 500, err);
+			}
 		}
 	}
 
 	public static async guestLogin(customId: string): Promise<AuthResponse> {
-		const result = await pfPromise<PlayFabClientModels.LoginResult>(
-			cb => PlayFabClient.LoginWithCustomID({
-				CustomId: customId,
-				CreateAccount: true,
-				InfoRequestParameters: this.INFO_REQUEST_PARAMS,
-			}, cb),
-		);
+		try {
+			const result = await pfPromise<PlayFabClientModels.LoginResult>(
+				cb => PlayFabClient.LoginWithCustomID({
+					CustomId: customId,
+					CreateAccount: true,
+					InfoRequestParameters: this.INFO_REQUEST_PARAMS,
+				}, cb),
+			);
+	
+			if (result.NewlyCreated) {
+				const displayName = await this.updateDisplayName(result.PlayFabId!, 'guest');
+				result.InfoResultPayload!.PlayerProfile!.DisplayName = displayName;
 
-		if (result.NewlyCreated) {
-			// Add the new guest player to the registry of guest players, so we can clean them up later if they don't convert to a registered account.
-			const registryData = await pfPromise<PlayFabServerModels.GetTitleDataResult>(
-				cb => PlayFabServer.GetTitleInternalData({ Keys: ['guest_player_ids'] }, cb),
-			);
-			const guestIds: string[] = JSON.parse(registryData.Data?.['guest_player_ids'] ?? '[]');
-			guestIds.push(result.PlayFabId!);
-			await pfPromise<PlayFabServerModels.SetTitleDataResult>(
-				cb => PlayFabServer.SetTitleInternalData({ Key: 'guest_player_ids', Value: JSON.stringify(guestIds) }, cb),
-			);
+				// Add the new guest player to the registry of guest players, so we can clean them up later if they don't convert to a registered account.
+				try {
+					const registryData = await pfPromise<PlayFabServerModels.GetTitleDataResult>(
+						cb => PlayFabServer.GetTitleInternalData({ Keys: ['guest_player_ids'] }, cb),
+					);
+					const guestIds: string[] = JSON.parse(registryData.Data?.['guest_player_ids'] ?? '[]');
+					guestIds.push(result.PlayFabId!);
+					await pfPromise<PlayFabServerModels.SetTitleDataResult>(
+						cb => PlayFabServer.SetTitleInternalData({ Key: 'guest_player_ids', Value: JSON.stringify(guestIds) }, cb),
+					);
+				} catch (err) {
+					//? For now, don't block the guest login if the registry update fails.
+					console.error('Error occurred while updating guest player registry:', err);
+				}
+			}
+			return this.toAuthResponse(result);
+		} catch (err) {
+			throw new GandoError(ErrorCode.LoginFailed, 401, err);
 		}
-		return this.toAuthResponse(result);
 	}
 
 	public static async login(term: string, password: string): Promise<AuthResponse> {
-		const result = await pfPromise<PlayFabClientModels.LoginResult>(
-			cb => term.includes('@')
-				? PlayFabClient.LoginWithEmailAddress({ Email: term, Password: password, InfoRequestParameters: this.INFO_REQUEST_PARAMS }, cb)
-				: PlayFabClient.LoginWithPlayFab({ Username: term, Password: password, InfoRequestParameters: this.INFO_REQUEST_PARAMS }, cb),
-		);
-		return this.toAuthResponse(result);
+		try {
+			const result = await pfPromise<PlayFabClientModels.LoginResult>(
+				cb => term.includes('@')
+					? PlayFabClient.LoginWithEmailAddress({ Email: term, Password: password, InfoRequestParameters: this.INFO_REQUEST_PARAMS }, cb)
+					: PlayFabClient.LoginWithPlayFab({ Username: term, Password: password, InfoRequestParameters: this.INFO_REQUEST_PARAMS }, cb),
+			);
+			return this.toAuthResponse(result);
+		} catch (err) {
+			throw new GandoError(ErrorCode.InvalidCredentials, 401)
+		}
 	}
 
 	public static async providerLogin(idToken: string, providerId: ProviderId): Promise<AuthResponse> {
-		const result = await pfPromise<PlayFabClientModels.LoginResult>(
-			cb => PlayFabClient.LoginWithOpenIdConnect({
-				ConnectionId: providerId,
-				IdToken: idToken,
-				CreateAccount: false,
-				InfoRequestParameters: this.INFO_REQUEST_PARAMS,
-			}, cb),
-		);
-		return this.toAuthResponse(result);
+		try {
+			const result = await pfPromise<PlayFabClientModels.LoginResult>(
+				cb => PlayFabClient.LoginWithOpenIdConnect({
+					ConnectionId: providerId,
+					IdToken: idToken,
+					CreateAccount: false,
+					InfoRequestParameters: this.INFO_REQUEST_PARAMS,
+				}, cb),
+			);
+			return this.toAuthResponse(result);
+		} catch (err) {
+			throw new GandoError(ErrorCode.LoginFailed, 401);
+		}
 	}
 
 	public static async providerRegister(idToken: string, providerId: ProviderId): Promise<AuthResponse> {
-		const result = await pfPromise<PlayFabClientModels.LoginResult>(
-			cb => PlayFabClient.LoginWithOpenIdConnect({
-				ConnectionId: providerId,
-				IdToken: idToken,
-				CreateAccount: true,
-				InfoRequestParameters: this.INFO_REQUEST_PARAMS,
-			}, cb),
-		);
-		return this.toAuthResponse(result);
+		try {
+			const result = await pfPromise<PlayFabClientModels.LoginResult>(
+				cb => PlayFabClient.LoginWithOpenIdConnect({
+					ConnectionId: providerId,
+					IdToken: idToken,
+					CreateAccount: true,
+					InfoRequestParameters: this.INFO_REQUEST_PARAMS,
+				}, cb),
+			);
+			if (result.NewlyCreated) {
+				const displayName = await this.updateDisplayName(result.PlayFabId!, 'user');
+				result.InfoResultPayload!.PlayerProfile!.DisplayName = displayName;
+			}
+			return this.toAuthResponse(result);
+		} catch (err) {
+			throw new GandoError(ErrorCode.InvalidProviderCredential, 400, err);
+		}
 	}
 
 	private static toAuthResponse(result: PlayFabClientModels.LoginResult): AuthResponse {
@@ -158,11 +203,27 @@ export class Auth {
 				type: this.isRegistered(info) ? 'user' : 'guest',
 				role: (userData?.['role']?.Value as PlayerRole) ?? '',
 				name: payload?.PlayerProfile?.DisplayName!,
-				theme: (userData?.['theme']?.Value as Theme) ?? 'dark',
-				icon: (userData?.['icon']?.Value as IconType) ?? 'profile',
-				language: (userData?.['language']?.Value as LangCode) ?? 'en',
+				theme: (userData?.['theme']?.Value as Theme) ?? this.DEF_DATA.theme,
+				icon: (userData?.['icon']?.Value as IconType) ?? this.DEF_DATA.icon,
+				language: (userData?.['language']?.Value as LangCode) ?? this.DEF_DATA.language,
 			},
 			sessionTicket: result.SessionTicket!,
 		};
 	}
+
+	private static async updateDisplayName(playFabId: string, type: PlayerType) {
+		let hash = 0;
+		for (let i = 0; i < playFabId.length; i++) {
+			hash = (hash * 31 + playFabId.charCodeAt(i)) % 1_000_000;
+		}
+		const displayName = type.toUpperCase() + String(hash).padStart(6, '0');
+		try {
+			await pfPromise(cb =>
+				PlayFabAdmin.UpdateUserTitleDisplayName({ PlayFabId: playFabId!, DisplayName: displayName }, cb),
+			);
+		} catch (err) {
+			console.error('DisplayName update failed', err);
+		}
+		return displayName;
+	};
 }

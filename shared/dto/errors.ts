@@ -2,20 +2,22 @@ export enum ErrorCode {
 	AlreadyInRoom = 'AlreadyInRoom',
 	BotsNotSupported = 'BotsNotSupported',
 	CannotKickSelf = 'CannotKickSelf',
+	EmailTaken = 'EmailTaken',
 	GameNotFound = 'GameNotFound',
 	GameStarted = 'GameStarted',
 	InternalServerError = 'InternalServerError',
 	InvalidCredentials = 'InvalidCredentials',
-	InvalidCustomId = 'InvalidCustomId',
 	InvalidEmail = 'InvalidEmail',
 	InvalidIcon = 'InvalidIcon',
 	InvalidLanguage = 'IncodevalidLanguage',
 	InvalidName = 'InvalidName',
+	InvalidData = 'InvalidParameters',
 	InvalidProviderCredential = 'InvalidProviderCredential',
-	InvalidRegistrationData = 'InvalidRegistrationData',
+	LoginFailed = 'LoginFailed',
 	MaxPlayersExceeded = 'MaxPlayersExceeded',
 	MessageEmpty = 'MessageEmpty',
 	MessageTooLong = 'MessageTooLong',
+	NameTaken = 'NameTaken',
 	NoActiveGame = 'NoActiveGame',
 	NotEnoughPlayers = 'NotEnoughPlayers',
 	NotImplemented = 'NotImplemented',
@@ -30,4 +32,15 @@ export enum ErrorCode {
 	RoomNotFound = 'RoomNotFound',
 	SessionExpired = 'SessionExpired',
 	Unauthorized = 'Unauthorized',
+}
+
+export class GandoError extends Error {
+	public readonly code: ErrorCode;
+	public readonly httpStatus: number = 500;
+
+	constructor(code: ErrorCode, httpStatus = 500, cause?: unknown) {
+		super(code, { cause });
+		this.code = code;
+		this.httpStatus = httpStatus;
+	}
 }

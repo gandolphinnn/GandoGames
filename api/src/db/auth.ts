@@ -251,12 +251,13 @@ export class Auth {
 	};
 
 	private static credentialErrorHandler(err: unknown): GandoError {
-		switch (err instanceof Error ? err.message : undefined) {
-			case 'Email address not available':
+		const pfErr = err as PlayFabModule.IPlayFabError;
+		switch (pfErr.errorCode) {
+			case 1005: case 1006:
 				return new GandoError(ErrorCode.EmailTaken, 409, err);
-			case 'The display name entered is not available.':
+			case 1007: case 1009:
 				return new GandoError(ErrorCode.NameTaken, 409, err);
-			case 'Invalid input parameters':
+			case 1000:
 				return new GandoError(ErrorCode.InvalidData, 400, err);
 			default:
 				return new GandoError(ErrorCode.InternalServerError, 500, err);

@@ -59,9 +59,11 @@ class PlayFabSharedGroupEntity<T> extends PlayFabEntity<T> {
 			return;
 
 		this.hasInit = true;
-		await pfPromise<PlayFabServerModels.CreateSharedGroupResult>(
-			cb => PlayFabServer.CreateSharedGroup({ SharedGroupId: this.groupId }, cb),
-		);
+		try {
+			await pfPromise<PlayFabServerModels.CreateSharedGroupResult>(
+				cb => PlayFabServer.CreateSharedGroup({ SharedGroupId: this.groupId }, cb),
+			);
+		} catch {}
 	}
 
 	public async list(): Promise<Record<string, T>> {

@@ -156,9 +156,9 @@ export function pfPromise<T extends PlayFabModule.IPlayFabResultCommon>(
 	call: (cb: PlayFabModule.ApiCallback<T>) => void,
 ): Promise<T> {
 	return new Promise((resolve, reject) => {
-		call((error, result) => {
+		call((error: PlayFabModule.IPlayFabError, result) => {
 			if (result !== null) resolve(result.data);
-			else reject(new Error(error?.errorMessage ?? 'PlayFab error'));
+			else reject(error);
 		});
 	});
 }

@@ -1,22 +1,27 @@
 import { test, expect, Page } from '@playwright/test';
+import type { AuthResponse, RoomData } from '../../shared/dto';
 
-const MOCK_AUTH = {
+const MOCK_AUTH: AuthResponse = {
 	sessionTicket: 'e2e-session-ticket',
-	player: { id: 'e2e-player', name: 'E2EPlayer', icon: 'profile', theme: 'dark', language: 'en', type: 'guest' },
+	player: {
+		id: 'e2e-player', entityId: 'e2e-entity', name: 'E2EPlayer',
+		icon: 'profile', theme: 'dark', language: 'en', type: 'guest', role: '',
+	},
 };
 
-const MOCK_ROOM = {
-	id: 'room-abc',
+const MOCK_ROOM: RoomData = {
+	id: 'ROOM01',
 	hostId: 'e2e-player',
-	game: 'pankov',
-	players: [{ id: 'e2e-player', name: 'E2EPlayer', icon: 'profile', theme: 'dark', language: 'en' }],
+	gameId: 'pankov',
+	access: 'public',
+	players: [MOCK_AUTH.player],
 	kickedPlayers: [],
 	phase: 'waiting',
 	chat: [],
-	lastUpdate: new Date().toISOString(),
+	lastUpdate: new Date(),
 };
 
-async function loginAs(page: Page, rooms: object[] = []): Promise<void> {
+async function loginAs(page: Page, rooms: RoomData[] = []): Promise<void> {
 	// Seed the session ticket so UserService.init() restores the session via auth/check.
 	await page.addInitScript((ticket: string) => {
 		localStorage.setItem('gg_session_ticket', ticket);
@@ -26,63 +31,62 @@ async function loginAs(page: Page, rooms: object[] = []): Promise<void> {
 	await page.route('**/api/auth/check', route => route.fulfill({ json: MOCK_AUTH.player }));
 	// GET rooms (the list endpoint).
 	await page.route('**/api/rooms', route => route.fulfill({ json: rooms }));
+	await page.route('**/api/friends', route => route.fulfill({ json: { friends: [], incoming: [], outgoing: [] } }));
 	await page.route('**/api/signalr/negotiate**', route =>
 		route.fulfill({ json: { url: '', accessToken: '' } }),
 	);
 }
 
-test.describe('Room list (/play)', () => {
+test.describe('Room list (/rooms/list)', () => {
 	test('loads and displays the rooms list page after login', async ({ page }) => {
-		await loginAs(page, []);
-		await page.goto('/play');
-		// Page should not redirect to login
-		await expect(page).toHaveURL(/\/play/, { timeout: 10_000 });
+		await loginAs(page);
+		await page.goto('/rooms/list');
+		await expect(page).toHaveURL('/rooms/list');
+		await expect(page.locator('gg-room-list')).toBeVisible();
 	});
 
-	test('calls GET /rooms on page load', async ({ page }) => {
-		let listCalled = false;
-		await loginAs(page, [MOCK_ROOM]);
-		await page.route('**/api/rooms', route => {
-			listCalled = true;
-			return route.fulfill({ json: [MOCK_ROOM] });
-		});
-		await page.goto('/play');
-		await page.waitForTimeout(1_000);
-		expect(listCalled).toBe(true);
+	test('loads public rooms with GET /rooms and displays them', async ({ page }) => {
+		const host = { ...MOCK_AUTH.player, id: 'other-player', entityId: 'other-entity', name: 'Other host' };
+		await loginAs(page, [{ ...MOCK_ROOM, hostId: host.id, players: [host] }]);
+
+		const response = page.waitForResponse(response =>
+			new URL(response.url()).pathname === '/api/rooms' && response.request().method() === 'GET',
+		);
+		await page.goto('/rooms/list');
+		expect((await response).ok()).toBe(true);
+		await expect(page.locator('gg-room-list .room-card').filter({ hasText: 'Other host' })).toBeVisible();
 	});
 
-	test('shows no rooms when the list is empty', async ({ page }) => {
-		await loginAs(page, []);
-		await page.goto('/play');
-		// No room cards should be visible
-		await expect(page.locator('gg-room-list')).toBeVisible({ timeout: 5_000 }).catch(() => {});
+	test('shows the empty state when there are no open rooms', async ({ page }) => {
+		await loginAs(page);
+		await page.goto('/rooms/list');
+		const list = page.locator('gg-room-list');
+		await expect(list.getByText('No open rooms to join')).toBeVisible();
+		await expect(list.locator('.room-card')).toHaveCount(0);
 	});
 });
 
 test.describe('Room creation', () => {
-	test('POST /rooms is called when create button is clicked', async ({ page }) => {
-		let createCalled = false;
-		await loginAs(page, []);
-		// List and create share the /rooms route; the HTTP method tells them apart.
+	test('creates the selected game and opens its lobby', async ({ page }) => {
+		await loginAs(page);
 		await page.route('**/api/rooms', route => {
-			if (route.request().method() === 'POST') {
-				createCalled = true;
-				return route.fulfill({ json: MOCK_ROOM });
-			}
-			return route.fulfill({ json: [] });
+			if (route.request().method() === 'POST') return route.fulfill({ json: MOCK_ROOM });
+			return route.fallback();
 		});
-		// Room detail also fetches the room and its game state (a QUERY read).
-		await page.route(`**/api/rooms/${MOCK_ROOM.id}`, route => route.fulfill({ json: MOCK_ROOM }));
+		await page.route('**/api/rooms/' + MOCK_ROOM.id, route => route.fulfill({ json: MOCK_ROOM }));
 		await page.route('**/api/rooms/*/game/state', route => route.fulfill({ json: null }));
 
-		await page.goto('/play');
-		// Look for a create / new room button
-		const createBtn = page.getByRole('button', { name: /create|new room/i });
-		if (await createBtn.isVisible({ timeout: 3_000 }).catch(() => false)) {
-			await createBtn.click();
-			await page.waitForTimeout(500);
-			expect(createCalled).toBe(true);
-		}
+		await page.goto('/rooms/list');
+		await page.getByRole('button', { name: /new room/i }).click();
+		await expect(page).toHaveURL('/rooms/new');
+		await page.getByRole('button', { name: /^Pankov/ }).click();
+
+		const [request] = await Promise.all([
+			page.waitForRequest(request => new URL(request.url()).pathname === '/api/rooms' && request.method() === 'POST'),
+			page.getByRole('button', { name: 'Create Room', exact: true }).click(),
+		]);
+		expect(request.postDataJSON()).toEqual({ game: 'pankov' });
+		await expect(page).toHaveURL('/room/' + MOCK_ROOM.id);
 	});
 });
 

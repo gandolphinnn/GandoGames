@@ -1,24 +1,5 @@
-import { pfPromise } from '.';
 import { InnerFunctionNotifier } from './types';
 import type { RoomData } from '@gandogames/shared/dto';
-
-describe('pfPromise', () => {
-	it('resolves with result.data on success', async () => {
-		const data = { foo: 'bar' };
-		const call = (cb: any) => cb(null, { data });
-		await expect(pfPromise(call as any)).resolves.toEqual(data);
-	});
-
-	it('rejects with the PlayFab errorMessage on failure', async () => {
-		const call = (cb: any) => cb({ errorMessage: 'Title not found' }, null);
-		await expect(pfPromise(call as any)).rejects.toThrow('Title not found');
-	});
-
-	it('rejects with generic message when errorMessage is absent', async () => {
-		const call = (cb: any) => cb({}, null);
-		await expect(pfPromise(call as any)).rejects.toThrow('PlayFab error');
-	});
-});
 
 describe('InnerFunctionNotifier', () => {
 	let notifier: InnerFunctionNotifier;

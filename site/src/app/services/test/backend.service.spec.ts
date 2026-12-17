@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { API } from '@gandogames/shared/dto';
+import { API, LoginRequest } from '@gandogames/shared/dto';
 import { BackendService } from '../backend.service';
 import { StorageService } from '../storage.service';
 import { ToastService } from '../toast.service';
@@ -47,7 +47,7 @@ describe('BackendService', () => {
 		});
 
 		it('sends the typed body on body-carrying methods', async () => {
-			const body = { email: 'alice@example.com', password: 'pw' };
+			const body: LoginRequest = { term: 'alice@example.com', password: 'pw' };
 			const promise = service.call(API.auth.login, { body });
 
 			const req = httpMock.expectOne(`${API_BASE}/auth/login`);

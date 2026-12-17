@@ -12,6 +12,7 @@ async function mockApiDefaults(page: Page): Promise<void> {
 	await page.route('**/api/auth/login', route => route.fulfill({ json: MOCK_AUTH }));
 	// GET rooms (the list endpoint).
 	await page.route('**/api/rooms', route => route.fulfill({ json: [] }));
+	await page.route('**/api/friends', route => route.fulfill({ json: { friends: [], incoming: [], outgoing: [] } }));
 	// SignalR negotiate returns empty — prevents connection attempts in tests.
 	await page.route('**/api/signalr/negotiate**', route =>
 		route.fulfill({ json: { url: '', accessToken: '' } }),

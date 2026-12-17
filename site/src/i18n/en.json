@@ -27,6 +27,7 @@
 		"LOGIN": "Log in"
 	},
 	"AUTH": {
+		"LOGIN_TERM": "Username or email",
 		"PROFILE_TITLE": "How should other players see you?",
 		"GUEST_NOTICE": "Guest accounts have limited features and your profile may be deleted.",
 		"PROFILE_FAILED": "Could not save your profile. Check the name and try again.",
@@ -50,6 +51,8 @@
 		"ALREADY_HAVE_ACCOUNT": "Already have an account?",
 		"ERRORS": {
 			"EMAIL_REQUIRED": "Email is required",
+			"LOGIN_TERM_REQUIRED": "Enter your username or email",
+			"LOGIN_USERNAME_LENGTH": "Username must be 4–20 characters",
 			"EMAIL_INVALID": "Enter a valid email",
 			"PASSWORD_REQUIRED": "Password is required",
 			"PASSWORD_MIN_LENGTH": "At least 6 characters",

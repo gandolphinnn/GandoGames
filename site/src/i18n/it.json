@@ -27,6 +27,7 @@
 		"LOGIN": "Accedi"
 	},
 	"AUTH": {
+		"LOGIN_TERM": "Nome utente o email",
 		"PROFILE_TITLE": "Come vuoi apparire agli altri giocatori?",
 		"GUEST_NOTICE": "Come ospite puoi usare solo alcune funzioni. Il tuo profilo potrebbe essere eliminato.",
 		"PROFILE_FAILED": "Salvataggio non riuscito. Controlla il nome e riprova.",
@@ -50,6 +51,8 @@
 		"ALREADY_HAVE_ACCOUNT": "Hai già un account?",
 		"ERRORS": {
 			"EMAIL_REQUIRED": "L'email è obbligatoria",
+			"LOGIN_TERM_REQUIRED": "Inserisci il nome utente o l’email",
+			"LOGIN_USERNAME_LENGTH": "Il nome utente deve avere da 4 a 20 caratteri",
 			"EMAIL_INVALID": "Inserisci un'email valida",
 			"PASSWORD_REQUIRED": "La password è obbligatoria",
 			"PASSWORD_MIN_LENGTH": "Almeno 6 caratteri",

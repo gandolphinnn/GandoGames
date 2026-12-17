@@ -106,8 +106,11 @@
 									</div>
 									<div class="profile-field">
 										<label for="profile-password">{{ 'AUTH.PASSWORD' | translate }}</label>
-										<input id="profile-password" type="password" formControlName="password" autocomplete="new-password"
-											aria-describedby="profile-password-rule" />
+										<ion-input id="profile-password" fill="outline" type="password" formControlName="password" autocomplete="new-password"
+											[attr.aria-label]="'AUTH.PASSWORD' | translate" [placeholder]="'AUTH.PASSWORD' | translate">
+											<ion-icon slot="start" name="lock-closed-outline" aria-hidden="true" />
+											<ion-input-password-toggle slot="end" />
+										</ion-input>
 										<small id="profile-password-rule" [class.field-error]="credentialsForm.controls.password.touched && credentialsForm.controls.password.invalid">
 											{{ 'PROFILE.PASSWORD_RULE' | translate }}
 										</small>

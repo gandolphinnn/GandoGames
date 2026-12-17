@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { lockClosedOutline, mailOutline, personOutline } from 'ionicons/icons';
 import { ProviderLoginRequest } from '@gandogames/shared/dto';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguagePickerComponent, ProvidersComponent } from '@gandogames/components';
@@ -20,10 +19,6 @@ import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 export class SignupComponent {
 	protected readonly auth = inject(UserService);
 	private readonly urlService = inject(UrlService);
-
-	protected readonly lockClosedOutline = lockClosedOutline;
-	protected readonly mailOutline = mailOutline;
-	protected readonly personOutline = personOutline;
 
 	public readonly form = new FormGroup({
 		username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),

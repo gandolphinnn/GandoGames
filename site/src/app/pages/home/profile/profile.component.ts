@@ -1,9 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { addIcons } from 'ionicons';
-import { logOutOutline, moonOutline, sunnyOutline, trashOutline } from 'ionicons/icons';
 import { TranslateService } from '@ngx-translate/core';
-import { IonCard, IonSegment, IonSegmentButton, ViewDidLeave } from '@ionic/angular';
+import { IonCard, IonInput, IonInputPasswordToggle, IonSegment, IonSegmentButton, ViewDidLeave } from '@ionic/angular';
 import { DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, GamePlayer, IconType, LangCode, PLAYER_ICONS, PlayerIcon, ProviderAddRequest, USERNAME_REGEX } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { UserService, ToastService, UrlService } from '@gandogames/services';
@@ -14,7 +13,7 @@ import { LanguagePickerComponent, PlayerAvatarComponent, ProvidersComponent } fr
 	host: { class: 'ion-page' },
 	imports: [
 		BASE_IMPORTS,
-		IonCard, IonSegment, IonSegmentButton, PlayerAvatarComponent, LanguagePickerComponent, ProvidersComponent, ReactiveFormsModule,
+		IonCard, IonInput,IonInputPasswordToggle, IonSegment, IonSegmentButton, PlayerAvatarComponent, LanguagePickerComponent, ProvidersComponent, ReactiveFormsModule,
 	],
 	templateUrl: './profile.component.html',
 	styleUrl: './profile.component.scss',
@@ -51,10 +50,6 @@ export class ProfileComponent implements ViewDidLeave {
 	public readonly isDark = this.userService.isDarkTheme;
 
 	public readonly icons: PlayerIcon[] = PLAYER_ICONS.filter(i => !i.reserved);
-
-	constructor() {
-		addIcons({ logOutOutline, moonOutline, sunnyOutline, trashOutline });
-	}
 
 	/** Leaving the page drops any unsaved preview, restoring the saved settings. */
 	public ionViewDidLeave(): void {

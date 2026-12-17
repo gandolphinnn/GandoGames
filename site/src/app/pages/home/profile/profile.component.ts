@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { IonCard, IonSegment, IonSegmentButton, ViewDidLeave } from '@ionic/angular';
-import { DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, GamePlayer, IconType, LangCode, PLAYER_ICONS, PlayerIcon, ProviderAddRequest, RegisterRequest } from '@gandogames/shared/dto';
+import { DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, GamePlayer, IconType, LangCode, PLAYER_ICONS, PlayerData, PlayerIcon, ProviderAddRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { UserService, ToastService, UrlService } from '@gandogames/services';
 import { CredentialsFormComponent, LanguagePickerComponent, PlayerAvatarComponent, ProvidersComponent } from '@gandogames/components';
@@ -16,64 +16,101 @@ import { CredentialsFormComponent, LanguagePickerComponent, PlayerAvatarComponen
 	templateUrl: './profile.component.html',
 	styleUrl: './profile.component.scss',
 })
-export class ProfileComponent implements ViewDidLeave {
-	private readonly userService = inject(UserService);
+export class ProfileComponent implements ViewDidLeave, OnDestroy {
+	private readonly user = inject(UserService);
 	private readonly urlService = inject(UrlService);
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
 
-	/** The player with the pending preview applied — everything on this page renders from it. */
-	public readonly player = this.userService.previewedPlayer;
-	protected readonly draftName = signal<string | null>(null);
-	protected readonly changedName = computed(() => {
-		const name = this.draftName()?.trim();
-		return name === this.player()?.name ? undefined : name;
+	private readonly draft = signal<Partial<PlayerData> | null>(null);
+	public readonly player = computed(() => {
+		const saved = this.user.player();
+		return saved ? { ...saved, ...this.draft() } : null;
 	});
+
+	private readonly pendingProfileData = computed(() => {
+		const player = this.user.player();
+		const preview = this.draft();
+		if (!player || !preview) return null;
+
+		const changes = { ...preview };
+		if (changes.name !== undefined) changes.name = changes.name.trim();
+		for (const key of Object.keys(changes) as (keyof PlayerData)[]) {
+			if (changes[key] === player[key]) delete changes[key];
+		}
+		return Object.keys(changes).length ? changes : null;
+	});
+
+	public readonly hasPendingChanges = computed(() => this.pendingProfileData() !== null);
 	protected readonly invalidName = computed(() => {
-		const name = this.changedName();
-		return name !== undefined && (name.length < DISPLAY_NAME_MIN_LENGTH || name.length > DISPLAY_NAME_MAX_LENGTH);
+		const name = this.player()?.name?.trim();
+		return name !== undefined && name !== this.user.player()?.name
+			&& (name.length < DISPLAY_NAME_MIN_LENGTH || name.length > DISPLAY_NAME_MAX_LENGTH);
 	});
-	public readonly hasPendingChanges = computed(() => this.userService.hasPendingChanges() || this.changedName() !== undefined);
 	public readonly saving = signal(false);
 	public readonly deleting = signal(false);
 	protected readonly linking = signal(false);
 	protected readonly busy = computed(() => this.saving() || this.linking() || this.deleting());
-	protected readonly language = this.userService.language;
+	protected readonly language = this.user.language;
 	protected readonly maxDisplayNameLength = DISPLAY_NAME_MAX_LENGTH;
 	private readonly credentialsForm = viewChild(CredentialsFormComponent);
-	public readonly isDark = this.userService.isDarkTheme;
+	public readonly theme = this.user.theme;
 
 	public readonly icons: PlayerIcon[] = PLAYER_ICONS.filter(i => !i.reserved);
 
 	/** Leaving the page drops any unsaved preview, restoring the saved settings. */
 	public ionViewDidLeave(): void {
-		this.draftName.set(null);
 		this.credentialsForm()?.reset();
-		this.userService.discardPreview();
+		this.discardPreview();
+	}
+
+	public ngOnDestroy(): void {
+		this.discardPreview();
+	}
+
+	private discardPreview(): void {
+		if (!this.draft()) return;
+		this.draft.set(null);
+		this.user.setAppearancePreview(null);
 	}
 
 	public withIcon(player: GamePlayer, icon: IconType): GamePlayer {
 		return { ...player, icon };
 	}
 
+	protected setDisplayName(name: string): void {
+		this.updatePreview({ name });
+	}
+
 	public setTheme(theme: string | number): void {
-		this.userService.previewProfileData({ theme: theme as 'light' | 'dark' });
+		this.updatePreview({ theme: theme as Theme });
 	}
 
 	public setIcon(iconId: IconType): void {
-		this.userService.previewProfileData({ icon: iconId });
+		this.updatePreview({ icon: iconId });
 	}
 
 	public setLanguage(lang: LangCode): void {
-		this.userService.previewProfileData({ language: lang });
+		this.updatePreview({ language: lang });
+	}
+
+	private updatePreview(data: Partial<PlayerData>): void {
+		const draft = { ...this.draft(), ...data };
+		this.draft.set(draft);
+		if (data.theme !== undefined || data.language !== undefined) {
+			this.user.setAppearancePreview({ theme: draft.theme, language: draft.language });
+		}
 	}
 
 	public async save(): Promise<void> {
-		if (!this.hasPendingChanges() || this.invalidName() || this.busy()) return;
+		const changes = this.pendingProfileData();
+		if (!changes || this.invalidName() || this.busy()) return;
+		const draft = this.draft();
 		this.saving.set(true);
 		try {
-			await this.userService.saveProfile(this.changedName());
-			this.draftName.set(null);
+			const saved = await this.user.updateProfile(changes);
+			if (!saved || this.draft() !== draft) return;
+			this.discardPreview();
 			this.toast.success(this.translate.instant('PROFILE.SAVED') as string);
 		} catch {
 			// BackendService has already displayed the error.
@@ -90,7 +127,7 @@ export class ProfileComponent implements ViewDidLeave {
 		if (this.busy()) return;
 		this.linking.set(true);
 		try {
-			await this.userService.addLoginMethod(body);
+			await this.user.addLoginMethod(body);
 			this.credentialsForm()?.reset();
 			this.toast.success(this.translate.instant('PROFILE.METHOD_ADDED') as string);
 		} catch {
@@ -105,7 +142,7 @@ export class ProfileComponent implements ViewDidLeave {
 		const msg = this.translate.instant('PROFILE.LOGOUT_CONFIRM') as string;
 		const confirmed = await this.toast.yesNo(msg).result;
 		if (!confirmed || this.busy()) return;
-		this.userService.logout();
+		this.user.logout();
 		void this.urlService.buildState('login').navigate();
 	}
 
@@ -116,7 +153,7 @@ export class ProfileComponent implements ViewDidLeave {
 		if (!confirmed || this.busy()) return;
 		this.deleting.set(true);
 		try {
-			await this.userService.deleteAccount();
+			await this.user.deleteAccount();
 			await this.urlService.buildState('login').navigate();
 		} catch {
 			// BackendService has already displayed the error.

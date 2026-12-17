@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { API, AuthResponse, GuestLoginRequest, LangCode, LANGUAGES, LoginRequest, Player, PlayerData, ProviderAddRequest, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { API, AuthResponse, GuestLoginRequest, LangCode, LANGUAGES, LoginRequest, Player, PlayerData, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
@@ -9,45 +9,24 @@ export class UserService {
 	private readonly storage = inject(StorageService);
 	private readonly translate = inject(TranslateService);
 
-	private readonly _user = signal<AuthResponse | null>(null);
-	public readonly user = this._user.asReadonly();
-	public readonly isLoggedIn = computed(() => this._user() !== null);
-	public readonly role = computed(() => this.user()?.player.role ?? '');
+	private readonly _player = signal<Player | null>(null);
+	public readonly player = this._player.asReadonly();
+	public readonly id = computed(() => this.player()?.id ?? '');
+	public readonly isLoggedIn = computed(() => this.player() !== null);
+	public readonly isGuest = computed(() => this.player()?.type == 'guest');
+	public readonly role = computed(() => this.player()?.role ?? '');
 	public readonly isAdmin = computed(() => this.role() === 'admin');
 
-	/**
-	 * Uncommitted profile changes (theme/language/icon), applied app-wide as a live
-	 * preview through the theme/language effects. Persisted only by `saveProfile()`;
-	 * `discardPreview()` reverts everything to the saved profile.
-	 */
-	private readonly _preview = signal<Partial<PlayerData> | null>(null);
+	private readonly appearancePreview = signal<Partial<Pick<PlayerData, 'theme' | 'language'>> | null>(null);
 
-	public readonly theme = computed(() => this._preview()?.theme ?? this.user()?.player.theme ?? 'dark');
-	public readonly isDarkTheme = computed(() => this.theme() !== 'light');
+	public readonly theme = computed(() => this.appearancePreview()?.theme ?? this.player()?.theme ?? 'dark');
 	private readonly authLanguage = signal(this.storage.getString('authLanguage'));
 
 	public readonly language = computed(() => {
 		const preferred = LANGUAGES.find(option => option.value === this.authLanguage());
-		return this._preview()?.language ?? this.user()?.player.language ?? preferred?.value ?? this.deviceLanguage();
+		return this.appearancePreview()?.language ?? this.player()?.language ?? preferred?.value ?? this.deviceLanguage();
 	});
 	public readonly locale = computed(() => LANGUAGES.find(l => l.value === this.language())?.locale ?? 'en-US');
-
-	/** The player as it looks with the pending preview applied — what the profile UI renders. */
-	public readonly previewedPlayer = computed<Player | null>(() => {
-		const user = this.user();
-		if (!user) return null;
-		const preview = this._preview();
-		return preview ? { ...user.player, ...preview } : user.player;
-	});
-
-	/** True when the preview differs from the saved profile — enables the Save button. */
-	public readonly hasPendingChanges = computed(() => {
-		const user = this.user();
-		const preview = this._preview();
-		if (!user || !preview) return false;
-		return (Object.entries(preview) as [keyof PlayerData, PlayerData[keyof PlayerData]][])
-			.some(([key, value]) => user.player[key] !== value);
-	});
 
 	//#region Init
 	constructor() {
@@ -118,62 +97,50 @@ export class UserService {
 	}
 
 	public logout(): void {
-		this._user.set(null);
-		this._preview.set(null);
+		this._player.set(null);
+		this.appearancePreview.set(null);
 		this.storage.remove('sessionTicket');
 	}
 	//#endregion Auth
 
-	//#region Profile preview
-	/** Stage profile changes as a live preview; nothing is sent to the API until `saveProfile()`. */
-	public previewProfileData(data: Partial<PlayerData>): void {
-		if (!this._user()) return;
-		this._preview.update(preview => ({ ...preview, ...data }));
+	/** Applies the profile page's optional appearance overrides to the whole site. */
+	public setAppearancePreview(appearance: Partial<Pick<PlayerData, 'theme' | 'language'>> | null): void {
+		this.appearancePreview.set(appearance);
 	}
 
-	/** Drop the pending preview, reverting theme/language/icon to the saved profile. */
-	public discardPreview(): void {
-		this._preview.set(null);
-	}
+	public async updateProfile(body: Partial<PlayerData>): Promise<boolean> {
+		const player = this.player();
+		if (!player) return false;
 
-	/** Persist the pending preview in a single API call. On failure the preview is kept, so it can be retried. */
-	public async saveProfile(displayName?: string): Promise<void> {
-		const user = this._user();
-		const preview = this._preview();
-		if (!user || (!preview && !displayName)) return;
-		const request: Partial<PlayerData> = { ...preview };
-		if (displayName) request.name = displayName;
-		const result = await this.backend.call(API.profile.update, { body: request });
-		const current = this._user();
-		if (current?.sessionTicket !== user.sessionTicket) return;
-		this._user.set({ ...current, player: { ...current.player, ...result } });
-		this._preview.set(null);
+		const sessionTicket = this.storage.getString('sessionTicket');
+		const result = await this.backend.call(API.profile.update, { body });
+		const current = this.player();
+		if (current?.id !== player.id || this.storage.getString('sessionTicket') !== sessionTicket) return false;
+
+		this._player.set({ ...current, ...result });
+		return true;
 	}
-	//#endregion Profile preview
 
 	public async addLoginMethod(body: ProviderAddRequest): Promise<void> {
-		const user = this._user();
-		if (!user) return;
-		const methods = await this.backend.call(API.profile.addMethod, { body });
-		const current = this._user();
-		if (current?.sessionTicket !== user.sessionTicket) return;
-		if (current.player.type === 'guest') this.storage.remove('guestId');
-		this._user.set({ ...current, player: { ...current.player, ...methods, type: 'user' } });
+		const player = this.player();
+		if (!player) return;
+		const methods: ProviderAddResponse = await this.backend.call(API.profile.addMethod, { body });
+		if (player.type === 'guest') this.storage.remove('guestId');
+		this._player.set({ ...player, ...methods, type: 'user' });
 	}
 
 	public async deleteAccount(): Promise<void> {
-		const user = this._user();
-		if (!user) return;
+		const player = this._player();
+		if (!player) return;
 		await this.backend.call(API.profile.delete);
-		if (this._user()?.sessionTicket !== user.sessionTicket) return;
-		if (user.player.type === 'guest') this.storage.remove('guestId');
+		if (player.type === 'guest') this.storage.remove('guestId');
 		this.logout();
 	}
 
 	private setSession(response: AuthResponse): void {
 		// player.isGuest is the server's authoritative guest flag; derive AuthUser.isGuest from it
 		// so the two never diverge (e.g. a guest restored via /auth/check stays a guest).
-		this._user.set(response);
+		this._player.set(response.player);
 		this.storage.setString('sessionTicket', response.sessionTicket);
 	}
 

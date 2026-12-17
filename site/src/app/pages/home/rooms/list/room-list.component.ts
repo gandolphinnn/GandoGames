@@ -21,7 +21,6 @@ export class RoomListComponent implements OnInit {
 	public readonly generateRoomId = GenerateRoomId;
 	protected readonly games = this.gameService.allGames.filter(game => game.category === 'room');
 	public readonly browsableRooms = this.roomService.browsableRooms;
-	public readonly myRooms = this.roomService.myRooms;
 	public readonly loading = signal(false);
 	public readonly joinCode = signal('');
 	public readonly checkingCode = signal(false);
@@ -33,6 +32,13 @@ export class RoomListComponent implements OnInit {
 	public readonly filteredRooms = computed(() => {
 		const selected = this.selectedGame();
 		return this.browsableRooms().filter(room =>
+			GAME_REGISTRY[room.gameId]?.category === 'room' && (!selected || room.gameId === selected.id)
+		);
+	});
+
+	public readonly myRooms = computed(() => {
+		const selected = this.selectedGame();
+		return this.roomService.myRooms().filter(room =>
 			GAME_REGISTRY[room.gameId]?.category === 'room' && (!selected || room.gameId === selected.id)
 		);
 	});

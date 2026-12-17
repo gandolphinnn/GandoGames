@@ -19,15 +19,18 @@ Now it has poker hardcoded
 })
 export class GameSpotlightComponent {
 	private readonly rooms = inject(RoomService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly url = inject(UrlService);
 
 	protected readonly pokerCapacity = GAME_REGISTRY.poker.maxPlayers;
 	protected readonly featured = computed(() => {
-		const user = this.auth.user();
-		if (!user) return undefined;
-		return this.rooms.browsableRooms().find(room => room.gameId === 'poker' && room.phase === 'waiting'
-			&& room.players.length < this.pokerCapacity && !room.kickedPlayers?.includes(user.player.id));
+		const id = this.user.id();
+		if (!id) return undefined;
+		return this.rooms.browsableRooms().find(room => room.gameId === 'poker'
+			&& room.phase === 'waiting'
+			&& room.players.length < this.pokerCapacity
+			&& !room.kickedPlayers?.includes(id)
+		);
 	});
 
 	protected openTable() {

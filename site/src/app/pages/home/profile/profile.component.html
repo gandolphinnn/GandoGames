@@ -29,7 +29,7 @@
 					<div class="profile-field">
 						<label for="profile-display-name">{{ 'PROFILE.DISPLAY_NAME' | translate }}</label>
 						<input #nickname id="profile-display-name" autocomplete="nickname" [maxLength]="maxDisplayNameLength"
-							[value]="draftName() ?? p.name" (input)="draftName.set(nickname.value)"
+							[value]="p.name" (input)="setDisplayName(nickname.value)"
 							[disabled]="busy()" [attr.aria-invalid]="invalidName()"
 							[attr.aria-describedby]="invalidName() ? 'profile-name-error' : null" />
 						@if (invalidName()) {
@@ -42,7 +42,7 @@
 					<h2 id="profile-preferences">{{ 'PROFILE.PREFERENCES' | translate }}</h2>
 					<div class="setting-row">
 						<span class="setting-label" id="profile-theme">{{ 'PROFILE.THEME' | translate }}</span>
-						<ion-segment aria-labelledby="profile-theme" [value]="isDark() ? 'dark' : 'light'" [disabled]="busy()"
+						<ion-segment aria-labelledby="profile-theme" [value]="theme()" [disabled]="busy()"
 							(ionChange)="setTheme($event.detail.value!)">
 							<ion-segment-button value="light" [attr.aria-label]="'PROFILE.LIGHT_THEME' | translate">
 								<ion-icon name="sunny-outline" aria-hidden="true" />

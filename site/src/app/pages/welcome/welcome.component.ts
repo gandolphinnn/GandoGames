@@ -11,5 +11,5 @@ import { UserService } from '@gandogames/services';
 	templateUrl: './welcome.component.html',
 })
 export class WelcomeComponent {
-	protected readonly user = inject(UserService).user;
+	protected readonly player = inject(UserService).player;
 }

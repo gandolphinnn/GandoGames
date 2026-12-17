@@ -17,7 +17,7 @@ import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 	styleUrl: '../auth.scss',
 })
 export class LoginComponent {
-	protected readonly auth = inject(UserService);
+	protected readonly user = inject(UserService);
 	private readonly urlService = inject(UrlService);
 
 	public readonly form = new FormGroup({
@@ -28,18 +28,18 @@ export class LoginComponent {
 	public readonly loading = signal(false);
 
 	protected authenticateProvider(credential: Pick<ProviderLoginRequest, 'provider' | 'idToken'>): Promise<void> {
-		return this.run(() => this.auth.loginWithProvider({ ...credential, register: false }));
+		return this.run(() => this.user.loginWithProvider({ ...credential, register: false }));
 	}
 
 	public async submit(): Promise<void> {
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 		const { email, password } = this.form.getRawValue();
-		await this.run(() => this.auth.login(email, password));
+		await this.run(() => this.user.login(email, password));
 	}
 
 	public async continueAsGuest(): Promise<void> {
-		await this.run(() => this.auth.loginAsGuest());
+		await this.run(() => this.user.loginAsGuest());
 	}
 
 	private async run(fn: () => Promise<void>): Promise<void> {

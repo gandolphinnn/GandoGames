@@ -16,7 +16,7 @@ import { RoomService, SignalRService, UserService } from '@gandogames/services';
 export class ChatComponent {
 	private readonly roomService = inject(RoomService);
 	private readonly signalR = inject(SignalRService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly destroyRef = inject(DestroyRef);
 
 	private readonly messageListRefs = viewChildren<ElementRef<HTMLElement>>('messageList');
@@ -27,7 +27,7 @@ export class ChatComponent {
 	public readonly currentRoom = computed(() =>
 		this.roomService.rooms().find(r => r.id === this.roomId()) ?? null
 	);
-	public readonly myId = computed(() => this.auth.user()?.player.id ?? '');
+	public readonly myId = this.user.id;
 
 	protected readonly open = signal(false);
 	protected readonly text = signal('');

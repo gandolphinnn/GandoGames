@@ -6,7 +6,7 @@
 					<img src="icons/icon-96x96.png" width="48" height="48" alt="" />
 					<span>GandoGames</span>
 				</div>
-				<gg-language-picker [language]="auth.language()" (languageChange)="auth.setAuthLanguage($event)" />
+				<gg-language-picker [language]="user.language()" (languageChange)="user.setAuthLanguage($event)" />
 			</header>
 			<h1 class="auth-title">{{ 'AUTH.WELCOME_BACK' | translate }}</h1>
 			<p class="auth-subtitle">{{ 'AUTH.LOGIN_SUBTITLE' | translate }}</p>
@@ -40,7 +40,7 @@
 
 			<div class="auth-divider"><span>{{ 'AUTH.OR' | translate }}</span></div>
 
-			<gg-providers method="login" [loading]="loading()" [locale]="auth.language()"
+			<gg-providers method="login" [loading]="loading()" [locale]="user.language()"
 				(credential)="authenticateProvider($event)" />
 			<ion-button fill="outline" expand="block" type="button" [disabled]="loading()" (click)="continueAsGuest()" aria-describedby="guest-notice">
 				{{ 'AUTH.CONTINUE_AS_GUEST' | translate }}

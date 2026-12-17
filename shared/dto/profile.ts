@@ -47,8 +47,4 @@ export type ProviderAddRequest = {
 	password: string;
 }
 
-export interface ProviderAddResponse {
-	username?: string;
-	email?: string;
-	providers: ProviderId[];
-}
+export type ProviderAddResponse = Pick<Player, 'username' | 'email' | 'providers'>

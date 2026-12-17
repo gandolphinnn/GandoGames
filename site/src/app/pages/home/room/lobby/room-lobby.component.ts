@@ -18,7 +18,7 @@ import { InviteModalComponent, PlayerAvatarComponent } from '@gandogames/compone
 export class RoomLobbyComponent {
 	private readonly roomService = inject(RoomService);
 	private readonly friendService = inject(FriendService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
 
@@ -125,7 +125,7 @@ export class RoomLobbyComponent {
 
 	/** Friend requests target registered players only, and never yourself or existing friends/requests. */
 	public canAddFriend(slot: GamePlayer): boolean {
-		if (this.auth.user()?.player.type !== 'user') return false;
+		if (this.user.isGuest()) return false;
 		if (slot.id === this.myId() || slot.type !== 'user') return false;
 		return this.friendService.relationship(slot.id) === 'none';
 	}

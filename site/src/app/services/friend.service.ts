@@ -11,7 +11,7 @@ export type FriendRelationship = 'none' | 'incoming' | 'outgoing' | 'accepted';
 @Service()
 export class FriendService {
 	private readonly backend = inject(BackendService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly signalR = inject(SignalRService);
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
@@ -29,12 +29,11 @@ export class FriendService {
 	constructor() {
 		// Friends are a registered-user feature: load on login, clear on logout / for guests.
 		effect(() => {
-			const user = this.auth.user();
-			const userId = user && user.player.type !== 'guest' ? user.player.id : null;
-			if (userId === this.loadedForUserId) return;
-			this.loadedForUserId = userId;
-			if (userId) void this.loadFriends();
-			else this.clear();
+			const id = this.user.id();
+			if (this.user.isGuest() || !id) return this.clear();
+			if (id === this.loadedForUserId) return;
+			this.loadedForUserId = id;
+			void this.loadFriends();
 		});
 
 		this.signalR.events.friendRequest.subscribe(from => {
@@ -59,7 +58,7 @@ export class FriendService {
 	}
 
 	public async loadFriends(): Promise<void> {
-		if (!this.auth.user()) return;
+		if (this.user.isGuest()) return;
 		const result = await this.backend.call(API.friends.list);
 		this.friends.set(result.friends);
 		this.incoming.set(result.incoming);

@@ -4,7 +4,7 @@
 		"RETURNING": "Welcome back, {{name}}!",
 		"DESCRIPTION": "GandoGames is an online games lounge. Join a table with other players or pick a game to play on your own.",
 		"GAMES": "Explore games",
-		"ABOUT": "TThis project is a work in progress, open source, and built with Angular, Azure Functions, and PlayFab."
+		"ABOUT": "This project is a work in progress, open source, and built with Angular, Azure Functions, and PlayFab."
 	},
 	"COMMON": {
 		"YES": "Yes",

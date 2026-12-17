@@ -25,14 +25,14 @@ import { PlayerAvatarComponent } from '@gandogames/components';
 	styleUrl: './navigator.component.scss',
 })
 export class Navigator {
-	private readonly userService = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly roomService = inject(RoomService);
 	private readonly friendService = inject(FriendService);
 	private readonly urlService = inject(UrlService);
 	private readonly menuCtrl = inject(MenuController);
 
-	public readonly user = this.userService.user;
-	public readonly isAdmin = this.userService.isAdmin;
+	public readonly player = this.user.player;
+	public readonly isAdmin = this.user.isAdmin;
 	public readonly myRooms = this.roomService.myRooms;
 	public readonly pendingFriendRequests = this.friendService.pendingCount;
 

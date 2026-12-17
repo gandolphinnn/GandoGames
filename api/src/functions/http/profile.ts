@@ -1,66 +1,79 @@
 import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
-import { API, IconType, LANGUAGES, PLAYER_ICONS, LangCode, ProfileData, Theme } from '@gandogames/shared/dto';
-import { InnerFunction, pfPromise, registerEndpoint } from '../..';
-
-import { PlayerObjectsCtx } from '../../db/playerObjects';
-
-const DEFAULT_PROFILE_DATA: ProfileData = {
-	theme: 'light',
-	icon: 'profile',
-	language: 'en',
-};
-
-async function readProfile(id: string): Promise<ProfileData> {
-	const result = await pfPromise<PlayFabServerModels.GetUserDataResult>(
-		cb => PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language'] }, cb),
-	);
-
-	return {
-		icon: result.Data?.['icon']?.Value as IconType ?? DEFAULT_PROFILE_DATA.icon,
-		theme: result.Data?.['theme']?.Value as Theme ?? DEFAULT_PROFILE_DATA.theme,
-		language: result.Data?.['language']?.Value as LangCode ?? DEFAULT_PROFILE_DATA.language,
-	};
-}
-
-const profileGetInner: InnerFunction<typeof API.profile.get> = async (_body, _params, _notifier, player) => {
-	return readProfile(player.id);
-};
+import { API, DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, ErrorCode, GandoError, LANGUAGES, PLAYER_ICONS } from '@gandogames/shared/dto';
+import { Auth, InnerFunction, pfPromise, registerEndpoint } from '../..';
 
 const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body, _params, notifier, player) => {
-	const data: Record<string, string> = {};
-	if (body.icon && !PLAYER_ICONS.some(icon => icon.id === body.icon && !icon.reserved)) throw new Error('Invalid icon');
-	if (body.language && !LANGUAGES.some(language => language.value === body.language)) throw new Error('Invalid language');
-	const displayName = body.displayName?.trim();
-	if (body.displayName !== undefined && (!displayName || displayName.length < 3 || displayName.length > 25)) {
-		notifier.errorCode = 400;
-		throw new Error('Display name must be 3–25 characters');
+	if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(ErrorCode.InvalidData);
+	if (body.icon !== undefined && !PLAYER_ICONS.some(icon => icon.id === body.icon && !icon.reserved)) {
+		throw new GandoError(ErrorCode.InvalidIcon, 400);
 	}
-	if (body.icon) {
-		const url = new URL('/icons/players/' + body.icon + '.svg', process.env['SITE_ORIGIN'] || 'https://www.gandogames.org');
-		await pfPromise(cb => PlayFabServer.UpdateAvatarUrl({ PlayFabId: player.id, ImageUrl: url.href }, cb));
-		data['icon'] = body.icon;
+	if (body.language !== undefined && !LANGUAGES.some(language => language.value === body.language)) {
+		throw new GandoError(ErrorCode.InvalidLanguage, 400);
 	}
-	if (body.language) await PlayerObjectsCtx.setLanguage(player.entityId, body.language);
-	if (body.theme) data['theme'] = body.theme;
-	if (body.language) data['language'] = body.language;
+	if (body.theme !== undefined && body.theme !== 'light' && body.theme !== 'dark') {
+		throw new GandoError(ErrorCode.InvalidData, 400);
+	}
+	const requestedName = typeof body.name === 'string' ? body.name.trim() : undefined;
+	if (body.name !== undefined && (!requestedName || requestedName.length < DISPLAY_NAME_MIN_LENGTH
+		|| requestedName.length > DISPLAY_NAME_MAX_LENGTH)) {
+		throw new GandoError(ErrorCode.InvalidName, 400);
+	}
 
+	notifier.errorCode = 500;
+	let name = player.name;
+	if (requestedName !== undefined && requestedName !== name) {
+		const updated = await pfPromise<PlayFabAdminModels.UpdateUserTitleDisplayNameResult>(
+			cb => PlayFabAdmin.UpdateUserTitleDisplayName({ PlayFabId: player.id, DisplayName: requestedName }, cb),
+		);
+		if (updated.DisplayName !== undefined && updated.DisplayName !== requestedName) {
+			notifier.errorCode = 400;
+			throw new Error(ErrorCode.InvalidName);
+		}
+		name = updated.DisplayName ?? requestedName;
+	}
+
+	const { theme, icon, language } = body;
+	const data: Record<string, string> = {};
+	if (theme !== undefined) data['theme'] = theme;
+	if (icon !== undefined) data['icon'] = icon;
+	if (language !== undefined) data['language'] = language;
 	if (Object.keys(data).length > 0) {
 		await pfPromise<PlayFabServerModels.UpdateUserDataResult>(
 			cb => PlayFabServer.UpdateUserData({ PlayFabId: player.id, Data: data }, cb),
 		);
 	}
-	if (displayName && (player.needsDisplayName || displayName !== player.name)) {
-		await pfPromise(cb => PlayFabAdmin.UpdateUserTitleDisplayName({ PlayFabId: player.id, DisplayName: displayName }, cb));
-	}
-	return readProfile(player.id);
+
+	return {
+		name,
+		theme: theme ?? player.theme,
+		icon: icon ?? player.icon,
+		language: language ?? player.language,
+	};
+};
+
+const profileAddMethodInner: InnerFunction<typeof API.profile.addMethod> = async (body, _params, notifier, player) => {
+	body.provider == 'credentials'
+		? Auth.credentialsConnect(body.username, body.email, body.password)
+		: Auth.providerConnect(body.idToken, body.provider);
+
+	const { UserInfo } = await pfPromise<PlayFabServerModels.GetUserAccountInfoResult>(
+		cb => PlayFabServer.GetUserAccountInfo({ PlayFabId: player.id }, cb),
+	);
+	return {
+		username: UserInfo?.Username,
+		email: UserInfo?.PrivateInfo?.Email,
+		providers: Auth.getProviders(UserInfo),
+	};
 };
 
 const profileDeleteInner: InnerFunction<typeof API.profile.delete> = async (_body, _params, _notifier, player) => {
+	//TODO: remove player from all rooms
+	//TODO: remove player friendships edges
 	await pfPromise<PlayFabAdminModels.DeletePlayerResult>(
 		cb => PlayFabAdmin.DeletePlayer({ PlayFabId: player.id }, cb),
 	);
 };
 
-registerEndpoint(API.profile.get, profileGetInner);
 registerEndpoint(API.profile.update, profileUpdateInner);
+registerEndpoint(API.profile.addMethod, profileAddMethodInner);
 registerEndpoint(API.profile.delete, profileDeleteInner);

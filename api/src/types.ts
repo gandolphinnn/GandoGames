@@ -1,5 +1,5 @@
 import { InvocationContext, Timer } from '@azure/functions';
-import { AnyEndpoint, ChatMessage, EndpointParams, EndpointRequest, EndpointResponse, Friend, GameId, GamePlayer, GameState, RoomData, SignalREventType } from '@gandogames/shared/dto';
+import { AnyEndpoint, ChatMessage, EndpointParams, EndpointRequest, EndpointResponse, ErrorCode, Friend, GameId, GameState, Player, RoomData, SignalREventType } from '@gandogames/shared/dto';
 import { signalROutput } from '.';
 import { Game } from './games';
 
@@ -12,8 +12,8 @@ export type SignalRMessage =
 export class InnerFunctionNotifier {
 	/** The HTTP status code for an error response when no FunctionError is thrown. Default is 500. */
 	errorCode = 500;
-	/** The error message for an error response when no FunctionError is thrown. Default is the caught exception message. */
-	errorMessage?: string;
+	/** The public error code to use if the operation fails. */
+	errorMessage?: ErrorCode;
 
 	/** SignalR messages to broadcast after a successful response. */
 	private signalR: SignalRMessage[] = [];
@@ -60,5 +60,5 @@ export class InnerFunctionNotifier {
 // Handler signatures are derived from the endpoint definition (shared/dto/endpoints.ts):
 // the body, path params and return type all come from the same contract the site consumes.
 export type InnerPublicFunction<E extends AnyEndpoint> = (body: EndpointRequest<E>, notifier: InnerFunctionNotifier) => Promise<EndpointResponse<E>>;
-export type InnerFunction<E extends AnyEndpoint> = (body: EndpointRequest<E>, params: EndpointParams<E>, notifier: InnerFunctionNotifier, player: GamePlayer) => Promise<EndpointResponse<E>>;
+export type InnerFunction<E extends AnyEndpoint> = (body: EndpointRequest<E>, params: EndpointParams<E>, notifier: InnerFunctionNotifier, player: Player) => Promise<EndpointResponse<E>>;
 export type InnerTimeFunction = (timer: Timer, notifier: InnerFunctionNotifier) => Promise<void>;

@@ -1,51 +1,38 @@
-import { LangCode } from "./languages";
-
-export type Theme = 'dark' | 'light';
-export type IconType = 'profile'| 'luck' | 'cookie' | 'paw' | 'pizza' | 'bot';
+import { Player, ProviderId, PlayerType, PlayerData } from "./profile";
 
 export interface LoginRequest {
-	email: string;
+	/** Username OR email */
+	term: string;
 	password: string;
 }
 
 export interface RegisterRequest {
+	username: string;
 	email: string;
 	password: string;
 }
 
-export interface GoogleLoginRequest {
+export interface ProviderLoginRequest {
 	idToken: string;
+	provider: ProviderId;
+	register?: boolean;
 }
 
 export interface GuestLoginRequest {
 	customId: string;
 }
 
-export type PlayerType = 'guest' | 'user' | 'bot';
-export type PlayerRole = 'admin' | 'moderator' | '';
-
-/** Profile preferences data */
-export interface ProfileData {
-	theme: Theme;
-	icon: IconType;
-	language: LangCode;
-}
-
-export interface GamePlayer extends ProfileData {
+/** Contains all public information about a game player */
+export interface GamePlayer extends PlayerData {
 	/** Master player account ID */
 	id: string;
 	/** Title player account ID */
 	entityId: string;
-	name: string;
-	needsDisplayName?: boolean;
-	role: PlayerRole;
 	type: PlayerType;
 }
 
+/** All information about the authenticated user visible just to them in the profile page */
 export interface AuthResponse {
-	player: GamePlayer;
+	player: Player;
 	sessionTicket: string;
 }
-
-/** Partial profile update — only the provided fields change. */
-export type ProfileUpdateRequest = Partial<ProfileData> & { displayName?: string };

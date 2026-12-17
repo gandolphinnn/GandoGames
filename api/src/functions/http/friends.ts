@@ -1,5 +1,5 @@
 import { PlayFabServer } from 'playfab-sdk';
-import { API, Friend, FriendsListResponse } from '@gandogames/shared/dto';
+import { API, ErrorCode, Friend, FriendsListResponse } from '@gandogames/shared/dto';
 import { Auth, InnerFunction, InnerFunctionNotifier, pfPromise, registerEndpoint } from '../..';
 
 /**
@@ -11,10 +11,11 @@ const OUTGOING = 'outgoing';
 const INCOMING = 'incoming';
 const ACCEPTED = 'accepted';
 
-function fail(notifier: InnerFunctionNotifier, code: number, message: string): never {
-	notifier.errorCode = code;
-	notifier.errorMessage = message;
-	throw new Error(message);
+//#region Helper functions
+function fail(notifier: InnerFunctionNotifier, status: number, code: ErrorCode): never {
+	notifier.errorCode = status;
+	notifier.errorMessage = code;
+	throw new Error(code);
 }
 
 function tagOf(info: PlayFabServerModels.FriendInfo | undefined): string | undefined {
@@ -36,12 +37,6 @@ async function getFriendInfos(playFabId: string): Promise<PlayFabServerModels.Fr
 		cb => PlayFabServer.GetFriendsList({ PlayFabId: playFabId }, cb),
 	);
 	return result.Friends ?? [];
-}
-
-/** Whether `otherId` is a mutually-accepted friend on `ownerId`'s friend graph. */
-export async function areFriends(ownerId: string, otherId: string): Promise<boolean> {
-	const edge = (await getFriendInfos(ownerId)).find(f => f.FriendPlayFabId === otherId);
-	return tagOf(edge) === ACCEPTED;
 }
 
 /** Ensure the directed edge owner -> friend exists and set its single state tag. */
@@ -71,6 +66,7 @@ async function removeEdge(owner: string, friend: string): Promise<void> {
 		// Edge may not exist (one-sided drift); removal is best-effort.
 	}
 }
+//#endregion Helper functions
 
 const friendsListInner: InnerFunction<typeof API.friends.list> = async (_body, _params, _notifier, player) => {
 	const infos = await getFriendInfos(player.id);
@@ -86,17 +82,17 @@ const friendsListInner: InnerFunction<typeof API.friends.list> = async (_body, _
 };
 
 const friendsRequestInner: InnerFunction<typeof API.friends.request> = async (_body, params, notifier, player) => {
-	if (player.type === 'guest') fail(notifier, 403, 'Guest accounts cannot add friends');
-	if (params.friendId === player.id) fail(notifier, 400, 'You cannot befriend yourself');
+	if (player.type === 'guest') fail(notifier, 403, ErrorCode.PlayerNotFound);
+	if (params.friendId === player.id) fail(notifier, 400, ErrorCode.PlayerNotFound);
 
 	notifier.errorCode = 404;
-	notifier.errorMessage = 'Player not found';
+	notifier.errorMessage = ErrorCode.PlayerNotFound;
 	const account = await pfPromise<PlayFabServerModels.GetUserAccountInfoResult>(
 		cb => PlayFabServer.GetUserAccountInfo({ PlayFabId: params.friendId }, cb),
 	);
 	notifier.errorCode = 500;
 	notifier.errorMessage = undefined;
-	if (!Auth.isRegistered(account.UserInfo)) fail(notifier, 400, 'You can only add registered players as friends');
+	if (!Auth.isRegistered(account.UserInfo)) fail(notifier, 400, ErrorCode.PlayerNotFound);
 
 	const existing = (await getFriendInfos(player.id)).find(f => f.FriendPlayFabId === params.friendId);
 	const tag = tagOf(existing);
@@ -124,7 +120,7 @@ const friendsRequestInner: InnerFunction<typeof API.friends.request> = async (_b
 
 const friendsAcceptInner: InnerFunction<typeof API.friends.accept> = async (_body, params, notifier, player) => {
 	const existing = (await getFriendInfos(player.id)).find(f => f.FriendPlayFabId === params.friendId);
-	if (tagOf(existing) !== INCOMING) fail(notifier, 400, 'No pending request from this player');
+	if (tagOf(existing) !== INCOMING) fail(notifier, 400, ErrorCode.InternalServerError);
 
 	await setEdge(player.id, params.friendId, ACCEPTED);
 	await setEdge(params.friendId, player.id, ACCEPTED);

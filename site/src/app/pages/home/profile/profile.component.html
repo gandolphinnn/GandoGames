@@ -4,72 +4,64 @@
 			<ion-menu-button />
 		</ion-buttons>
 		<ion-title>{{ 'PROFILE.TITLE' | translate }}</ion-title>
-		<ion-buttons slot="end">
-			<ion-button [title]="'PROFILE.LOGOUT' | translate" (click)="logout()">
-				<ion-icon slot="icon-only" name="log-out-outline" />
-			</ion-button>
-		</ion-buttons>
 	</ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content>
 	@if (player(); as p) {
 		<div class="profile-wrap">
-			<ion-card class="profile-card">
-
-				<div class="profile-top">
-					<div class="avatar-wrapper">
-						<gg-player-avatar class="profile-avatar" [player]="p" />
-					</div>
-					<span class="profile-name">{{ p.name }}</span>
-					@if (user()?.player.type === 'guest') {
-						<span class="guest-badge">{{ 'COMMON.GUEST' | translate }}</span>
-					}
-				</div>
-
-				<div class="settings-list">
-					<div class="setting-row setting-row-stacked">
-						<label for="profile-display-name">{{ 'PROFILE.DISPLAY_NAME' | translate }}</label>
-						<input #nickname id="profile-display-name" autocomplete="nickname" maxlength="25"
-							[value]="draftName() ?? p.name" (input)="draftName.set(nickname.value)"
-							[disabled]="saving()" [attr.aria-invalid]="invalidName()" />
-						@if (invalidName()) { <small role="alert">{{ 'PROFILE.NAME_LENGTH' | translate }}</small> }
-					</div>
-					<div class="setting-row">
-						<div class="setting-label">
-							<ion-icon name="contrast-outline" />
-							<span>{{ 'PROFILE.THEME' | translate }}</span>
+			<form class="profile-column" (submit)="$event.preventDefault(); save()">
+				<ion-card class="profile-card">
+					<div class="profile-top">
+						<div class="avatar-wrapper">
+							<gg-player-avatar class="profile-avatar" [player]="p" />
 						</div>
-						<ion-segment [value]="isDark() ? 'dark' : 'light'" (ionChange)="setTheme($event.detail.value!)">
-							<ion-segment-button value="light">
-								<ion-icon name="sunny-outline" />
+						<div class="profile-identity">
+							<h1>{{ p.name }}</h1>
+							@if (p.username) {
+								<p>{{ 'PROFILE.USERNAME' | translate }} <strong>{{ p.username }}</strong></p>
+							}
+							@if (p.type === 'guest') {
+								<span class="guest-badge">{{ 'COMMON.GUEST' | translate }}</span>
+							}
+						</div>
+					</div>
+					<div class="profile-field">
+						<label for="profile-display-name">{{ 'PROFILE.DISPLAY_NAME' | translate }}</label>
+						<input #nickname id="profile-display-name" autocomplete="nickname" [maxLength]="maxDisplayNameLength"
+							[value]="draftName() ?? p.name" (input)="draftName.set(nickname.value)"
+							[disabled]="busy()" [attr.aria-invalid]="invalidName()"
+							[attr.aria-describedby]="invalidName() ? 'profile-name-error' : null" />
+						@if (invalidName()) {
+							<small id="profile-name-error" class="field-error" role="alert">{{ 'PROFILE.NAME_LENGTH' | translate }}</small>
+						}
+					</div>
+				</ion-card>
+
+				<ion-card class="profile-card" aria-labelledby="profile-preferences">
+					<h2 id="profile-preferences">{{ 'PROFILE.PREFERENCES' | translate }}</h2>
+					<div class="setting-row">
+						<span class="setting-label" id="profile-theme">{{ 'PROFILE.THEME' | translate }}</span>
+						<ion-segment aria-labelledby="profile-theme" [value]="isDark() ? 'dark' : 'light'" [disabled]="busy()"
+							(ionChange)="setTheme($event.detail.value!)">
+							<ion-segment-button value="light" [attr.aria-label]="'PROFILE.LIGHT_THEME' | translate">
+								<ion-icon name="sunny-outline" aria-hidden="true" />
 							</ion-segment-button>
-							<ion-segment-button value="dark">
-								<ion-icon name="moon-outline" />
+							<ion-segment-button value="dark" [attr.aria-label]="'PROFILE.DARK_THEME' | translate">
+								<ion-icon name="moon-outline" aria-hidden="true" />
 							</ion-segment-button>
 						</ion-segment>
 					</div>
 					<div class="setting-row">
-						<div class="setting-label">
-							<ion-icon name="language-outline" />
-							<span>{{ 'PROFILE.LANGUAGE' | translate }}</span>
-						</div>
-						<ion-select [value]="p.language" interface="popover" (ionChange)="setLanguage($event.detail.value)">
-							@for (lang of languages; track lang.value) {
-								<ion-select-option [value]="lang.value">{{ lang.text }}</ion-select-option>
-							}
-						</ion-select>
+						<span class="setting-label">{{ 'PROFILE.LANGUAGE' | translate }}</span>
+						<gg-language-picker [language]="p.language" [disabled]="busy()" (languageChange)="setLanguage($event)" />
 					</div>
 					<div class="setting-row setting-row-stacked">
-						<div class="setting-label">
-							<span>{{ 'PROFILE.AVATAR' | translate }}</span>
-						</div>
-						<div class="icon-picker">
+						<span class="setting-label" id="profile-avatar-label">{{ 'PROFILE.AVATAR' | translate }}</span>
+						<div class="icon-picker" role="group" aria-labelledby="profile-avatar-label">
 							@for (icon of icons; track icon.id) {
-								<button
-									class="icon-btn"
-									[class.selected]="p.icon === icon.id"
-									type="button"
+								<button class="icon-btn" type="button" [disabled]="busy()"
+									[class.selected]="p.icon === icon.id" [attr.aria-pressed]="p.icon === icon.id"
 									[attr.aria-label]="('PROFILE.ICONS.' + icon.id.toUpperCase()) | translate"
 									(click)="setIcon(icon.id)">
 									<gg-player-avatar [player]="withIcon(p, icon.id)" />
@@ -77,22 +69,56 @@
 							}
 						</div>
 					</div>
-				</div>
-
-				<div class="save-section">
-					<ion-button expand="block" [disabled]="!hasPendingChanges() || invalidName() || saving()" (click)="save()">
+					<button type="submit" class="save-button" [disabled]="!hasPendingChanges() || invalidName() || busy()">
 						{{ (saving() ? 'COMMON.SAVING' : 'COMMON.SAVE') | translate }}
-					</ion-button>
-				</div>
+					</button>
+				</ion-card>
+			</form>
 
-				<div class="delete-section">
-					<ion-button fill="outline" color="danger" expand="block" [disabled]="deleting()" (click)="deleteAccount()">
-						<ion-icon name="trash-outline" slot="start" />
-						{{ 'PROFILE.DELETE_ACCOUNT' | translate }}
-					</ion-button>
-				</div>
+			<div class="profile-column">
+				<ion-card class="profile-card" aria-labelledby="profile-login-methods">
+					<h2 id="profile-login-methods">{{ 'PROFILE.LOGIN_METHODS' | translate }}</h2>
+					@if (p.username && p.email) {
+						<div class="setting-row">
+							<span>{{ 'PROFILE.PASSWORD_LOGIN' | translate }}</span>
+							<b>{{ p.email }}</b>
+							<span class="method-status">{{ 'PROFILE.LINKED' | translate }}</span>
+						</div>
+					} @else {
+						<div class="setting-row setting-row-stacked">
+							<span class="setting-label">{{ 'PROFILE.ADD_CREDENTIALS' | translate }}</span>
+							<gg-credentials-form [disabled]="busy()" submitLabel="PROFILE.ADD_CREDENTIALS"
+								(credentialsSubmit)="addCredentials($event)" />
+						</div>
+					}
 
-			</ion-card>
+					@if (p.providers?.includes('google')) {
+						<div class="setting-row">
+							<span>Google</span>
+							<span class="method-status">{{ 'PROFILE.LINKED' | translate }}</span>
+						</div>
+					} @else {
+						<div class="setting-row setting-row-stacked">
+							<span class="setting-label">{{ 'PROFILE.LINK_GOOGLE' | translate }}</span>
+							<gg-providers method="login" [loading]="busy()" [locale]="language()" (credential)="addMethod($event)" />
+						</div>
+					}
+				</ion-card>
+
+				<ion-card class="profile-card" aria-labelledby="profile-account">
+					<h2 id="profile-account">{{ 'PROFILE.ACCOUNT_ACTIONS' | translate }}</h2>
+					<div class="account-actions">
+						<ion-button fill="outline" [disabled]="busy()" (click)="logout()">
+							<ion-icon name="log-out-outline" slot="start" aria-hidden="true" />
+							{{ 'PROFILE.LOGOUT' | translate }}
+						</ion-button>
+						<ion-button fill="outline" color="danger" [disabled]="busy()" (click)="deleteAccount()">
+							<ion-icon name="trash-outline" slot="start" aria-hidden="true" />
+							{{ 'PROFILE.DELETE_ACCOUNT' | translate }}
+						</ion-button>
+					</div>
+				</ion-card>
+			</div>
 		</div>
 	}
 </ion-content>

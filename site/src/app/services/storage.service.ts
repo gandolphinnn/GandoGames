@@ -1,10 +1,11 @@
 import { Service } from '@angular/core';
 
-export type StorageKey = 'sessionTicket' | 'guestId';
+export type StorageKey = 'sessionTicket' | 'guestId' | 'authLanguage';
 
 const KEY_MAP: Record<StorageKey, string> = {
 	sessionTicket: 'gg_session_ticket',
 	guestId: 'gg_guest_id',
+	authLanguage: 'gg_auth_language',
 };
 
 @Service()

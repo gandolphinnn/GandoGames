@@ -3,7 +3,8 @@
 		"TITLE": "Benvenuto su GandoGames!",
 		"RETURNING": "Bentornato, {{name}}!",
 		"DESCRIPTION": "GandoGames è una ludoteca online. Siediti a un tavolo con altri giocatori oppure scegli un gioco da provare in solitaria.",
-		"GAMES": "Esplora i giochi"
+		"GAMES": "Esplora i giochi",
+		"ABOUT": "Il progetto è work in progress, open source e realizzato con Angular, Azure Functions e PlayFab."
 	},
 	"COMMON": {
 		"YES": "Sì",
@@ -25,18 +26,13 @@
 		"ACTIVE_ROOMS": "Stanze attive",
 		"LOGIN": "Accedi"
 	},
-	"ABOUT": {
-		"TITLE": "Informazioni",
-		"HEADING": "Informazioni su GandoGames",
-		"TAGLINE": "Una piccola raccolta di party game multiplayer giocabili nel browser.",
-		"STACK": "Realizzato con Angular, Azure Functions e PlayFab."
-	},
 	"AUTH": {
 		"PROFILE_TITLE": "Come vuoi apparire agli altri giocatori?",
 		"GUEST_NOTICE": "Come ospite puoi usare solo alcune funzioni. Il tuo profilo potrebbe essere eliminato.",
 		"PROFILE_FAILED": "Salvataggio non riuscito. Controlla il nome e riprova.",
 		"GOOGLE_UNAVAILABLE": "Accesso con Google temporaneamente non disponibile.",
 		"WELCOME_BACK": "Bentornato",
+		"WELCOME_IN": "Benvenuto",
 		"LOGIN_SUBTITLE": "Accedi a GandoGames",
 		"EMAIL": "Email",
 		"PASSWORD": "Password",
@@ -57,6 +53,8 @@
 			"EMAIL_INVALID": "Inserisci un'email valida",
 			"PASSWORD_REQUIRED": "La password è obbligatoria",
 			"PASSWORD_MIN_LENGTH": "Almeno 6 caratteri",
+			"PASSWORD_MAX_LENGTH": "Al massimo 100 caratteri",
+			"USERNAME_INVALID": "Usa da 4 a 20 lettere, numeri, trattini bassi o trattini.",
 			"USERNAME_REQUIRED": "Il nome utente è obbligatorio",
 			"USERNAME_MIN_LENGTH": "Almeno 3 caratteri",
 			"USERNAME_MAX_LENGTH": "Al massimo 20 caratteri"
@@ -75,6 +73,17 @@
 		}
 	},
 	"PROFILE": {
+		"USERNAME": "Nome utente",
+		"PREFERENCES": "Preferenze",
+		"LOGIN_METHODS": "Metodi di accesso",
+		"PASSWORD_LOGIN": "Email e password",
+		"LINKED": "Collegato",
+		"ADD_CREDENTIALS": "Aggiungi credenziali",
+		"METHOD_ADDED": "Metodo di accesso aggiunto",
+		"LINK_GOOGLE": "Collega Google al tuo account",
+		"ACCOUNT_ACTIONS": "Account",
+		"LIGHT_THEME": "Tema chiaro",
+		"DARK_THEME": "Tema scuro",
 		"DISPLAY_NAME": "Nome pubblico",
 		"NAME_LENGTH": "Inserisci da 3 a 25 caratteri.",
 		"TITLE": "Profilo",

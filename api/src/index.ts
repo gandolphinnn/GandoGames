@@ -1,5 +1,5 @@
 import { app, output, HttpRequest, HttpResponseInit, InvocationContext, Timer, HttpHandler, FunctionInput, HttpMethod as AzureHttpMethod } from '@azure/functions';
-import { AnyEndpoint, EndpointParams, GamePlayer, HttpMethod, METHODS_WITH_BODY, SAFE_METHODS } from '@gandogames/shared/dto';
+import { AnyEndpoint, EndpointParams, ErrorCode, GamePlayer, HttpMethod, METHODS_WITH_BODY, SAFE_METHODS } from '@gandogames/shared/dto';
 import { PlayFab } from 'playfab-sdk';
 import { InnerPublicFunction, InnerFunctionNotifier, InnerFunction, InnerTimeFunction } from './types';
 import { withRoomLock } from './lock';
@@ -28,6 +28,13 @@ export const signalROutput = output.generic({
  * draft) yet; the Functions host itself routes custom verbs fine, so widen the type here.
  */
 const azureMethods = (method: HttpMethod): AzureHttpMethod[] => [method as AzureHttpMethod];
+
+const apiErrorCodes = Object.values(ErrorCode);
+
+function errorResponseCode(error: unknown): ErrorCode {
+	return apiErrorCodes.find(code => error instanceof Error && error.message === code)
+		?? ErrorCode.InternalServerError;
+}
 
 /** Parse the JSON body for body-carrying methods; GET/DELETE requests have no body by contract. */
 async function readBody<E extends AnyEndpoint>(def: E, request: HttpRequest): Promise<Parameters<InnerFunction<E>>[0]> {
@@ -73,7 +80,7 @@ export function registerPublicEndpoint<E extends AnyEndpoint>(
 			} catch (err) {
 				console.error(err);
 				toRet.status = notifier?.errorCode ?? 500;
-				toRet.jsonBody = { error: notifier?.errorMessage ?? (err as Error).message ?? 'Internal Server Error' };
+				toRet.jsonBody = { error: notifier?.errorMessage ?? errorResponseCode(err) };
 			}
 			return toRet;
 		},
@@ -112,7 +119,7 @@ export function registerEndpoint<E extends AnyEndpoint>(
 			} catch (err) {
 				console.error(err);
 				toRet.status = notifier?.errorCode ?? 500;
-				toRet.jsonBody = { error: notifier?.errorMessage ?? (err as Error).message ?? 'Internal Server Error' };
+				toRet.jsonBody = { error: notifier?.errorMessage ?? errorResponseCode(err) };
 			}
 			return toRet;
 		},
@@ -149,9 +156,9 @@ export function pfPromise<T extends PlayFabModule.IPlayFabResultCommon>(
 	call: (cb: PlayFabModule.ApiCallback<T>) => void,
 ): Promise<T> {
 	return new Promise((resolve, reject) => {
-		call((error, result) => {
+		call((error: PlayFabModule.IPlayFabError, result) => {
 			if (result !== null) resolve(result.data);
-			else reject(new Error(error?.errorMessage ?? 'PlayFab error'));
+			else reject(error);
 		});
 	});
 }

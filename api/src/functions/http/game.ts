@@ -1,17 +1,24 @@
-import { API, GameId, GamePlayer, GameState, GAMES_CONFIG } from '@gandogames/shared/dto';
+import { API, GameId, GamePlayer, GameState, GAMES_CONFIG, ErrorCode } from '@gandogames/shared/dto';
 import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
 import { Game } from '../../games';
 import { withRoomLock } from '../../lock';
 
 function storage(gameId: GameId, player: GamePlayer, roomId?: string) {
 	if (GAMES_CONFIG[gameId].category === 'room') {
-		if (!roomId) throw new Error('Missing room id');
+		if (!roomId) throw new Error(ErrorCode.InternalServerError);
 		const store = PlayfabCtx.roomGame(gameId);
-		return { key: roomId, read: () => store.get(roomId), save: (state: GameState) => store.upsert(roomId, state) };
+		return {
+			key: roomId,
+			read: () => store.get(roomId),
+			save: (state: GameState) => store.upsert(roomId, state)
+		};
 	}
-	if (roomId) throw new Error('Unexpected room id');
 	const store = PlayfabCtx.singlePlayerGame(player.entityId);
-	return { key: 'single/' + player.entityId + '/' + gameId, read: () => store.get(gameId), save: (state: GameState) => store.upsert(gameId, state) };
+	return {
+		key: 'single/' + player.entityId + '/' + gameId,
+		read: () => store.get(gameId),
+		save: (state: GameState) => store.upsert(gameId, state),
+	};
 }
 
 function newGame(id: GameId, players: GamePlayer[]) {
@@ -38,9 +45,9 @@ const action: InnerFunction<typeof API.game.action> = async (body, _, notifier, 
 	return withRoomLock(store.key, async () => {
 		const room = body.roomId ? await PlayfabCtx.rooms.get(body.roomId) : null;
 		if (body.roomId && (room?.phase !== 'playing' || room.gameId !== body.gameId || !room.players.some(p => p.id === player.id)))
-			throw new Error('No active game for this player');
+			throw new Error(ErrorCode.NoActiveGame);
 		const saved = await store.read();
-		if (!saved && body.roomId) throw new Error('Game not found');
+		if (!saved && body.roomId) throw new Error(ErrorCode.GameNotFound);
 		const game = saved ? Game.Factory(body.gameId, saved) : newGame(body.gameId, [player]);
 		game.action(player, body.action, body.data);
 		await store.save(game.state);
@@ -59,7 +66,7 @@ const reset: InnerFunction<typeof API.game.reset> = async (body, _, notifier, pl
 	return withRoomLock(store.key, async () => {
 		const room = body.roomId ? await PlayfabCtx.rooms.get(body.roomId) : null;
 		if (body.roomId && (!room || room.hostId !== player.id || room.gameId !== body.gameId))
-			throw new Error('Only the host can reset this game');
+			throw new Error(ErrorCode.NotRoomHost);
 		const game = newGame(body.gameId, room?.players ?? [player]);
 		await store.save(game.state);
 		if (room) {

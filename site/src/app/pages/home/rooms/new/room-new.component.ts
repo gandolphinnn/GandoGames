@@ -8,7 +8,7 @@ import { GameId } from '@gandogames/shared/dto';
 @Component({
 	selector: 'gg-room-new',
 	host: { class: 'ion-page' },
-	imports: [...BASE_IMPORTS, RouterLink],
+	imports: [BASE_IMPORTS, RouterLink],
 	templateUrl: './room-new.component.html',
 	styleUrl: './room-new.component.scss',
 })

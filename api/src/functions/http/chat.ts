@@ -1,16 +1,16 @@
-import { API, ChatMessage } from '@gandogames/shared/dto';
+import { API, ChatMessage, ErrorCode } from '@gandogames/shared/dto';
 import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
 
 const MSG_CAP = 500;
 
 const chatSendInner: InnerFunction<typeof API.chat.send> = async (body, params, notifier, player) => {
 	const room = await PlayfabCtx.rooms.get(params.roomId);
-	if (room == null) throw new Error('Room not found');
-	if (!room.players.some(p => p.id === player.id)) throw new Error('You are not in this room');
+	if (room == null) throw new Error(ErrorCode.RoomNotFound);
+	if (!room.players.some(p => p.id === player.id)) throw new Error(ErrorCode.NotInRoom);
 
 	const text = body.text?.trim() ?? '';
-	if (!text) throw new Error('Message cannot be empty');
-	if (text.length > MSG_CAP) throw new Error('Message too long');
+	if (!text) throw new Error(ErrorCode.MessageEmpty);
+	if (text.length > MSG_CAP) throw new Error(ErrorCode.MessageTooLong);
 
 	const message: ChatMessage = {
 		playerId: player.id,

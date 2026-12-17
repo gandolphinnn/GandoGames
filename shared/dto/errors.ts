@@ -14,6 +14,7 @@ export enum ErrorCode {
 	InvalidData = 'InvalidParameters',
 	InvalidProviderCredential = 'InvalidProviderCredential',
 	LoginFailed = 'LoginFailed',
+	LoginMethodAlreadyLinked = 'LoginMethodAlreadyLinked',
 	MaxPlayersExceeded = 'MaxPlayersExceeded',
 	MessageEmpty = 'MessageEmpty',
 	MessageTooLong = 'MessageTooLong',

@@ -29,6 +29,10 @@ export class Auth {
 		return !!info?.PrivateInfo?.Email || !!info?.Username || !!info?.OpenIdInfo?.some(provider => provider.ConnectionId != undefined);
 	}
 
+	public static getProviders(info?: PlayFabServerModels.UserAccountInfo): ProviderId[] {
+		return info?.OpenIdInfo?.some(provider => provider.ConnectionId === 'google') ? ['google'] : [];
+	}
+
 	public static async authenticateSession(request: HttpRequest, notifier: InnerFunctionNotifier): Promise<Player> {
 		try {
 			const header = request.headers.get('authorization');
@@ -49,7 +53,7 @@ export class Auth {
 				entityId: userInfo!.TitleInfo!.TitlePlayerAccount!.Id,
 				username: userInfo!.Username,
 				email: userInfo?.PrivateInfo?.Email,
-				providers: userInfo?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId),
+				providers: this.getProviders(userInfo),
 				type: this.isRegistered(userInfo) ? 'user' : 'guest',
 				role: (data?.['role']?.Value as PlayerRole) ?? '',
 				name: userInfo!.TitleInfo?.DisplayName!,
@@ -91,17 +95,8 @@ export class Auth {
 				},
 				sessionTicket: result.SessionTicket!,
 			}
-		} catch (err: any) {
-			switch (err.mgs) {
-				case 'Email address not available':
-					throw new GandoError(ErrorCode.EmailTaken, 409, err);
-				case 'The display name entered is not available.':
-					throw new GandoError(ErrorCode.NameTaken, 409, err);
-				case 'Invalid input parameters':
-					throw new GandoError(ErrorCode.InvalidData, 400, err);
-				default:
-					throw new GandoError(ErrorCode.InternalServerError, 500, err);
-			}
+		} catch (err) {
+			throw this.credentialErrorHandler(err);
 		}
 	}
 
@@ -153,6 +148,20 @@ export class Auth {
 		}
 	}
 
+	public static async credentialsConnect(username: string, email: string, password: string) {
+		try {
+			await pfPromise<PlayFabClientModels.AddUsernamePasswordResult>(
+				cb => PlayFabClient.AddUsernamePassword({
+					Username: username,
+					Email: email,
+					Password: password,
+				}, cb),
+			);
+		} catch (err) {
+			throw this.credentialErrorHandler(err);
+		}
+	}
+
 	public static async providerLogin(idToken: string, providerId: ProviderId): Promise<AuthResponse> {
 		try {
 			const result = await pfPromise<PlayFabClientModels.LoginResult>(
@@ -189,6 +198,20 @@ export class Auth {
 		}
 	}
 
+	public static async providerConnect(idToken: string, providerId: ProviderId) {
+		try {
+			await pfPromise(
+				cb => PlayFabClient.LinkOpenIdConnect({
+					ConnectionId: providerId,
+					IdToken: idToken,
+					ForceLink: false,
+				}, cb),
+			);
+		} catch (err) {
+			throw new GandoError(ErrorCode.InvalidProviderCredential, 400, err);
+		}
+	}
+
 	private static toAuthResponse(result: PlayFabClientModels.LoginResult): AuthResponse {
 		const payload = result.InfoResultPayload;
 		const info = payload?.AccountInfo;
@@ -199,7 +222,7 @@ export class Auth {
 				entityId: result.EntityToken?.Entity!.Id!,
 				username: info?.Username,
 				email: info?.PrivateInfo?.Email,
-				providers: info?.OpenIdInfo?.map(provider => provider.Issuer as ProviderId),
+				providers: this.getProviders(info),
 				type: this.isRegistered(info) ? 'user' : 'guest',
 				role: (userData?.['role']?.Value as PlayerRole) ?? '',
 				name: payload?.PlayerProfile?.DisplayName!,
@@ -226,4 +249,17 @@ export class Auth {
 		}
 		return displayName;
 	};
+
+	private static credentialErrorHandler(err: unknown): GandoError {
+		switch (err instanceof Error ? err.message : undefined) {
+			case 'Email address not available':
+				return new GandoError(ErrorCode.EmailTaken, 409, err);
+			case 'The display name entered is not available.':
+				return new GandoError(ErrorCode.NameTaken, 409, err);
+			case 'Invalid input parameters':
+				return new GandoError(ErrorCode.InvalidData, 400, err);
+			default:
+				return new GandoError(ErrorCode.InternalServerError, 500, err);
+		}
+	}
 }

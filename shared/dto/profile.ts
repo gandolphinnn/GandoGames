@@ -8,6 +8,9 @@ export type PlayerRole = 'admin' | 'moderator' | '';
 
 export type ProviderId = 'google';
 
+export const DISPLAY_NAME_MIN_LENGTH = 3;
+export const DISPLAY_NAME_MAX_LENGTH = 25;
+
 export const USERNAME_REGEX = /^[a-zA-Z0-9_-]{4,20}$/;
 
 /** The basic editable information for a player's profile */
@@ -35,8 +38,8 @@ export interface Player extends PlayerData {
 }
 
 export type ProviderAddRequest = {
-	idToken: string;
 	provider: ProviderId;
+	idToken: string;
 } | {
 	provider: 'credentials';
 	username: string;

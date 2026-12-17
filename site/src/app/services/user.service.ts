@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { API, AuthResponse, GamePlayer, GuestLoginRequest, LangCode, LANGUAGES, LoginRequest, PlayerData, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { API, AuthResponse, GuestLoginRequest, LangCode, LANGUAGES, LoginRequest, Player, PlayerData, ProviderAddRequest, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
@@ -33,7 +33,7 @@ export class UserService {
 	public readonly locale = computed(() => LANGUAGES.find(l => l.value === this.language())?.locale ?? 'en-US');
 
 	/** The player as it looks with the pending preview applied — what the profile UI renders. */
-	public readonly previewedPlayer = computed<GamePlayer | null>(() => {
+	public readonly previewedPlayer = computed<Player | null>(() => {
 		const user = this.user();
 		if (!user) return null;
 		const preview = this._preview();
@@ -146,16 +146,27 @@ export class UserService {
 		const result = await this.backend.call(API.profile.update, { body: request });
 		const current = this._user();
 		if (current?.sessionTicket !== user.sessionTicket) return;
-		const player = { ...current.player, ...(preview ? result : {}) };
-		if (displayName) player.name = displayName;
-		this._user.set({ ...current, player: player });
+		this._user.set({ ...current, player: { ...current.player, ...result } });
 		this._preview.set(null);
 	}
 	//#endregion Profile preview
 
+	public async addLoginMethod(body: ProviderAddRequest): Promise<void> {
+		const user = this._user();
+		if (!user) return;
+		const methods = await this.backend.call(API.profile.addMethod, { body });
+		const current = this._user();
+		if (current?.sessionTicket !== user.sessionTicket) return;
+		if (current.player.type === 'guest') this.storage.remove('guestId');
+		this._user.set({ ...current, player: { ...current.player, ...methods, type: 'user' } });
+	}
+
 	public async deleteAccount(): Promise<void> {
-		if (!this._user()) return;
+		const user = this._user();
+		if (!user) return;
 		await this.backend.call(API.profile.delete);
+		if (this._user()?.sessionTicket !== user.sessionTicket) return;
+		if (user.player.type === 'guest') this.storage.remove('guestId');
 		this.logout();
 	}
 

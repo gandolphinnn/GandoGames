@@ -1,7 +1,9 @@
-import type { AuthResponse, ChatSendRequest, FriendsListResponse, GameActionRequest,
-	GameId, GamePlayer, GameRequest, GameState, GoogleLoginRequest, GuestLoginRequest,
-	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse, ProfileData, ProfileUpdateRequest,
-	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest } from '.';
+import type { AuthResponse, ChatSendRequest, FriendsListResponse,
+	GameActionRequest, GameId, GameRequest, GameState, GuestLoginRequest,
+	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse,
+	PlayerData, Player, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest,
+	RegisterRequest, RoomAccessSetRequest, RoomCreateRequest, RoomData, RoomInviteRequest
+} from ".";
 
 /**
  * ─── The API contract ─────────────────────────────────────────────────────────────
@@ -80,13 +82,13 @@ export const API = {
 	auth: {
 		/** Log in with email + password; mints a new session ticket. */
 		login: endpoint<LoginRequest, AuthResponse>()('auth_login', 'POST', 'auth/login'),
-		googleLogin: endpoint<GoogleLoginRequest, AuthResponse>()('auth_googleLogin', 'POST', 'auth/google'),
+		providerLogin: endpoint<ProviderLoginRequest, AuthResponse>()('auth_providerLogin', 'POST', 'auth/provider'),
 		/** Create a registered account and log it in. */
 		register: endpoint<RegisterRequest, AuthResponse>()('auth_register', 'POST', 'auth/register'),
 		/** Log in (or lazily create) the guest account tied to a client-generated custom id. */
 		guestLogin: endpoint<GuestLoginRequest, AuthResponse>()('auth_guestLogin', 'POST', 'auth/guestLogin'),
-		/** Validate the caller's session ticket and return their player. */
-		check: endpoint<void, GamePlayer>()('auth_check', 'GET', 'auth/check'),
+		/** Validate the caller's session ticket and return their profile. */
+		check: endpoint<void, Player>()('auth_check', 'GET', 'auth/check'),
 	},
 	chat: {
 		send: endpoint<ChatSendRequest, void>()('chat_send', 'POST', 'rooms/{roomId}/chat'),
@@ -118,11 +120,12 @@ export const API = {
 		},
 	},
 	profile: {
-		get: endpoint<void, ProfileData>()('profile_get', 'GET', 'profile'),
 		/** Partially update the caller's profile; returns the resulting full profile. */
-		update: endpoint<ProfileUpdateRequest, ProfileData>()('profile_update', 'PATCH', 'profile'),
+		update: endpoint<Partial<PlayerData>, PlayerData>()('profile_update', 'PATCH', 'profile'),
 		/** Permanently delete the caller's account. */
 		delete: endpoint<void, void>()('profile_delete', 'DELETE', 'profile'),
+		/** Add a login method to this account. */
+		addMethod: endpoint<ProviderAddRequest, ProviderAddResponse>()('profile_add_method', 'POST', 'profile/methods'),
 	},
 	rooms: {
 		create: endpoint<RoomCreateRequest, RoomData>()('room_create', 'POST', 'rooms'),

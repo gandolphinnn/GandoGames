@@ -8,7 +8,7 @@ import { RefreshableContentComponent, PlayerAvatarComponent } from '@gandogames/
 @Component({
 	selector: 'gg-social',
 	host: { class: 'ion-page' },
-	imports: [...BASE_IMPORTS, PlayerAvatarComponent, RefreshableContentComponent],
+	imports: [BASE_IMPORTS, PlayerAvatarComponent, RefreshableContentComponent],
 	templateUrl: './social.component.html',
 	styleUrl: './social.component.scss',
 })

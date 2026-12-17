@@ -1,36 +1,25 @@
 <ion-content [fullscreen]="true">
 	<div class="auth-page">
 		<div class="auth-card">
-			<h1 class="auth-title">{{ 'AUTH.CREATE_ACCOUNT' | translate }}</h1>
+			<header class="auth-header">
+				<div class="auth-brand">
+					<img src="icons/icon-96x96.png" width="48" height="48" alt="" />
+					<span>GandoGames</span>
+				</div>
+				<gg-language-picker [language]="auth.language()" (languageChange)="auth.setAuthLanguage($event)" />
+			</header>
+			<h1 class="auth-title">{{ 'AUTH.WELCOME_IN' | translate }}</h1>
 			<p class="auth-subtitle">{{ 'AUTH.SIGNUP_SUBTITLE' | translate }}</p>
 
-			<form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
-				<div class="field">
-					<label class="field-label">{{ 'AUTH.EMAIL' | translate }}</label>
-					<ion-input fill="outline" type="email" formControlName="email"
-						placeholder="you@example.com" autocomplete="email" />
-					@if (form.controls.email.touched && form.controls.email.hasError('required')) {
-						<span class="field-error">{{ 'AUTH.ERRORS.EMAIL_REQUIRED' | translate }}</span>
-					} @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
-						<span class="field-error">{{ 'AUTH.ERRORS.EMAIL_INVALID' | translate }}</span>
-					}
-				</div>
-				<div class="field">
-					<label class="field-label">{{ 'AUTH.PASSWORD' | translate }}</label>
-					<ion-input fill="outline" type="password" formControlName="password"
-						placeholder="••••••••" autocomplete="new-password" />
-					@if (form.controls.password.touched && form.controls.password.hasError('required')) {
-						<span class="field-error">{{ 'AUTH.ERRORS.PASSWORD_REQUIRED' | translate }}</span>
-					} @else if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
-						<span class="field-error">{{ 'AUTH.ERRORS.PASSWORD_MIN_LENGTH' | translate }}</span>
-					}
-				</div>
-				<ion-button type="submit" expand="block" [disabled]="loading()">
-					{{ (loading() ? 'AUTH.CREATING_ACCOUNT' : 'AUTH.CREATE_ACCOUNT') | translate }}
-				</ion-button>
-			</form>
+			<gg-credentials-form [disabled]="loading()"
+				[submitLabel]="loading() ? 'AUTH.CREATING_ACCOUNT' : 'AUTH.CREATE_ACCOUNT'"
+				(credentialsSubmit)="submit($event)" />
 
-			<p class="auth-footer">{{ 'AUTH.ALREADY_HAVE_ACCOUNT' | translate }} <a class="auth-link" routerLink="/login">{{ 'AUTH.LOGIN' | translate }}</a></p>
+			<div class="auth-divider"><span>{{ 'AUTH.OR' | translate }}</span></div>
+
+			<gg-providers method="register" [loading]="loading()" [locale]="auth.language()"
+				(credential)="authenticateProvider($event)" />
+			<p class="auth-footer">{{ 'AUTH.ALREADY_HAVE_ACCOUNT' | translate }} <a class="auth-link" routerLink="/login" queryParamsHandling="preserve">{{ 'AUTH.LOGIN' | translate }}</a></p>
 		</div>
 	</div>
 </ion-content>

@@ -6,7 +6,7 @@ import { UserService } from '@gandogames/services';
 @Component({
 	selector: 'gg-welcome',
 	host: { class: 'ion-page' },
-	imports: [...BASE_IMPORTS, RouterLink],
+	imports: [BASE_IMPORTS, RouterLink],
 	styleUrl: './welcome.component.scss',
 	templateUrl: './welcome.component.html',
 })

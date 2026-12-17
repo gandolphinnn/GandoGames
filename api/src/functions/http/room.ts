@@ -1,4 +1,4 @@
-import { API, GAMES_CONFIG, GamePlayer, GenerateRoomId, ROOM_ID_LENGTH, RoomData } from '@gandogames/shared/dto';
+import { API, ErrorCode, GAMES_CONFIG, GamePlayer, GenerateRoomId, ROOM_ID_LENGTH, RoomData } from '@gandogames/shared/dto';
 import { Game } from '../../games';
 import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
 
@@ -40,11 +40,11 @@ const roomListInner: InnerFunction<typeof API.rooms.list> = async (_body, _param
 
 const roomGetInner: InnerFunction<typeof API.rooms.get> = async (_body, params, notifier, player) => {
 	const room = await PlayfabCtx.rooms.get(params.roomId);
-	if (room == null) throw new Error('Room not found');
+	if (room == null) throw new Error(ErrorCode.RoomNotFound);
 	const idx = room.players.findIndex(p => p.id === player.id);
 	// A closed room is invisible to anyone who isn't already a member — indistinguishable from
 	// a missing room, so it can't be reached by code lookup or a direct URL either.
-	if (room.access === 'closed' && idx === -1) throw new Error('Room not found');
+	if (room.access === 'closed' && idx === -1) throw new Error(ErrorCode.RoomNotFound);
 	if (idx !== -1 && room.players[idx].icon !== player.icon) {
 		room.players[idx] = { ...room.players[idx], icon: player.icon };
 		await PlayfabCtx.rooms.upsert(params.roomId, room);
@@ -55,14 +55,14 @@ const roomGetInner: InnerFunction<typeof API.rooms.get> = async (_body, params, 
 
 const roomJoinInner: InnerFunction<typeof API.rooms.join> = async (_body, params, notifier, player) => {
 	const room = await PlayfabCtx.rooms.get(params.roomId);
-	if (room == null) throw new Error('Room not found');
-	if (room.phase !== 'waiting') throw new Error('Game already started');
-	if (room.players.some(p => p.id === player.id)) throw new Error('Already in this room');
-	if (room.kickedPlayers?.includes(player.id)) throw new Error('This room is closed');
-	if (room.access === 'closed') throw new Error('This room is closed');
+	if (room == null) throw new Error(ErrorCode.RoomNotFound);
+	if (room.phase !== 'waiting') throw new Error(ErrorCode.GameStarted);
+	if (room.players.some(p => p.id === player.id)) throw new Error(ErrorCode.AlreadyInRoom);
+	if (room.kickedPlayers?.includes(player.id)) throw new Error(ErrorCode.RoomClosed);
+	if (room.access === 'closed') throw new Error(ErrorCode.RoomClosed);
 
 	const gameConfig = GAMES_CONFIG[room.gameId];
-	if (room.players.length >= gameConfig.maxPlayers) throw new Error('Max players for this game');
+	if (room.players.length >= gameConfig.maxPlayers) throw new Error(ErrorCode.MaxPlayersExceeded);
 
 	room.players.push(player);
 	await PlayfabCtx.rooms.upsert(params.roomId, room);
@@ -73,8 +73,8 @@ const roomJoinInner: InnerFunction<typeof API.rooms.join> = async (_body, params
 
 const roomLeaveInner: InnerFunction<typeof API.rooms.leave> = async (_body, params, notifier, player) => {
 	const room = await PlayfabCtx.rooms.get(params.roomId);
-	if (room == null) throw new Error('Room not found');
-	if (!room.players.some(p => p.id === player.id)) throw new Error('You are not in this room');
+	if (room == null) throw new Error(ErrorCode.RoomNotFound);
+	if (!room.players.some(p => p.id === player.id)) throw new Error(ErrorCode.NotInRoom);
 
 	notifier.removeFromGroup(player.id, room.id);
 
@@ -98,7 +98,7 @@ const roomLeaveInner: InnerFunction<typeof API.rooms.leave> = async (_body, para
 			room.phase = 'waiting';
 		} else {
 			const state = await store.get(room.id);
-			if (!state) throw new Error('Game not found');
+			if (!state) throw new Error(ErrorCode.GameNotFound);
 			const game = Game.Factory(room.gameId, state);
 			game.removePlayer(player.id);
 			await store.upsert(room.id, game.state);
@@ -110,20 +110,20 @@ const roomLeaveInner: InnerFunction<typeof API.rooms.leave> = async (_body, para
 };
 
 /** Get the room from its ID anche checks that the current player is actually the host */
-async function getHostedRoom(roomId: string, playerId: string) {
+async function getHostedRoom(roomId: string, playerId: string, onlyWaitingPhase = true): Promise<RoomData> {
 	const room = await PlayfabCtx.rooms.get(roomId);
-	if (room == null) throw new Error('Room not found');
-	if (room.hostId !== playerId) throw new Error('You are not the host of this room');
+	if (room == null) throw new Error(ErrorCode.RoomNotFound);
+	if (room.hostId !== playerId) throw new Error(ErrorCode.NotRoomHost);
+	if (onlyWaitingPhase && room.phase !== 'waiting') throw new Error(ErrorCode.GameStarted);
 	return room;
 }
 
 const roomStartInner: InnerFunction<typeof API.rooms.start> = async (_body, params, notifier, player) => {
 	const room = await getHostedRoom(params.roomId, player.id);
-	if (room.phase !== 'waiting') throw new Error('Game already started');
 
 	const gameConfig = GAMES_CONFIG[room.gameId];
-	if (room.players.length > gameConfig.maxPlayers) throw new Error('Max players for this game');
-	if (room.players.length < gameConfig.minPlayers) throw new Error('Not enough players for this game');
+	if (room.players.length > gameConfig.maxPlayers) throw new Error(ErrorCode.MaxPlayersExceeded);
+	if (room.players.length < gameConfig.minPlayers) throw new Error(ErrorCode.NotEnoughPlayers);
 
 	room.phase = 'playing';
 	await PlayfabCtx.rooms.upsert(params.roomId, room);
@@ -139,7 +139,6 @@ const roomStartInner: InnerFunction<typeof API.rooms.start> = async (_body, para
 
 const roomSetAccessInner: InnerFunction<typeof API.rooms.setAccess> = async (body, params, notifier, player) => {
 	const room = await getHostedRoom(params.roomId, player.id);
-	if (room.phase !== 'waiting') throw new Error('Game already started');
 
 	room.access = body.access;
 	await PlayfabCtx.rooms.upsert(params.roomId, room);
@@ -149,10 +148,9 @@ const roomSetAccessInner: InnerFunction<typeof API.rooms.setAccess> = async (bod
 
 const roomInviteInner: InnerFunction<typeof API.rooms.invite> = async (body, params, notifier, player) => {
 	const room = await getHostedRoom(params.roomId, player.id);
-	if (room.phase !== 'waiting') throw new Error('Game already started');
 	const gameConfig = GAMES_CONFIG[room.gameId];
-	if (room.players.length >= gameConfig.maxPlayers) throw new Error('Room is full');
-	if (room.players.some(p => p.id === body.friendId)) throw new Error('Player is already in this room');
+	if (room.players.length >= gameConfig.maxPlayers) throw new Error(ErrorCode.RoomFull);
+	if (room.players.some(p => p.id === body.friendId)) throw new Error(ErrorCode.PlayerAlreadyInRoom);
 
 	// Inviting a previously-kicked player clears their kick, so they can accept and rejoin.
 	if (room.kickedPlayers?.includes(body.friendId)) {
@@ -166,9 +164,8 @@ const roomInviteInner: InnerFunction<typeof API.rooms.invite> = async (body, par
 
 const roomKickInner: InnerFunction<typeof API.rooms.kick> = async (_body, params, notifier, player) => {
 	const room = await getHostedRoom(params.roomId, player.id);
-	if (room.phase !== 'waiting') throw new Error('Game already started');
-	if (params.playerId === player.id) throw new Error('You cannot kick yourself');
-	if (!room.players.some(p => p.id === params.playerId)) throw new Error('Player not found in this room');
+	if (params.playerId === player.id) throw new Error(ErrorCode.CannotKickSelf);
+	if (!room.players.some(p => p.id === params.playerId)) throw new Error(ErrorCode.PlayerNotFoundInRoom);
 
 	// The room still exists for the kicked player; the roomUpsert below (carrying them in
 	// kickedPlayers) is what notifies them. Don't also send roomDeleted — that would surface a
@@ -184,10 +181,9 @@ const roomKickInner: InnerFunction<typeof API.rooms.kick> = async (_body, params
 
 const roomAddBotInner: InnerFunction<typeof API.rooms.addBot> = async (_body, params, notifier, player) => {
 	const room = await getHostedRoom(params.roomId, player.id);
-	if (room.phase !== 'waiting') throw new Error('Game already started');
 	const gameConfig = GAMES_CONFIG[room.gameId];
-	if (!gameConfig.supportsBots) throw new Error('Bots are not supported in this game');
-	if (room.players.length >= gameConfig.maxPlayers) throw new Error('Room is full');
+	if (!gameConfig.supportsBots) throw new Error(ErrorCode.BotsNotSupported);
+	if (room.players.length >= gameConfig.maxPlayers) throw new Error(ErrorCode.RoomFull);
 
 	const botsInRoom = room.players.filter(p => p.type === 'bot').length;
 	const id = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -199,7 +195,6 @@ const roomAddBotInner: InnerFunction<typeof API.rooms.addBot> = async (_body, pa
 		icon: 'bot',
 		theme: 'light',
 		language: 'en',
-		role: '',
 	};
 	room.players.push(bot);
 	await PlayfabCtx.rooms.upsert(params.roomId, room);
@@ -207,7 +202,7 @@ const roomAddBotInner: InnerFunction<typeof API.rooms.addBot> = async (_body, pa
 };
 
 const roomDeleteInner: InnerFunction<typeof API.rooms.delete> = async (_body, params, notifier, player) => {
-	await getHostedRoom(params.roomId, player.id);
+	await getHostedRoom(params.roomId, player.id, false);
 
 	await PlayfabCtx.rooms.delete(params.roomId);
 	notifier.roomDeleted(params.roomId);

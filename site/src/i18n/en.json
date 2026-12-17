@@ -3,7 +3,8 @@
 		"TITLE": "Welcome to GandoGames!",
 		"RETURNING": "Welcome back, {{name}}!",
 		"DESCRIPTION": "GandoGames is an online games lounge. Join a table with other players or pick a game to play on your own.",
-		"GAMES": "Explore games"
+		"GAMES": "Explore games",
+		"ABOUT": "TThis project is a work in progress, open source, and built with Angular, Azure Functions, and PlayFab."
 	},
 	"COMMON": {
 		"YES": "Yes",
@@ -25,18 +26,13 @@
 		"ACTIVE_ROOMS": "Active Rooms",
 		"LOGIN": "Log in"
 	},
-	"ABOUT": {
-		"TITLE": "About",
-		"HEADING": "About GandoGames",
-		"TAGLINE": "A small collection of multiplayer party games playable in your browser.",
-		"STACK": "Built with Angular, Azure Functions, and PlayFab."
-	},
 	"AUTH": {
 		"PROFILE_TITLE": "How should other players see you?",
 		"GUEST_NOTICE": "Guest accounts have limited features and your profile may be deleted.",
 		"PROFILE_FAILED": "Could not save your profile. Check the name and try again.",
 		"GOOGLE_UNAVAILABLE": "Google sign-in is temporarily unavailable.",
 		"WELCOME_BACK": "Welcome back",
+		"WELCOME_IN": "Welcome",
 		"LOGIN_SUBTITLE": "Log in to GandoGames",
 		"EMAIL": "Email",
 		"PASSWORD": "Password",
@@ -57,6 +53,8 @@
 			"EMAIL_INVALID": "Enter a valid email",
 			"PASSWORD_REQUIRED": "Password is required",
 			"PASSWORD_MIN_LENGTH": "At least 6 characters",
+			"PASSWORD_MAX_LENGTH": "At most 100 characters",
+			"USERNAME_INVALID": "Use 4–20 letters, numbers, underscores or hyphens.",
 			"USERNAME_REQUIRED": "Username is required",
 			"USERNAME_MIN_LENGTH": "At least 3 characters",
 			"USERNAME_MAX_LENGTH": "At most 20 characters"
@@ -75,6 +73,17 @@
 		}
 	},
 	"PROFILE": {
+		"USERNAME": "Username",
+		"PREFERENCES": "Preferences",
+		"LOGIN_METHODS": "Login methods",
+		"PASSWORD_LOGIN": "Email and password",
+		"LINKED": "Linked",
+		"ADD_CREDENTIALS": "Add credentials",
+		"METHOD_ADDED": "Login method added",
+		"LINK_GOOGLE": "Link Google to your account",
+		"ACCOUNT_ACTIONS": "Account",
+		"LIGHT_THEME": "Light theme",
+		"DARK_THEME": "Dark theme",
 		"DISPLAY_NAME": "Display name",
 		"NAME_LENGTH": "Enter 3 to 25 characters.",
 		"TITLE": "Profile",

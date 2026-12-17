@@ -14,7 +14,6 @@ function buildPlayer(id: string, name: string): GamePlayer {
 		icon: 'profile',
 		theme: 'light',
 		language: 'en',
-		role: '',
 	};
 }
 

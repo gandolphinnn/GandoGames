@@ -4,8 +4,8 @@ import {
 	add, alertCircle, arrowBack, arrowForward, arrowForwardCircle,
 	chatbubbles, checkmark, checkmarkCircle, chevronForward, close, colorPaletteOutline, contrastOutline, copy,
 	dice, fileTray, flash, gameController, globe, helpCircle, informationCircle,
-	languageOutline, link, listOutline, lockClosed, logInOutline, logOutOutline,
-	moon, moonOutline, people, personAdd, personCircle, personRemove, ribbon,
+	languageOutline, link, listOutline, lockClosed, lockClosedOutline, logInOutline, logoGithub, logOutOutline,
+	mailOutline, moon, moonOutline, people, personAdd, personCircle, personOutline, personRemove, ribbon,
 	send, settingsOutline, sunny, sunnyOutline,
 	trash, trashOutline, warning,
 } from 'ionicons/icons';
@@ -16,8 +16,8 @@ addIcons({
 	add, alertCircle, arrowBack, arrowForward, arrowForwardCircle,
 	chatbubbles, checkmark, checkmarkCircle, chevronForward, close, colorPaletteOutline, contrastOutline, copy,
 	dice, fileTray, flash, gameController, globe, helpCircle, informationCircle,
-	languageOutline, link, listOutline, lockClosed, logInOutline, logOutOutline,
-	moon, moonOutline, people, personAdd, personCircle, personRemove, ribbon,
+	languageOutline, link, listOutline, lockClosed, lockClosedOutline, logInOutline, logoGithub, logOutOutline,
+	mailOutline, moon, moonOutline, people, personAdd, personCircle, personOutline, personRemove, ribbon,
 	send, settingsOutline, sunny, sunnyOutline,
 	trash, trashOutline, warning,
 });

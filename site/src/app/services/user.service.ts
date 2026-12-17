@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { API, AuthResponse, GamePlayer, GuestLoginRequest, LANGUAGES, LoginRequest, ProfileData, ProfileUpdateRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { API, AuthResponse, GuestLoginRequest, LangCode, LANGUAGES, LoginRequest, Player, PlayerData, ProviderAddRequest, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
@@ -20,15 +20,20 @@ export class UserService {
 	 * preview through the theme/language effects. Persisted only by `saveProfile()`;
 	 * `discardPreview()` reverts everything to the saved profile.
 	 */
-	private readonly _preview = signal<Partial<ProfileData> | null>(null);
+	private readonly _preview = signal<Partial<PlayerData> | null>(null);
 
 	public readonly theme = computed(() => this._preview()?.theme ?? this.user()?.player.theme ?? 'dark');
 	public readonly isDarkTheme = computed(() => this.theme() !== 'light');
-	public readonly language = computed(() => this._preview()?.language ?? this.user()?.player.language ?? this.deviceLanguage());
+	private readonly authLanguage = signal(this.storage.getString('authLanguage'));
+
+	public readonly language = computed(() => {
+		const preferred = LANGUAGES.find(option => option.value === this.authLanguage());
+		return this._preview()?.language ?? this.user()?.player.language ?? preferred?.value ?? this.deviceLanguage();
+	});
 	public readonly locale = computed(() => LANGUAGES.find(l => l.value === this.language())?.locale ?? 'en-US');
 
 	/** The player as it looks with the pending preview applied — what the profile UI renders. */
-	public readonly previewedPlayer = computed<GamePlayer | null>(() => {
+	public readonly previewedPlayer = computed<Player | null>(() => {
 		const user = this.user();
 		if (!user) return null;
 		const preview = this._preview();
@@ -40,7 +45,7 @@ export class UserService {
 		const user = this.user();
 		const preview = this._preview();
 		if (!user || !preview) return false;
-		return (Object.entries(preview) as [keyof ProfileData, ProfileData[keyof ProfileData]][])
+		return (Object.entries(preview) as [keyof PlayerData, PlayerData[keyof PlayerData]][])
 			.some(([key, value]) => user.player[key] !== value);
 	});
 
@@ -60,7 +65,7 @@ export class UserService {
 			if (!ticket) return; //! If there is not the sesssion ticket, don't log automatically as guest.
 
 			const player = await this.backend.call(API.auth.check);
-			this.setSession({ player, sessionTicket: ticket });
+			this.setSession({ player: player, sessionTicket: ticket });
 		} catch {
 			this.storage.remove('sessionTicket');
 			const guestId = this.storage.getString('guestId');
@@ -77,19 +82,24 @@ export class UserService {
 	//#endregion Init
 
 	//#region Auth
-	public async loginWithGoogle(idToken: string): Promise<void> {
-		const result = await this.backend.call(API.auth.googleLogin, { body: { idToken } });
+	public setAuthLanguage(language: LangCode): void {
+		this.storage.setString('authLanguage', language);
+		this.authLanguage.set(language);
+	}
+
+	public async loginWithProvider(body: ProviderLoginRequest): Promise<void> {
+		const result = await this.backend.call(API.auth.providerLogin, { body });
 		this.setSession(result);
 	}
 
-	public async login(email: string, password: string): Promise<void> {
-		const request: LoginRequest = { email, password };
+	public async login(term: string, password: string): Promise<void> {
+		const request: LoginRequest = { term, password };
 		const result = await this.backend.call(API.auth.login, { body: request });
 		this.setSession(result);
 	}
 
-	public async register(email: string, password: string): Promise<void> {
-		const request: RegisterRequest = { email, password };
+	public async register(username: string, email: string, password: string): Promise<void> {
+		const request: RegisterRequest = { username, email, password };
 		const result = await this.backend.call(API.auth.register, { body: request });
 		this.setSession(result);
 	}
@@ -116,7 +126,7 @@ export class UserService {
 
 	//#region Profile preview
 	/** Stage profile changes as a live preview; nothing is sent to the API until `saveProfile()`. */
-	public previewProfileData(data: Partial<ProfileData>): void {
+	public previewProfileData(data: Partial<PlayerData>): void {
 		if (!this._user()) return;
 		this._preview.update(preview => ({ ...preview, ...data }));
 	}
@@ -131,21 +141,32 @@ export class UserService {
 		const user = this._user();
 		const preview = this._preview();
 		if (!user || (!preview && !displayName)) return;
-		const request: ProfileUpdateRequest = { ...preview };
-		if (displayName) request.displayName = displayName;
+		const request: Partial<PlayerData> = { ...preview };
+		if (displayName) request.name = displayName;
 		const result = await this.backend.call(API.profile.update, { body: request });
 		const current = this._user();
 		if (current?.sessionTicket !== user.sessionTicket) return;
-		const player = { ...current.player, ...(preview ? result : {}) };
-		if (displayName) player.name = displayName;
-		this._user.set({ ...current, player });
+		this._user.set({ ...current, player: { ...current.player, ...result } });
 		this._preview.set(null);
 	}
 	//#endregion Profile preview
 
+	public async addLoginMethod(body: ProviderAddRequest): Promise<void> {
+		const user = this._user();
+		if (!user) return;
+		const methods = await this.backend.call(API.profile.addMethod, { body });
+		const current = this._user();
+		if (current?.sessionTicket !== user.sessionTicket) return;
+		if (current.player.type === 'guest') this.storage.remove('guestId');
+		this._user.set({ ...current, player: { ...current.player, ...methods, type: 'user' } });
+	}
+
 	public async deleteAccount(): Promise<void> {
-		if (!this._user()) return;
+		const user = this._user();
+		if (!user) return;
 		await this.backend.call(API.profile.delete);
+		if (this._user()?.sessionTicket !== user.sessionTicket) return;
+		if (user.player.type === 'guest') this.storage.remove('guestId');
 		this.logout();
 	}
 
@@ -154,14 +175,6 @@ export class UserService {
 		// so the two never diverge (e.g. a guest restored via /auth/check stays a guest).
 		this._user.set(response);
 		this.storage.setString('sessionTicket', response.sessionTicket);
-	}
-
-	public async saveDisplayName(name: string): Promise<void> {
-		const current = this.user();
-		if (!current) return;
-		await this.backend.call(API.profile.update, { body: { displayName: name } });
-		if (this.user()?.sessionTicket === current.sessionTicket)
-			this._user.set({ ...current, player: { ...current.player, name, needsDisplayName: false } });
 	}
 
 	public deviceLanguage() {

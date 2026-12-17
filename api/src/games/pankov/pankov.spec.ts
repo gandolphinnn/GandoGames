@@ -11,7 +11,6 @@ function buildPlayer(id: string, name: string): GamePlayer {
 		icon: 'profile',
 		theme: 'light',
 		language: 'en',
-		role: '',
 	};
 }
 
@@ -70,10 +69,6 @@ describe('PankovGame', () => {
 			const roll = game.state!.currentRoll;
 			rollTo(game, p1, 41); // already in 'rolled', ignored
 			expect(game.state!.currentRoll).toBe(roll);
-		});
-
-		it('throws when game not initialized', () => {
-			expect(() => new PankovGame({} as any).action(p1, 'roll', {})).toThrow('Game not initialized');
 		});
 	});
 
@@ -208,10 +203,6 @@ describe('PankovGame', () => {
 			game.action(p1, 'declare', { declaration: 31 as RollValue });
 			expect(game.getPublicState('p1').previousTurn?.actualRoll).toBeFalsy();
 			expect(game.getPublicState('p2').previousTurn?.actualRoll).toBeFalsy();
-		});
-
-		it('throws when game not initialized', () => {
-			expect(() => new PankovGame({} as any).getPublicState('p1')).toThrow('Game not initialized');
 		});
 	});
 

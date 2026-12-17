@@ -1,4 +1,4 @@
-import { GamePlayer, GameState, GameId, GAMES_CONFIG, GameConfig } from '@gandogames/shared/dto';
+import { GamePlayer, GameState, GameId, GAMES_CONFIG, GameConfig, ErrorCode } from '@gandogames/shared/dto';
 
 export abstract class Game<TState extends GameState = GameState> {
 	public config: GameConfig;
@@ -27,6 +27,6 @@ export abstract class Game<TState extends GameState = GameState> {
 
 	public static Factory: <TState extends GameState = GameState>(name: GameId, state: TState) => Game = (_type, _state) => {
 		// Not implemented because it will be overridden in @api/src/games
-		throw new Error('Not implemented');
+		throw new Error(ErrorCode.NotImplemented);
 	};
 }

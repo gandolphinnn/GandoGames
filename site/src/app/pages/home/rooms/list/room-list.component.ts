@@ -1,5 +1,4 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { arrowForwardCircle } from 'ionicons/icons';
 import { GenerateRoomId, RoomData } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
@@ -10,7 +9,7 @@ import { RefreshableContentComponent } from '@gandogames/components';
 @Component({
 	selector: 'gg-room-list',
 	host: { class: 'ion-page' },
-	imports: [...BASE_IMPORTS, RefreshableContentComponent],
+	imports: [BASE_IMPORTS, RefreshableContentComponent],
 	templateUrl: './room-list.component.html',
 	styleUrl: './room-list.component.scss',
 })
@@ -19,7 +18,6 @@ export class RoomListComponent implements OnInit {
 	private readonly roomService = inject(RoomService);
 	private readonly gameService = inject(GameService);
 
-	protected readonly arrowForwardCircle = arrowForwardCircle;
 	public readonly generateRoomId = GenerateRoomId;
 	protected readonly games = this.gameService.allGames.filter(game => game.category === 'room');
 	public readonly browsableRooms = this.roomService.browsableRooms;

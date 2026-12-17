@@ -1,41 +1,53 @@
 import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
-import { API, ErrorCode, IconType, LANGUAGES, LangCode, PLAYER_ICONS, Theme, USERNAME_REGEX } from '@gandogames/shared/dto';
+import { API, DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, ErrorCode, GandoError, LANGUAGES, PLAYER_ICONS } from '@gandogames/shared/dto';
 import { Auth, InnerFunction, pfPromise, registerEndpoint } from '../..';
 
 const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body, _params, notifier, player) => {
-	const data: Record<string, string> = {};
-	if (body.icon && !PLAYER_ICONS.some(icon => icon.id === body.icon && !icon.reserved)) throw new Error(ErrorCode.InvalidIcon);
-	if (body.language && !LANGUAGES.some(language => language.value === body.language)) throw new Error(ErrorCode.InvalidLanguage);
-	const name = body.name?.trim();
-	if (!name || !USERNAME_REGEX.test(name)) {
-		notifier.errorCode = 400;
-		throw new Error(ErrorCode.InvalidName);
+	if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(ErrorCode.InvalidData);
+	if (body.icon !== undefined && !PLAYER_ICONS.some(icon => icon.id === body.icon && !icon.reserved)) {
+		throw new GandoError(ErrorCode.InvalidIcon, 400);
 	}
-	if (body.theme) data['theme'] = body.theme;
-	if (body.icon) data['icon'] = body.icon;
-	if (body.language) data['language'] = body.language;
+	if (body.language !== undefined && !LANGUAGES.some(language => language.value === body.language)) {
+		throw new GandoError(ErrorCode.InvalidLanguage, 400);
+	}
+	if (body.theme !== undefined && body.theme !== 'light' && body.theme !== 'dark') {
+		throw new GandoError(ErrorCode.InvalidData, 400);
+	}
+	const requestedName = typeof body.name === 'string' ? body.name.trim() : undefined;
+	if (body.name !== undefined && (!requestedName || requestedName.length < DISPLAY_NAME_MIN_LENGTH
+		|| requestedName.length > DISPLAY_NAME_MAX_LENGTH)) {
+		throw new GandoError(ErrorCode.InvalidName, 400);
+	}
 
+	notifier.errorCode = 500;
+	let name = player.name;
+	if (requestedName !== undefined && requestedName !== name) {
+		const updated = await pfPromise<PlayFabAdminModels.UpdateUserTitleDisplayNameResult>(
+			cb => PlayFabAdmin.UpdateUserTitleDisplayName({ PlayFabId: player.id, DisplayName: requestedName }, cb),
+		);
+		if (updated.DisplayName !== undefined && updated.DisplayName !== requestedName) {
+			notifier.errorCode = 400;
+			throw new Error(ErrorCode.InvalidName);
+		}
+		name = updated.DisplayName ?? requestedName;
+	}
+
+	const { theme, icon, language } = body;
+	const data: Record<string, string> = {};
+	if (theme !== undefined) data['theme'] = theme;
+	if (icon !== undefined) data['icon'] = icon;
+	if (language !== undefined) data['language'] = language;
 	if (Object.keys(data).length > 0) {
 		await pfPromise<PlayFabServerModels.UpdateUserDataResult>(
 			cb => PlayFabServer.UpdateUserData({ PlayFabId: player.id, Data: data }, cb),
 		);
 	}
-	if (name && name !== player.name) {
-		await pfPromise(cb => PlayFabAdmin.UpdateUserTitleDisplayName({ PlayFabId: player.id, DisplayName: name }, cb));
-	}
 
-	const fullResult = await pfPromise<PlayFabServerModels.GetPlayerCombinedInfoResult>(
-		cb => PlayFabServer.GetPlayerCombinedInfo({
-			PlayFabId: player.id,
-			InfoRequestParameters: Auth.INFO_REQUEST_PARAMS,
-		}, cb),
-	);
-	const result = fullResult.InfoResultPayload!;
 	return {
-		name: result.PlayerProfile?.DisplayName ?? player.name,
-		theme: result.UserData?.['theme']?.Value as Theme ?? Auth.DEF_DATA.theme,
-		icon: result.UserData?.['icon']?.Value as IconType ?? Auth.DEF_DATA.icon,
-		language: result.UserData?.['language']?.Value as LangCode ?? Auth.DEF_DATA.language,
+		name,
+		theme: theme ?? player.theme,
+		icon: icon ?? player.icon,
+		language: language ?? player.language,
 	};
 };
 

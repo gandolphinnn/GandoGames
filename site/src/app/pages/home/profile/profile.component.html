@@ -69,58 +69,27 @@
 							}
 						</div>
 					</div>
-					<ion-button type="submit" class="save-button" [disabled]="!hasPendingChanges() || invalidName() || busy()">
+					<button type="submit" class="save-button" [disabled]="!hasPendingChanges() || invalidName() || busy()">
 						{{ (saving() ? 'COMMON.SAVING' : 'COMMON.SAVE') | translate }}
-					</ion-button>
+					</button>
 				</ion-card>
 			</form>
 
 			<div class="profile-column">
 				<ion-card class="profile-card" aria-labelledby="profile-login-methods">
 					<h2 id="profile-login-methods">{{ 'PROFILE.LOGIN_METHODS' | translate }}</h2>
-					@if (p.username || p.email) {
+					@if (p.username && p.email) {
 						<div class="setting-row">
 							<span>{{ 'PROFILE.PASSWORD_LOGIN' | translate }}</span>
+							<b>{{ p.email }}</b>
 							<span class="method-status">{{ 'PROFILE.LINKED' | translate }}</span>
 						</div>
 					} @else {
-						<details class="credentials-details">
-							<summary>{{ 'PROFILE.ADD_CREDENTIALS' | translate }}</summary>
-							<form [formGroup]="credentialsForm" (ngSubmit)="addCredentials()">
-								<fieldset [disabled]="busy()">
-									<div class="profile-field">
-										<label for="profile-new-username">{{ 'PROFILE.USERNAME' | translate }}</label>
-										<input id="profile-new-username" formControlName="username" autocomplete="username"
-											aria-describedby="profile-username-rule" />
-										<small id="profile-username-rule" [class.field-error]="credentialsForm.controls.username.touched && credentialsForm.controls.username.invalid">
-											{{ 'PROFILE.USERNAME_RULE' | translate }}
-										</small>
-									</div>
-									<div class="profile-field">
-										<label for="profile-email">{{ 'AUTH.EMAIL' | translate }}</label>
-										<input id="profile-email" type="email" formControlName="email" autocomplete="email"
-											[attr.aria-invalid]="credentialsForm.controls.email.touched && credentialsForm.controls.email.invalid" />
-										@if (credentialsForm.controls.email.touched && credentialsForm.controls.email.invalid) {
-											<small class="field-error">{{ 'AUTH.ERRORS.EMAIL_INVALID' | translate }}</small>
-										}
-									</div>
-									<div class="profile-field">
-										<label for="profile-password">{{ 'AUTH.PASSWORD' | translate }}</label>
-										<ion-input id="profile-password" fill="outline" type="password" formControlName="password" autocomplete="new-password"
-											[attr.aria-label]="'AUTH.PASSWORD' | translate" [placeholder]="'AUTH.PASSWORD' | translate">
-											<ion-icon slot="start" name="lock-closed-outline" aria-hidden="true" />
-											<ion-input-password-toggle slot="end" />
-										</ion-input>
-										<small id="profile-password-rule" [class.field-error]="credentialsForm.controls.password.touched && credentialsForm.controls.password.invalid">
-											{{ 'PROFILE.PASSWORD_RULE' | translate }}
-										</small>
-									</div>
-									<ion-button type="submit" fill="outline" [disabled]="busy()">
-										{{ 'PROFILE.ADD_CREDENTIALS' | translate }}
-									</ion-button>
-								</fieldset>
-							</form>
-						</details>
+						<div class="setting-row setting-row-stacked">
+							<span class="setting-label">{{ 'PROFILE.ADD_CREDENTIALS' | translate }}</span>
+							<gg-credentials-form [disabled]="busy()" submitLabel="PROFILE.ADD_CREDENTIALS"
+								(credentialsSubmit)="addCredentials($event)" />
+						</div>
 					}
 
 					@if (p.providers?.includes('google')) {

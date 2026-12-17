@@ -1,19 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { addIcons } from 'ionicons';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { IonCard, IonInput, IonInputPasswordToggle, IonSegment, IonSegmentButton, ViewDidLeave } from '@ionic/angular';
-import { DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, GamePlayer, IconType, LangCode, PLAYER_ICONS, PlayerIcon, ProviderAddRequest, USERNAME_REGEX } from '@gandogames/shared/dto';
+import { IonCard, IonSegment, IonSegmentButton, ViewDidLeave } from '@ionic/angular';
+import { DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, GamePlayer, IconType, LangCode, PLAYER_ICONS, PlayerIcon, ProviderAddRequest, RegisterRequest } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { UserService, ToastService, UrlService } from '@gandogames/services';
-import { LanguagePickerComponent, PlayerAvatarComponent, ProvidersComponent } from '@gandogames/components';
+import { CredentialsFormComponent, LanguagePickerComponent, PlayerAvatarComponent, ProvidersComponent } from '@gandogames/components';
 
 @Component({
 	selector: 'gg-profile',
 	host: { class: 'ion-page' },
 	imports: [
 		BASE_IMPORTS,
-		IonCard, IonInput,IonInputPasswordToggle, IonSegment, IonSegmentButton, PlayerAvatarComponent, LanguagePickerComponent, ProvidersComponent, ReactiveFormsModule,
+		IonCard, IonSegment, IonSegmentButton, PlayerAvatarComponent, LanguagePickerComponent, ProvidersComponent, CredentialsFormComponent,
 	],
 	templateUrl: './profile.component.html',
 	styleUrl: './profile.component.scss',
@@ -42,11 +40,7 @@ export class ProfileComponent implements ViewDidLeave {
 	protected readonly busy = computed(() => this.saving() || this.linking() || this.deleting());
 	protected readonly language = this.userService.language;
 	protected readonly maxDisplayNameLength = DISPLAY_NAME_MAX_LENGTH;
-	protected readonly credentialsForm = new FormGroup({
-		username: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(USERNAME_REGEX)] }),
-		email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-		password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6), Validators.maxLength(100)] }),
-	});
+	private readonly credentialsForm = viewChild(CredentialsFormComponent);
 	public readonly isDark = this.userService.isDarkTheme;
 
 	public readonly icons: PlayerIcon[] = PLAYER_ICONS.filter(i => !i.reserved);
@@ -54,7 +48,7 @@ export class ProfileComponent implements ViewDidLeave {
 	/** Leaving the page drops any unsaved preview, restoring the saved settings. */
 	public ionViewDidLeave(): void {
 		this.draftName.set(null);
-		this.credentialsForm.reset();
+		this.credentialsForm()?.reset();
 		this.userService.discardPreview();
 	}
 
@@ -88,10 +82,8 @@ export class ProfileComponent implements ViewDidLeave {
 		}
 	}
 
-	protected async addCredentials(): Promise<void> {
-		this.credentialsForm.markAllAsTouched();
-		if (this.credentialsForm.invalid) return;
-		await this.addMethod({ provider: 'credentials', ...this.credentialsForm.getRawValue() });
+	protected addCredentials(credentials: RegisterRequest): Promise<void> {
+		return this.addMethod({ provider: 'credentials', ...credentials });
 	}
 
 	protected async addMethod(body: ProviderAddRequest): Promise<void> {
@@ -99,7 +91,7 @@ export class ProfileComponent implements ViewDidLeave {
 		this.linking.set(true);
 		try {
 			await this.userService.addLoginMethod(body);
-			this.credentialsForm.reset();
+			this.credentialsForm()?.reset();
 			this.toast.success(this.translate.instant('PROFILE.METHOD_ADDED') as string);
 		} catch {
 			// BackendService has already displayed the error.

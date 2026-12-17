@@ -1,4 +1,5 @@
 export { ChatComponent } from './chat/chat.component';
+export { CredentialsFormComponent } from './credentials-form/credentials-form.component';
 export { GameShellComponent } from './game-shell/game-shell.component';
 export { InviteModalComponent } from './invite-modal/invite-modal.component';
 export { LanguagePickerComponent } from './language-picker/language-picker.component';

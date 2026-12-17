@@ -5,13 +5,22 @@ import { BackendService } from '../backend.service';
 import { StorageService } from '../storage.service';
 import { ToastService } from '../toast.service';
 import { API } from '@gandogames/shared/dto';
-import type { AnyEndpoint, AuthResponse, GamePlayer, PlayerType } from '@gandogames/shared/dto';
+import type { AnyEndpoint, AuthResponse, GamePlayer, Player, PlayerType } from '@gandogames/shared/dto';
 
-function makePlayer(id: string, name: string, type: PlayerType): GamePlayer {
-	return { id, name, entityId: id, icon: 'profile', theme: 'dark', language: 'en', type, role: '' };
+function makePlayer(id: string, name: string, type: PlayerType): Player {
+	return {
+		id,
+		name,
+		entityId: id,
+		icon: 'profile',
+		theme: 'dark',
+		language: 'en',
+		type,
+		role: '',
+	};
 }
 
-const MOCK_PLAYER: GamePlayer = makePlayer('player-1', 'Alice', 'user');
+const MOCK_PLAYER: Player = makePlayer('player-1', 'Alice', 'user');
 
 const MOCK_RESPONSE: AuthResponse = {
 	sessionTicket: 'ticket-123',
@@ -69,7 +78,7 @@ describe('UserService', () => {
 		it('login() calls the auth.login endpoint and sets user with isGuest false', async () => {
 			backendSpy.call.and.returnValue(Promise.resolve(MOCK_RESPONSE));
 			await service.login('alice@example.com', 'pw');
-			expect(backendSpy.call).toHaveBeenCalledWith(API.auth.login, { body: { email: 'alice@example.com', password: 'pw' } });
+			expect(backendSpy.call).toHaveBeenCalledWith(API.auth.login, { body: { term: 'alice@example.com', password: 'pw' } });
 			expect(service.user()?.sessionTicket).toBe('ticket-123');
 			expect(service.user()?.player.type).toBe('user');
 			expect(service.isLoggedIn()).toBeTrue();
@@ -84,8 +93,8 @@ describe('UserService', () => {
 
 		it('register() sets user with isGuest false', async () => {
 			backendSpy.call.and.returnValue(Promise.resolve(MOCK_RESPONSE));
-			await service.register('alice@example.com', 'pw');
-			expect(backendSpy.call).toHaveBeenCalledWith(API.auth.register, { body: { email: 'alice@example.com', password: 'pw' } });
+			await service.register('alice', 'alice@example.com', 'pw');
+			expect(backendSpy.call).toHaveBeenCalledWith(API.auth.register, { body: { username: 'alice', email: 'alice@example.com', password: 'pw' } });
 			expect(service.user()?.player.type).toBe('user');
 		});
 

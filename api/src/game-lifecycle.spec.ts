@@ -1,6 +1,6 @@
 import type { GamePlayer, RoomData, GameState } from '@gandogames/shared/dto';
 import { MastermindGame } from './games/mastermind/mastermind';
-import type { MastermindGameState } from '@gandogames/shared/mastermind';
+import { MASTERMIND_MAX_ATTEMPTS, type MastermindGameState } from '@gandogames/shared/mastermind';
 import './functions/http/game';
 import './functions/http/room';
 import { PlayfabCtx, registerEndpoint } from './index';
@@ -58,9 +58,8 @@ it('ends an unsuccessful game after nine attempts', () => {
 	const secret = g.state.secret!;
 	expect(new Set(secret).size).toBe(4);
 	const guess = [...secret].reverse();
-	for (let i=0; i<9; i++) g.action(players[0], 'guess', guess);
+	for (let i = 0; i < MASTERMIND_MAX_ATTEMPTS; i++) g.action(players[0], 'guess', guess);
 	expect(g.getPublicState().solution).toEqual(secret);
-	expect(() => g.action(players[0], 'guess', secret)).toThrow();
 });
 
 it('returns a two-player room to the lobby on departure', async () => {

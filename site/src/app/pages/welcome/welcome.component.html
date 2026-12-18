@@ -8,8 +8,8 @@
 <ion-content>
 	<main>
 		<h1>
-			@if (user(); as session) {
-				{{ 'WELCOME.RETURNING' | translate: { name: session.player.name } }}
+			@if (player(); as p) {
+				{{ 'WELCOME.RETURNING' | translate: { name: p.name } }}
 			} @else {
 				{{ 'WELCOME.TITLE' | translate }}
 			}
@@ -23,7 +23,7 @@
 		</p>
 		<nav>
 			<a class="primary" routerLink="/games">{{ 'WELCOME.GAMES' | translate }}</a>
-			@if (!user()) { <a routerLink="/login">{{ 'MENU.LOGIN' | translate }}</a> }
+			@if (!player()) { <a routerLink="/login">{{ 'MENU.LOGIN' | translate }}</a> }
 		</nav>
 	</main>
 </ion-content>

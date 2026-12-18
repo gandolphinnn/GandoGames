@@ -4,7 +4,7 @@ import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonIcon, IonTextarea } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ChatMessage } from '@gandogames/shared/dto';
+import { CHAT_MESSAGE_MAX_LENGTH, ChatMessage } from '@gandogames/shared/dto';
 import { RoomService, SignalRService, UserService } from '@gandogames/services';
 
 @Component({
@@ -16,8 +16,10 @@ import { RoomService, SignalRService, UserService } from '@gandogames/services';
 export class ChatComponent {
 	private readonly roomService = inject(RoomService);
 	private readonly signalR = inject(SignalRService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly destroyRef = inject(DestroyRef);
+
+	protected readonly messageMaxLength = CHAT_MESSAGE_MAX_LENGTH;
 
 	private readonly messageListRefs = viewChildren<ElementRef<HTMLElement>>('messageList');
 	private shouldScroll = false;
@@ -27,7 +29,7 @@ export class ChatComponent {
 	public readonly currentRoom = computed(() =>
 		this.roomService.rooms().find(r => r.id === this.roomId()) ?? null
 	);
-	public readonly myId = computed(() => this.auth.user()?.player.id ?? '');
+	public readonly myId = this.user.id;
 
 	protected readonly open = signal(false);
 	protected readonly text = signal('');

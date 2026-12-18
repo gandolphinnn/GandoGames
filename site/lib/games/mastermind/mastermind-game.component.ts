@@ -2,10 +2,8 @@ import { Component, inject, input, OnChanges, output } from '@angular/core';
 import { IonButton } from '@ionic/angular';
 import { ToastService } from '@gandogames/services';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MASTERMIND_CODE_LENGTH, MASTERMIND_COLORS, MASTERMIND_MAX_ATTEMPTS, MastermindColor, MastermindGameState } from '@gandogames/shared/mastermind';
+import { MASTERMIND_CODE_LENGTH, MASTERMIND_COLORS, MASTERMIND_MAX_ATTEMPTS, MastermindColor, MastermindGameState, type MastermindNote, type MastermindNoteChange } from '@gandogames/shared/mastermind';
 import { GameComponent } from '@gandogames/lib/game-registry';
-
-type ColorNote = 'safe' | 'excluded';
 
 @Component({
 	selector: 'gg-mastermind-game',
@@ -42,10 +40,7 @@ export class MastermindGameComponent implements GameComponent<MastermindGameStat
 
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
-	notes: Partial<Record<MastermindColor, ColorNote>> = {};
-	positions: Partial<Record<MastermindColor, number>> = {};
 	private gameStamp = '';
-	private get notesKey(): string { return 'gg_mastermind_notes_' + this.myPlayFabId(); }
 
 	ngOnChanges(): void {
 		const stamp = String(this.gameState().startedAt);
@@ -54,45 +49,32 @@ export class MastermindGameComponent implements GameComponent<MastermindGameStat
 		this.selectedColors = this.feedbackSlots.map(() => null);
 		this.history = [];
 		this.activeSlot = null;
-		this.notes = {};
-		this.positions = {};
-		try {
-			const stored = JSON.parse(localStorage.getItem(this.notesKey) ?? 'null');
-			if (stored?.stamp === stamp) {
-				for (const color of this.COLORS) {
-					const value = stored.notes?.[color];
-					if (value === 'safe' || value === 'excluded') this.notes[color] = value;
-					const position = stored.positions?.[color];
-					if (value === 'safe' && this.availablePosition(color, position)) this.positions[color] = position;
-				}
-			}
-		} catch { /* Notes remain available in memory when storage is unavailable. */ }
 	}
 
-	setNote(color: MastermindColor, value: string): void {
-		if (value === 'safe' || value === 'excluded') this.notes[color] = value;
-		else delete this.notes[color];
-		if (value !== 'safe') delete this.positions[color];
-		this.saveNotes();
+	positionOf(color: MastermindColor): number | undefined {
+		const note = this.gameState().notes?.[color];
+		return note?.status === 'safe' ? note.position : undefined;
 	}
 
 	availablePosition(color: MastermindColor, position: number): boolean {
 		return Number.isInteger(position) && position >= 1 && position <= this.CODE_LENGTH &&
-			!this.COLORS.some(other => other !== color && this.positions[other] === position);
+			!this.COLORS.some(other => other !== color && this.positionOf(other) === position);
+	}
+
+	setNote(color: MastermindColor, value: string): void {
+		this.saveNote(color, value === 'safe' || value === 'excluded' ? { status: value } : null);
 	}
 
 	setPosition(color: MastermindColor, position: number): void {
-		if (this.notes[color] !== 'safe') return;
-		if (position === 0) delete this.positions[color];
-		else if (this.availablePosition(color, position)) this.positions[color] = position;
-		else return;
-		this.saveNotes();
+		if (this.gameState().notes?.[color]?.status !== 'safe') return;
+		if (position === 0) this.saveNote(color, { status: 'safe' });
+		else if (this.availablePosition(color, position)) this.saveNote(color, { status: 'safe', position });
 	}
 
-	private saveNotes(): void {
-		try {
-			localStorage.setItem(this.notesKey, JSON.stringify({ stamp: this.gameStamp, notes: this.notes, positions: this.positions }));
-		} catch { /* Browser storage is optional. */ }
+	private saveNote(color: MastermindColor, note: MastermindNote | null): void {
+		if (this.loading() || this.gameState().phase !== 'playing') return;
+		const data: MastermindNoteChange = { color, note };
+		this.gameAction.emit({ action: 'setNote', data });
 	}
 
 	async newGame(): Promise<void> {

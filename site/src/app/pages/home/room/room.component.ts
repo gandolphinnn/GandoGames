@@ -24,7 +24,7 @@ import { RoomLobbyComponent } from './lobby/room-lobby.component';
 export class RoomComponent implements OnInit {
 	private readonly urlService = inject(UrlService);
 	private readonly roomService = inject(RoomService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly signalR = inject(SignalRService);
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
@@ -41,7 +41,7 @@ export class RoomComponent implements OnInit {
 	/** Icon + label describing the room's current access policy, for the toolbar action. */
 	public readonly accessBadge = computed(() => roomAccessOption(this.room()?.access ?? 'public'));
 
-	public readonly myId = computed(() => this.auth.user()?.player.id ?? '');
+	public readonly myId = this.user.id;
 	public readonly isHost = computed(() => this.room()?.hostId === this.myId());
 	public readonly isInRoom = computed(() => this.room()?.players.some((p) => p.id === this.myId()) ?? false);
 	public readonly isPlaying = computed(() => this.room()?.phase === 'playing');

@@ -14,17 +14,17 @@ import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 	styleUrl: '../auth.scss',
 })
 export class SignupComponent {
-	protected readonly auth = inject(UserService);
+	protected readonly user = inject(UserService);
 	private readonly urlService = inject(UrlService);
 
 	public readonly loading = signal(false);
 
 	protected authenticateProvider(credential: Pick<ProviderLoginRequest, 'provider' | 'idToken'>): Promise<void> {
-		return this.run(() => this.auth.loginWithProvider({ ...credential, register: true }));
+		return this.run(() => this.user.loginWithProvider({ ...credential, register: true }));
 	}
 
 	protected submit({ username, email, password }: RegisterRequest): Promise<void> {
-		return this.run(() => this.auth.register(username, email, password));
+		return this.run(() => this.user.register(username, email, password));
 	}
 
 	private async run(action: () => Promise<void>): Promise<void> {

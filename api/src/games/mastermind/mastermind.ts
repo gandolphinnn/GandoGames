@@ -1,5 +1,5 @@
 import type { GamePlayer } from '@gandogames/shared/dto';
-import { MASTERMIND_COLORS, MASTERMIND_CODE_LENGTH, MASTERMIND_MAX_ATTEMPTS, type MastermindGameState, MastermindGuess } from '@gandogames/shared/mastermind';
+import { MASTERMIND_COLORS, MASTERMIND_CODE_LENGTH, MASTERMIND_MAX_ATTEMPTS, type MastermindGameState, type MastermindNoteChange, MastermindGuess } from '@gandogames/shared/mastermind';
 import { Game } from '../game';
 import { randomInt } from 'node:crypto';
 
@@ -18,6 +18,7 @@ export class MastermindGame extends Game<StoredState> {
 			players: players,
 			currentPlayerIndex: 0,
 			turns: [],
+			notes: {},
 			phase: 'playing',
 			startedAt: new Date(),
 			secret: secretCode,
@@ -34,10 +35,35 @@ export class MastermindGame extends Game<StoredState> {
 			value.every(color => MASTERMIND_COLORS.includes(color)) && new Set(value).size === value.length;
 	}
 
-	public override action(player: GamePlayer, action: string, data: unknown): StoredState {
-		if (action !== 'guess' || this.state.phase !== 'playing' || this.state.players[0]?.id !== player.id || !this.validGuess(data))
-			return this.state;
-		return this.guess(data);
+	public override action(player: GamePlayer, action: string, data: any): StoredState {
+		if (this.state.phase !== 'playing' || this.state.players[0]?.id !== player.id) return this.state;
+		if (action === 'setNote') this.setNote(data);
+		if (action === 'guess' && this.validGuess(data)) return this.guess(data);
+		return this.state;
+	}
+
+	private setNote(data: MastermindNoteChange): void {
+		const { color, note } = data as MastermindNoteChange;
+		const notes = this.state.notes ??= {};
+		if (note === null) {
+			delete notes[color];
+			return;
+		}
+		if (!note || typeof note !== 'object' || Array.isArray(note)) return;
+		if (note.status === 'excluded') {
+			if (!('position' in note)) notes[color] = { status: 'excluded' };
+			return;
+		}
+		if (note.status !== 'safe') return;
+		const position = note.position;
+		if (position !== undefined) {
+			if (!Number.isInteger(position) || position < 1 || position > MASTERMIND_CODE_LENGTH) return;
+			for (const other of MASTERMIND_COLORS) {
+				const existing = notes[other];
+				if (other !== color && existing?.status === 'safe' && existing.position === position) return;
+			}
+		}
+		notes[color] = position === undefined ? { status: 'safe' } : { status: 'safe', position };
 	}
 
 	private guess(guess: MastermindGuess): MastermindGameState {

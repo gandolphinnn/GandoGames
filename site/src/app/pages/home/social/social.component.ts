@@ -14,16 +14,15 @@ import { RefreshableContentComponent, PlayerAvatarComponent } from '@gandogames/
 })
 export class SocialComponent {
 	private readonly friendService = inject(FriendService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
 
-	public readonly isGuest = computed(() => this.auth.user()?.player.type === 'guest');
+	public readonly isGuest = this.user.isGuest;
 	public readonly friends = this.friendService.friends;
 	public readonly incoming = this.friendService.incoming;
 	public readonly outgoing = this.friendService.outgoing;
 
-	/** Id of the friend currently being acted on, to disable its buttons. */
 	public readonly busyId = signal<string | null>(null);
 
 	public async refreshFn() {

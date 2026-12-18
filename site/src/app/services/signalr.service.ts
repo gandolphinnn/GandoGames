@@ -8,7 +8,7 @@ import { UserService } from './user.service';
 @Service()
 export class SignalRService {
 	private readonly backend = inject(BackendService);
-	private readonly userService = inject(UserService);
+	private readonly user = inject(UserService);
 	private connection?: HubConnection;
 	private negotiateCache?: { response: NegotiateResponse; expiresAt: number };
 
@@ -24,8 +24,8 @@ export class SignalRService {
 
 	constructor() {
 		effect(() => {
-			const user = this.userService.user();
-			if (user) void this.connect();
+			const player = this.user.player();
+			if (player) void this.connect();
 			else void this.disconnect();
 		});
 	}
@@ -33,9 +33,9 @@ export class SignalRService {
 	private async getNegotiateResponse(): Promise<NegotiateResponse> {
 		const now = Date.now();
 		if (this.negotiateCache && now < this.negotiateCache.expiresAt) return this.negotiateCache.response;
-		const user = this.userService.user();
-		if (!user) throw new Error('Not authenticated');
-		const res = await this.backend.call(API.signalr.negotiate, { query: { userId: user.player.id } });
+		const userId = this.user.id();
+		if (!userId) throw new Error('Not authenticated');
+		const res = await this.backend.call(API.signalr.negotiate, { query: { userId } });
 		if (!res.url || !res.accessToken) throw new Error('SignalR negotiate failed');
 		this.negotiateCache = { response: res, expiresAt: now + 30_000 };
 		return res;

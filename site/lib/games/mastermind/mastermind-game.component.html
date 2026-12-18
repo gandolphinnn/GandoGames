@@ -23,8 +23,8 @@
 						[title]="('GAME.MASTERMIND.COLORS.' + color) | translate"
 						[disabled]="loading() || (activeSlot === null && complete) || selectedColors.includes(color)"
 						(click)="selectColor(color)"><i [class]="symbols[color]" aria-hidden="true"></i>
-						@if (notes[color]; as note) {
-							<span class="note-badge" [attr.aria-label]="('GAME.MASTERMIND.' + (note === 'safe' ? 'SAFE' : 'EXCLUDED')) | translate">{{ positions[color] ?? (note === 'safe' ? '✓' : '×') }}</span>
+						@if (gameState().notes?.[color]?.status; as note) {
+							<span class="note-badge" [attr.aria-label]="('GAME.MASTERMIND.' + (note === 'safe' ? 'SAFE' : 'EXCLUDED')) | translate">{{ positionOf(color) ?? (note === 'safe' ? '✓' : '×') }}</span>
 						}
 					</button>
 				}
@@ -39,17 +39,17 @@
 					<div class="note-row">
 						<label><span><i class="peg" [attr.data-color]="color" [class]="symbols[color]" aria-hidden="true"></i>
 							{{ ('GAME.MASTERMIND.COLORS.' + color) | translate }}</span>
-							<select #choice [value]="notes[color] ?? ''" (change)="setNote(color, choice.value)">
+							<select [disabled]="loading()" #choice [value]="gameState().notes?.[color]?.status ?? ''" (change)="setNote(color, choice.value)">
 								<option value="">{{ 'GAME.MASTERMIND.UNKNOWN' | translate }}</option>
 								<option value="safe">{{ 'GAME.MASTERMIND.SAFE' | translate }}</option>
 								<option value="excluded">{{ 'GAME.MASTERMIND.EXCLUDED' | translate }}</option>
 							</select>
 						</label>
-						@if (notes[color] === 'safe') {
-						<select #place [attr.aria-label]="'GAME.MASTERMIND.POSITION' | translate: { color: (('GAME.MASTERMIND.COLORS.' + color) | translate) }" (change)="setPosition(color, +place.value)">
-								<option value="0" [selected]="!positions[color]">?</option>
+						@if (gameState().notes?.[color]?.status === 'safe') {
+						<select [disabled]="loading()" #place [attr.aria-label]="'GAME.MASTERMIND.POSITION' | translate: { color: (('GAME.MASTERMIND.COLORS.' + color) | translate) }" (change)="setPosition(color, +place.value)">
+								<option value="0" [selected]="!positionOf(color)">?</option>
 								@for (slot of feedbackSlots; track slot) {
-									<option [value]="slot + 1" [selected]="positions[color] === slot + 1" [disabled]="!availablePosition(color, slot + 1)">{{ slot + 1 }}</option>
+									<option [value]="slot + 1" [selected]="positionOf(color) === slot + 1" [disabled]="!availablePosition(color, slot + 1)">{{ slot + 1 }}</option>
 								}
 							</select>
 						}

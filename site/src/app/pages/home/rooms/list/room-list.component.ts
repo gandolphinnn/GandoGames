@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { GenerateRoomId, RoomData } from '@gandogames/shared/dto';
+import { GameId, GenerateRoomId, RoomData } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 import { roomAccessOption } from '@gandogames/lib/room-access';
@@ -19,9 +19,8 @@ export class RoomListComponent implements OnInit {
 	private readonly gameService = inject(GameService);
 
 	public readonly generateRoomId = GenerateRoomId;
-	protected readonly games = this.gameService.allGames.filter(game => game.category === 'room');
+	protected readonly games = this.gameService.roomGames;
 	public readonly browsableRooms = this.roomService.browsableRooms;
-	public readonly myRooms = this.roomService.myRooms;
 	public readonly loading = signal(false);
 	public readonly joinCode = signal('');
 	public readonly checkingCode = signal(false);
@@ -37,20 +36,27 @@ export class RoomListComponent implements OnInit {
 		);
 	});
 
+	public readonly myRooms = computed(() => {
+		const selected = this.selectedGame();
+		return this.roomService.myRooms().filter(room =>
+			GAME_REGISTRY[room.gameId]?.category === 'room' && (!selected || room.gameId === selected.id)
+		);
+	});
+
 	protected selectGame(id: string): void {
 		void this.urlService.buildState('rooms_list', id ? { gameId: id } : {}).navigate();
 	}
 
-	public gameLabel(id: string): string {
-		return this.gameService.allGames.find((g) => g.id === id)?.title ?? '';
+	public gameLabel(id: GameId): string {
+		return this.gameService.findGame(id)?.title ?? '';
 	}
 
-	public gameIcon(id: string): string {
-		return this.gameService.allGames.find((g) => g.id === id)?.icon ?? '';
+	public gameIcon(id: GameId): string {
+		return this.gameService.findGame(id)?.icon ?? '';
 	}
 
-	public maxPlayers(id: string): number {
-		return this.gameService.allGames.find((g) => g.id === id)?.maxPlayers ?? 0;
+	public maxPlayers(id: GameId): number {
+		return this.gameService.findGame(id)?.maxPlayers ?? 0;
 	}
 
 	public playerNames(room: RoomData): string {

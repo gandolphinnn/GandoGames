@@ -90,7 +90,7 @@ describe('BackendService', () => {
 		});
 
 		it('sends the stored session ticket as an Authorization Bearer header', async () => {
-			localStorage.setItem('gg_session_ticket', 'tkt-1');
+			await TestBed.inject(StorageService).setString('sessionTicket', 'tkt-1');
 			const promise = service.call(API.rooms.list);
 
 			const req = httpMock.expectOne(`${API_BASE}/rooms`);

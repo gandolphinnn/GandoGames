@@ -25,10 +25,10 @@ export class PankovGameComponent implements GameComponent<PankovGameState> {
 
 	/** Localized twin of the shared `formatValue`: called from template bindings, so it re-runs on language change. */
 	protected formatValue(value: RollValue): string {
-		if (value === PANKOV_VALUE) return this.translate.instant('PANKOV.VALUE_PANKOV') as string;
+		if (value === PANKOV_VALUE) return this.translate.instant('GAME.PANKOV.VALUE_PANKOV') as string;
 		const high = Math.floor(value / 10);
 		const low = value % 10;
-		if (high === low) return this.translate.instant('PANKOV.VALUE_PAIR', { n: high }) as string;
+		if (high === low) return this.translate.instant('GAME.PANKOV.VALUE_PAIR', { n: high }) as string;
 		return `${high}-${low}`;
 	}
 

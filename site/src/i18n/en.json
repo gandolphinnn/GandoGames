@@ -4,7 +4,7 @@
 		"RETURNING": "Welcome back, {{name}}!",
 		"DESCRIPTION": "GandoGames is an online games lounge. Join a table with other players or pick a game to play on your own.",
 		"GAMES": "Explore games",
-		"ABOUT": "TThis project is a work in progress, open source, and built with Angular, Azure Functions, and PlayFab."
+		"ABOUT": "This project is a work in progress, open source, and built with Angular, Azure Functions, and PlayFab."
 	},
 	"COMMON": {
 		"YES": "Yes",
@@ -27,6 +27,7 @@
 		"LOGIN": "Log in"
 	},
 	"AUTH": {
+		"LOGIN_TERM": "Username or email",
 		"PROFILE_TITLE": "How should other players see you?",
 		"GUEST_NOTICE": "Guest accounts have limited features and your profile may be deleted.",
 		"PROFILE_FAILED": "Could not save your profile. Check the name and try again.",
@@ -50,14 +51,14 @@
 		"ALREADY_HAVE_ACCOUNT": "Already have an account?",
 		"ERRORS": {
 			"EMAIL_REQUIRED": "Email is required",
+			"LOGIN_TERM_REQUIRED": "Enter your username or email",
+			"LOGIN_USERNAME_LENGTH": "Username must be {{min}}–{{max}} characters",
 			"EMAIL_INVALID": "Enter a valid email",
 			"PASSWORD_REQUIRED": "Password is required",
-			"PASSWORD_MIN_LENGTH": "At least 6 characters",
-			"PASSWORD_MAX_LENGTH": "At most 100 characters",
-			"USERNAME_INVALID": "Use 4–20 letters, numbers, underscores or hyphens.",
-			"USERNAME_REQUIRED": "Username is required",
-			"USERNAME_MIN_LENGTH": "At least 3 characters",
-			"USERNAME_MAX_LENGTH": "At most 20 characters"
+			"PASSWORD_MIN_LENGTH": "At least {{min}} characters",
+			"PASSWORD_MAX_LENGTH": "At most {{max}} characters",
+			"USERNAME_INVALID": "Use {{min}}–{{max}} letters, numbers, underscores or hyphens.",
+			"USERNAME_REQUIRED": "Username is required"
 		}
 	},
 	"ADMIN": {
@@ -85,7 +86,7 @@
 		"LIGHT_THEME": "Light theme",
 		"DARK_THEME": "Dark theme",
 		"DISPLAY_NAME": "Display name",
-		"NAME_LENGTH": "Enter 3 to 25 characters.",
+		"NAME_LENGTH": "Enter {{min}} to {{max}} characters.",
 		"TITLE": "Profile",
 		"LOGOUT": "Logout",
 		"THEME": "Theme",
@@ -156,6 +157,8 @@
 		"PLAYER_COUNT_FIXED": "{{count}} players",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} players",
 		"MASTERMIND": {
+			"TITLE": "Mastermind",
+			"DESCRIPTION": "Guess the color combination",
 			"POSITION": "Position ({{color}})",
 			"NO_POSITION": "Undetermined",
 			"NOTES": "Color notes",
@@ -179,17 +182,60 @@
 			"EXACT": "Correct position",
 			"MISPLACED": "Wrong position",
 			"GUESS": "Guess",
-			"FINISHED": "Game over",
-			"TITLE": "Mastermind",
-			"DESCRIPTION": "Guess the color combination"
+			"FINISHED": "Game over"
 		},
 		"PANKOV": {
 			"TITLE": "Pankov",
-			"DESCRIPTION": "Roll two dice and bluff your way to victory. Call out liars or lose a life."
+			"DESCRIPTION": "Roll two dice and bluff your way to victory. Call out liars or lose a life.",
+			"CURRENT_CLAIM": "Current claim",
+			"BY": "by {{name}}",
+			"OPEN_SEAT": "Open",
+			"BEAT_OR_CALL": "Beat {{value}} or call the bluff",
+			"YOUR_TURN_FIRST": "Your turn, go first",
+			"ROLL_DICE": "Roll dice",
+			"CHALLENGE": "Challenge!",
+			"YOU_ROLLED": "You rolled",
+			"DECLARE_HIGHER": "Must beat or equal {{value}}",
+			"CHOOSE_DECLARE": "Choose what to declare",
+			"IS_ROLLING": "{{name}} is rolling",
+			"REVEAL": "Reveal",
+			"CLAIMED": "Claimed",
+			"ACTUAL": "Actual",
+			"LYING_ONE": "{{name}} was lying! -1 life",
+			"LYING_MANY": "{{name}} was lying! -{{count}} lives",
+			"HONEST_ONE": "Honest! {{name}} loses -1 life",
+			"HONEST_MANY": "Honest! {{name}} loses -{{count}} lives",
+			"CONTINUE": "Continue",
+			"VALUE_PANKOV": "Pankov!",
+			"VALUE_PAIR": "Pair of {{n}}s"
 		},
 		"POKER": {
 			"TITLE": "Texas Hold'em",
-			"DESCRIPTION": "Bet, bluff, and outlast everyone at the table."
+			"DESCRIPTION": "Bet, bluff, and outlast everyone at the table.",
+			"SHOW_CHIPS": "Show in chips",
+			"SHOW_BB": "Show in big blinds",
+			"BIG_BLIND": "Big blind {{amount}}",
+			"BLINDS_UP_NEXT": "Blinds up next hand",
+			"POT": "Pot: {{amount}}",
+			"ALL_IN_TAG": "ALL-IN",
+			"FOLDED": "Folded",
+			"WIN_PCT": "Win {{pct}}%",
+			"SIT": "SIT",
+			"FOLD": "Fold",
+			"CHECK": "Check",
+			"CALL": "Call {{amount}}",
+			"POT_PRESET": "Pot",
+			"RAISE_TO": "Raise to {{amount}}",
+			"RAISE": "Raise",
+			"ALL_IN_BTN": "All In ({{amount}})",
+			"ALL_IN_CONFIRM": "Go all in with {{amount}} chips? This bets your entire stack.",
+			"RUNNING_OUT": "Running it out",
+			"HAND_OVER": "Hand over",
+			"WINS_POT": "{{name}} wins the pot",
+			"EVERYONE_FOLDED": "Everyone else folded, no cards shown.",
+			"SHOWDOWN": "Showdown",
+			"NEXT_HAND": "Next Hand",
+			"DEALER": "Dealer"
 		}
 	},
 	"ROOM": {
@@ -245,11 +291,9 @@
 		"INVITE": "Invite",
 		"INVITE_SENT": "Invited {{name}}"
 	},
-	"ACCESS_MODAL": {
-		"TITLE": "Room access",
-		"SAVED": "Room access updated"
-	},
 	"ROOM_ACCESS": {
+		"TITLE": "Room access",
+		"SAVED": "Room access updated",
 		"PUBLIC": {
 			"LABEL": "Public",
 			"DESCRIPTION": "Anyone can find and join this room."
@@ -262,54 +306,5 @@
 			"LABEL": "Closed",
 			"DESCRIPTION": "No one new can join."
 		}
-	},
-	"PANKOV": {
-		"CURRENT_CLAIM": "Current claim",
-		"BY": "by {{name}}",
-		"OPEN_SEAT": "Open",
-		"BEAT_OR_CALL": "Beat {{value}} or call the bluff",
-		"YOUR_TURN_FIRST": "Your turn, go first",
-		"ROLL_DICE": "Roll dice",
-		"CHALLENGE": "Challenge!",
-		"YOU_ROLLED": "You rolled",
-		"DECLARE_HIGHER": "Must beat or equal {{value}}",
-		"CHOOSE_DECLARE": "Choose what to declare",
-		"IS_ROLLING": "{{name}} is rolling",
-		"REVEAL": "Reveal",
-		"CLAIMED": "Claimed",
-		"ACTUAL": "Actual",
-		"LYING_ONE": "{{name}} was lying! -1 life",
-		"LYING_MANY": "{{name}} was lying! -{{count}} lives",
-		"HONEST_ONE": "Honest! {{name}} loses -1 life",
-		"HONEST_MANY": "Honest! {{name}} loses -{{count}} lives",
-		"CONTINUE": "Continue",
-		"VALUE_PANKOV": "Pankov!",
-		"VALUE_PAIR": "Pair of {{n}}s"
-	},
-	"POKER": {
-		"SHOW_CHIPS": "Show in chips",
-		"SHOW_BB": "Show in big blinds",
-		"BIG_BLIND": "Big blind {{amount}}",
-		"BLINDS_UP_NEXT": "Blinds up next hand",
-		"POT": "Pot: {{amount}}",
-		"ALL_IN_TAG": "ALL-IN",
-		"FOLDED": "Folded",
-		"WIN_PCT": "Win {{pct}}%",
-		"SIT": "SIT",
-		"FOLD": "Fold",
-		"CHECK": "Check",
-		"CALL": "Call {{amount}}",
-		"POT_PRESET": "Pot",
-		"RAISE_TO": "Raise to {{amount}}",
-		"RAISE": "Raise",
-		"ALL_IN_BTN": "All In ({{amount}})",
-		"ALL_IN_CONFIRM": "Go all in with {{amount}} chips? This bets your entire stack.",
-		"RUNNING_OUT": "Running it out",
-		"HAND_OVER": "Hand over",
-		"WINS_POT": "{{name}} wins the pot",
-		"EVERYONE_FOLDED": "Everyone else folded, no cards shown.",
-		"SHOWDOWN": "Showdown",
-		"NEXT_HAND": "Next Hand",
-		"DEALER": "Dealer"
 	}
 }

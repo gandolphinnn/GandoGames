@@ -15,7 +15,7 @@ import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 export class InviteModalComponent {
 	private readonly friendService = inject(FriendService);
 	private readonly roomService = inject(RoomService);
-	private readonly userService = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
 	
@@ -36,7 +36,7 @@ export class InviteModalComponent {
 	/** Friends invited during this session, to show a confirmed state. */
 	public readonly invited = signal<string[]>([]);
 
-	public readonly isGuest = computed(() => this.userService.user()?.player.type === 'guest');
+	public readonly isGuest = this.user.isGuest;
 	public readonly isFull = computed(() => this.playerCount() >= this.maxPlayers());
 	public readonly gameInfo = computed(() => {
 		const g = this.room().gameId;

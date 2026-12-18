@@ -19,13 +19,13 @@ export class GamesComponent {
 	public gameService = inject(GameService);
 
 	private readonly rooms = inject(RoomService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	protected readonly sections = [
-		{ title: 'GAMES.TABLES', games: this.gameService.allGames.filter(game => game.category === 'room') },
-		{ title: 'GAMES.SOLO', games: this.gameService.allGames.filter(game => game.category === 'single') },
+		{ title: 'GAMES.TABLES', games: this.gameService.roomGames },
+		{ title: 'GAMES.SOLO', games: this.gameService.singleGames },
 	];
 	public readonly fetchGames = async () => {
-		if (this.auth.isLoggedIn()) await this.rooms.loadRooms();
+		if (this.user.isLoggedIn()) await this.rooms.loadRooms();
 	};
 
 	public ionViewWillEnter() {

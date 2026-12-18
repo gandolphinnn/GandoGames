@@ -84,7 +84,7 @@ describe('UserService', () => {
 			expect(service.isLoggedIn()).toBeTrue();
 		});
 
-		it('login() persists only the session ticket to localStorage', async () => {
+		it('login() persists only the session ticket via Preferences', async () => {
 			backendSpy.call.and.returnValue(Promise.resolve(MOCK_RESPONSE));
 			await service.login('alice@example.com', 'pw');
 			expect(localStorage.getItem('gg_session_ticket')).toBe('ticket-123');
@@ -122,7 +122,7 @@ describe('UserService', () => {
 		it('logout() clears user signal and removes session ticket', async () => {
 			backendSpy.call.and.returnValue(Promise.resolve(MOCK_RESPONSE));
 			await service.login('alice@example.com', 'pw');
-			service.logout();
+			await service.logout();
 			expect(service.player()).toBeNull();
 			expect(localStorage.getItem('gg_session_ticket')).toBeNull();
 		});

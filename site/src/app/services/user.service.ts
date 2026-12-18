@@ -20,7 +20,7 @@ export class UserService {
 	private readonly appearancePreview = signal<Partial<Pick<PlayerData, 'theme' | 'language'>> | null>(null);
 
 	public readonly theme = computed(() => this.appearancePreview()?.theme ?? this.player()?.theme ?? 'dark');
-	private readonly authLanguage = signal(this.storage.getString('authLanguage'));
+	private readonly authLanguage = signal<string | null>(null);
 
 	public readonly language = computed(() => {
 		const preferred = LANGUAGES.find(option => option.value === this.authLanguage());
@@ -39,22 +39,23 @@ export class UserService {
 	}
 
 	public async init(): Promise<void> {
+		this.authLanguage.set(await this.storage.getString('authLanguage'));
 		try {
-			const ticket = this.storage.getString('sessionTicket');
+			const ticket = await this.storage.getString('sessionTicket');
 			if (!ticket) return; //! If there is not the sesssion ticket, don't log automatically as guest.
 
 			const player = await this.backend.call(API.auth.check);
-			this.setSession({ player: player, sessionTicket: ticket });
+			await this.setSession({ player: player, sessionTicket: ticket });
 		} catch {
-			this.storage.remove('sessionTicket');
-			const guestId = this.storage.getString('guestId');
+			await this.storage.remove('sessionTicket');
+			const guestId = await this.storage.getString('guestId');
 			if (!guestId) return;
 			try {
 				const request: GuestLoginRequest = { customId: guestId };
 				const result = await this.backend.call(API.auth.guestLogin, { body: request });
-				this.setSession(result);
+				await this.setSession(result);
 			} catch {
-				this.storage.remove('guestId');
+				await this.storage.remove('guestId');
 			}
 		}
 	}
@@ -62,44 +63,45 @@ export class UserService {
 
 	//#region Auth
 	public setAuthLanguage(language: LangCode): void {
-		this.storage.setString('authLanguage', language);
+		void this.storage.setString('authLanguage', language);
 		this.authLanguage.set(language);
 	}
 
 	public async loginWithProvider(body: ProviderLoginRequest): Promise<void> {
 		const result = await this.backend.call(API.auth.providerLogin, { body });
-		this.setSession(result);
+		await this.setSession(result);
 	}
 
 	public async login(term: string, password: string): Promise<void> {
 		const request: LoginRequest = { term, password };
 		const result = await this.backend.call(API.auth.login, { body: request });
-		this.setSession(result);
+		await this.setSession(result);
 	}
 
 	public async register(username: string, email: string, password: string): Promise<void> {
 		const request: RegisterRequest = { username, email, password };
 		const result = await this.backend.call(API.auth.register, { body: request });
-		this.setSession(result);
+		await this.setSession(result);
 	}
 
 	public async loginAsGuest(): Promise<void> {
-		let customId = this.storage.getString('guestId');
+		let customId = await this.storage.getString('guestId');
+		console.log('@314384:', customId);
 		if (!customId) {
 			customId = typeof crypto.randomUUID === 'function'
 				? crypto.randomUUID()
 				: Array.from({ length: 4 }, () => Math.random().toString(36).slice(2)).join('-');
-			this.storage.setString('guestId', customId);
+			await this.storage.setString('guestId', customId);
 		}
 		const request: GuestLoginRequest = { customId };
 		const result = await this.backend.call(API.auth.guestLogin, { body: request });
-		this.setSession(result);
+		await this.setSession(result);
 	}
 
-	public logout(): void {
+	public async logout(): Promise<void> {
 		this._player.set(null);
 		this.appearancePreview.set(null);
-		this.storage.remove('sessionTicket');
+		await this.storage.remove('sessionTicket');
 	}
 	//#endregion Auth
 
@@ -112,10 +114,10 @@ export class UserService {
 		const player = this.player();
 		if (!player) return false;
 
-		const sessionTicket = this.storage.getString('sessionTicket');
+		const sessionTicket = this.storage.sessionTicket;
 		const result = await this.backend.call(API.profile.update, { body });
 		const current = this.player();
-		if (current?.id !== player.id || this.storage.getString('sessionTicket') !== sessionTicket) return false;
+		if (current?.id !== player.id || this.storage.sessionTicket !== sessionTicket) return false;
 
 		this._player.set({ ...current, ...result });
 		return true;
@@ -125,7 +127,7 @@ export class UserService {
 		const player = this.player();
 		if (!player) return;
 		const methods: ProviderAddResponse = await this.backend.call(API.profile.addMethod, { body });
-		if (player.type === 'guest') this.storage.remove('guestId');
+		if (player.type === 'guest') await this.storage.remove('guestId');
 		this._player.set({ ...player, ...methods, type: 'user' });
 	}
 
@@ -133,15 +135,16 @@ export class UserService {
 		const player = this._player();
 		if (!player) return;
 		await this.backend.call(API.profile.delete);
-		if (player.type === 'guest') this.storage.remove('guestId');
-		this.logout();
+		if (player.type === 'guest') await this.storage.remove('guestId');
+		await this.logout();
 	}
 
-	private setSession(response: AuthResponse): void {
+	private async setSession(response: AuthResponse): Promise<void> {
 		// player.isGuest is the server's authoritative guest flag; derive AuthUser.isGuest from it
 		// so the two never diverge (e.g. a guest restored via /auth/check stays a guest).
+		const saved = this.storage.setString('sessionTicket', response.sessionTicket);
 		this._player.set(response.player);
-		this.storage.setString('sessionTicket', response.sessionTicket);
+		await saved;
 	}
 
 	public deviceLanguage() {

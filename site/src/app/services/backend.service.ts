@@ -58,7 +58,7 @@ export class BackendService {
 	}
 
 	private authHeaders(): Record<string, string> {
-		const ticket = this.storage.getString('sessionTicket');
+		const ticket = this.storage.sessionTicket;
 		return ticket ? { Authorization: `Bearer ${ticket}` } : {};
 	}
 

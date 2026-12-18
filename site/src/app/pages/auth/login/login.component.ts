@@ -60,8 +60,6 @@ export class LoginComponent {
 			await fn();
 			const returnUrl = this.urlService.current().queryParams['returnUrl'] ?? 'games';
 			await this.urlService.getState(returnUrl).navigate();
-		} catch {
-			// BackendService reports the error.
 		} finally {
 			this.loading.set(false);
 		}

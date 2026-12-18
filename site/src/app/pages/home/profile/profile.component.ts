@@ -142,7 +142,7 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 		const msg = this.translate.instant('PROFILE.LOGOUT_CONFIRM') as string;
 		const confirmed = await this.toast.yesNo(msg).result;
 		if (!confirmed || this.busy()) return;
-		this.user.logout();
+		await this.user.logout();
 		void this.urlService.buildState('login').navigate();
 	}
 

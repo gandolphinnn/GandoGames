@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '../../shared/dto/profile';
 
 const MOCK_AUTH = {
 	sessionTicket: 'e2e-session-ticket',
@@ -53,12 +54,12 @@ test.describe('Login page', () => {
 		await input.press('Tab');
 		await expect(error).toHaveText('Enter a valid email');
 
-		await input.fill('abc');
+		await input.fill('a'.repeat(USERNAME_MIN_LENGTH - 1));
 		await expect(icon).toHaveAttribute('name', 'person-outline');
-		await expect(error).toHaveText('Username must be 4–20 characters');
+		await expect(error).toHaveText(`Username must be ${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} characters`);
 
-		await input.fill('a'.repeat(21));
-		await expect(error).toHaveText('Username must be 4–20 characters');
+		await input.fill('a'.repeat(USERNAME_MAX_LENGTH + 1));
+		await expect(error).toHaveText(`Username must be ${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} characters`);
 
 		await input.fill('alice');
 		await expect(error).toHaveCount(0);

@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IonInput, IonInputPasswordToggle } from '@ionic/angular';
 
-import { ProviderLoginRequest } from '@gandogames/shared/dto';
+import { ProviderLoginRequest, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { UserService, UrlService } from '@gandogames/services';
 import { LanguagePickerComponent, ProvidersComponent } from '@gandogames/components';
@@ -14,7 +14,7 @@ function validateLoginTerm(control: AbstractControl<string>): ValidationErrors |
 	const term = control.value.trim();
 	if (!term) return { required: true };
 	if (term.includes('@')) return Validators.email(control);
-	return term.length >= 4 && term.length <= 20 ? null : { usernameLength: true };
+	return term.length >= USERNAME_MIN_LENGTH && term.length <= USERNAME_MAX_LENGTH ? null : { usernameLength: true };
 }
 
 @Component({
@@ -35,6 +35,7 @@ export class LoginComponent {
 
 	private readonly term = toSignal(this.form.controls.term.valueChanges, { initialValue: this.form.controls.term.value });
 	protected readonly isEmail = computed(() => this.term().includes('@'));
+	protected readonly usernameLimits = { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH };
 	public readonly loading = signal(false);
 
 	protected authenticateProvider(credential: Pick<ProviderLoginRequest, 'provider' | 'idToken'>): Promise<void> {

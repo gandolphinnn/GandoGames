@@ -52,7 +52,7 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 	protected readonly linking = signal(false);
 	protected readonly busy = computed(() => this.saving() || this.linking() || this.deleting());
 	protected readonly language = this.user.language;
-	protected readonly maxDisplayNameLength = DISPLAY_NAME_MAX_LENGTH;
+	protected readonly displayNameLimits = { min: DISPLAY_NAME_MIN_LENGTH, max: DISPLAY_NAME_MAX_LENGTH };
 	private readonly credentialsForm = viewChild(CredentialsFormComponent);
 	public readonly theme = this.user.theme;
 

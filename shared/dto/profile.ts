@@ -11,7 +11,9 @@ export type ProviderId = 'google';
 export const DISPLAY_NAME_MIN_LENGTH = 3;
 export const DISPLAY_NAME_MAX_LENGTH = 25;
 
-export const USERNAME_REGEX = /^[a-zA-Z0-9_-]{4,20}$/;
+export const USERNAME_MIN_LENGTH = 4;
+export const USERNAME_MAX_LENGTH = 20;
+export const USERNAME_REGEX = new RegExp(`^[a-zA-Z0-9_-]{${USERNAME_MIN_LENGTH},${USERNAME_MAX_LENGTH}}$`);
 
 /** The basic editable information for a player's profile */
 export interface PlayerData {

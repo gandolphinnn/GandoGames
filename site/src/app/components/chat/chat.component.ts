@@ -4,7 +4,7 @@ import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonIcon, IonTextarea } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ChatMessage } from '@gandogames/shared/dto';
+import { CHAT_MESSAGE_MAX_LENGTH, ChatMessage } from '@gandogames/shared/dto';
 import { RoomService, SignalRService, UserService } from '@gandogames/services';
 
 @Component({
@@ -18,6 +18,8 @@ export class ChatComponent {
 	private readonly signalR = inject(SignalRService);
 	private readonly user = inject(UserService);
 	private readonly destroyRef = inject(DestroyRef);
+
+	protected readonly messageMaxLength = CHAT_MESSAGE_MAX_LENGTH;
 
 	private readonly messageListRefs = viewChildren<ElementRef<HTMLElement>>('messageList');
 	private shouldScroll = false;

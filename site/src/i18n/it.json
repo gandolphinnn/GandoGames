@@ -52,15 +52,13 @@
 		"ERRORS": {
 			"EMAIL_REQUIRED": "L'email è obbligatoria",
 			"LOGIN_TERM_REQUIRED": "Inserisci il nome utente o l’email",
-			"LOGIN_USERNAME_LENGTH": "Il nome utente deve avere da 4 a 20 caratteri",
+			"LOGIN_USERNAME_LENGTH": "Il nome utente deve avere da {{min}} a {{max}} caratteri",
 			"EMAIL_INVALID": "Inserisci un'email valida",
 			"PASSWORD_REQUIRED": "La password è obbligatoria",
-			"PASSWORD_MIN_LENGTH": "Almeno 6 caratteri",
-			"PASSWORD_MAX_LENGTH": "Al massimo 100 caratteri",
-			"USERNAME_INVALID": "Usa da 4 a 20 lettere, numeri, trattini bassi o trattini.",
-			"USERNAME_REQUIRED": "Il nome utente è obbligatorio",
-			"USERNAME_MIN_LENGTH": "Almeno 3 caratteri",
-			"USERNAME_MAX_LENGTH": "Al massimo 20 caratteri"
+			"PASSWORD_MIN_LENGTH": "Almeno {{min}} caratteri",
+			"PASSWORD_MAX_LENGTH": "Al massimo {{max}} caratteri",
+			"USERNAME_INVALID": "Usa da {{min}} a {{max}} lettere, numeri, trattini bassi o trattini.",
+			"USERNAME_REQUIRED": "Il nome utente è obbligatorio"
 		}
 	},
 	"ADMIN": {
@@ -88,7 +86,7 @@
 		"LIGHT_THEME": "Tema chiaro",
 		"DARK_THEME": "Tema scuro",
 		"DISPLAY_NAME": "Nome pubblico",
-		"NAME_LENGTH": "Inserisci da 3 a 25 caratteri.",
+		"NAME_LENGTH": "Inserisci da {{min}} a {{max}} caratteri.",
 		"TITLE": "Profilo",
 		"LOGOUT": "Esci",
 		"THEME": "Tema",

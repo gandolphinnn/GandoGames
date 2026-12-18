@@ -23,7 +23,7 @@
 					} @else if (form.controls.term.touched && form.controls.term.hasError('email')) {
 						<span class="field-error">{{ 'AUTH.ERRORS.EMAIL_INVALID' | translate }}</span>
 					} @else if (form.controls.term.touched && form.controls.term.hasError('usernameLength')) {
-						<span class="field-error">{{ 'AUTH.ERRORS.LOGIN_USERNAME_LENGTH' | translate }}</span>
+						<span class="field-error">{{ 'AUTH.ERRORS.LOGIN_USERNAME_LENGTH' | translate: usernameLimits }}</span>
 					}
 				</div>
 				<div class="field">

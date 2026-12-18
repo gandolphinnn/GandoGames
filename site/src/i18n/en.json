@@ -52,15 +52,13 @@
 		"ERRORS": {
 			"EMAIL_REQUIRED": "Email is required",
 			"LOGIN_TERM_REQUIRED": "Enter your username or email",
-			"LOGIN_USERNAME_LENGTH": "Username must be 4–20 characters",
+			"LOGIN_USERNAME_LENGTH": "Username must be {{min}}–{{max}} characters",
 			"EMAIL_INVALID": "Enter a valid email",
 			"PASSWORD_REQUIRED": "Password is required",
-			"PASSWORD_MIN_LENGTH": "At least 6 characters",
-			"PASSWORD_MAX_LENGTH": "At most 100 characters",
-			"USERNAME_INVALID": "Use 4–20 letters, numbers, underscores or hyphens.",
-			"USERNAME_REQUIRED": "Username is required",
-			"USERNAME_MIN_LENGTH": "At least 3 characters",
-			"USERNAME_MAX_LENGTH": "At most 20 characters"
+			"PASSWORD_MIN_LENGTH": "At least {{min}} characters",
+			"PASSWORD_MAX_LENGTH": "At most {{max}} characters",
+			"USERNAME_INVALID": "Use {{min}}–{{max}} letters, numbers, underscores or hyphens.",
+			"USERNAME_REQUIRED": "Username is required"
 		}
 	},
 	"ADMIN": {
@@ -88,7 +86,7 @@
 		"LIGHT_THEME": "Light theme",
 		"DARK_THEME": "Dark theme",
 		"DISPLAY_NAME": "Display name",
-		"NAME_LENGTH": "Enter 3 to 25 characters.",
+		"NAME_LENGTH": "Enter {{min}} to {{max}} characters.",
 		"TITLE": "Profile",
 		"LOGOUT": "Logout",
 		"THEME": "Theme",

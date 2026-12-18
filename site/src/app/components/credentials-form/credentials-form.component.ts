@@ -1,6 +1,6 @@
 import { Component, effect, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RegisterRequest, USERNAME_REGEX } from '@gandogames/shared/dto';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, RegisterRequest, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, USERNAME_REGEX } from '@gandogames/shared/dto';
 import { IonButton, IonIcon, IonInput, IonInputPasswordToggle } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -15,10 +15,13 @@ export class CredentialsFormComponent {
 	public readonly disabled = input(false);
 	public readonly credentialsSubmit = output<RegisterRequest>();
 
+	protected readonly usernameLimits = { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH };
+	protected readonly passwordLimits = { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH };
+
 	protected readonly form = new FormGroup({
 		username: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(USERNAME_REGEX)] }),
 		email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-		password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6), Validators.maxLength(100)] }),
+		password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH), Validators.maxLength(PASSWORD_MAX_LENGTH)] }),
 	});
 
 	constructor() {

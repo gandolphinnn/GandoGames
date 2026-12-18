@@ -1,6 +1,6 @@
 import type { GamePlayer, RoomData, GameState } from '@gandogames/shared/dto';
 import { MastermindGame } from './games/mastermind/mastermind';
-import { MASTERMIND_MAX_ATTEMPTS, type MastermindGameState } from '@gandogames/shared/mastermind';
+import { MASTERMIND_MAX_ATTEMPTS, MastermindNote, type MastermindGameState } from '@gandogames/shared/mastermind';
 import './functions/http/game';
 import './functions/http/room';
 import { PlayfabCtx, registerEndpoint } from './index';
@@ -75,4 +75,23 @@ it.each([['A','B'], ['B','C'], ['D','B']])('preserves turn order after %s leaves
 	saved!.currentPlayerIndex = 1;
 	await run('room_leave', {}, players.find(p => p.id === leaving)!);
 	expect(saved!.players[saved!.currentPlayerIndex].id).toBe(next);
+});
+
+it('persists Mastermind notes independently of guesses and clears them on reset', async () => {
+	const body = { gameId: 'mastermind' };
+	const update = (color: string, note: MastermindNote | null, player = players[0]) =>
+		run('game_action', { ...body, action: 'setNote', data: { color, note } }, player);
+	const safe: MastermindNote = { status: 'safe', position: 2 };
+	await update('red', safe);
+	await update('blue', { status: 'excluded' });
+	await update('green', safe);
+	await update('cyan', { status: 'safe', position: 5 });
+	await update('red', null, players[1]);
+	const state = await run('game_state', body);
+	expect(state.notes).toEqual({ red: safe, blue: { status: 'excluded' } });
+	expect(state.turns).toEqual([]);
+	expect(state).not.toHaveProperty('secret');
+	await update('red', null);
+	expect((await run('game_state', body)).notes).toEqual({ blue: { status: 'excluded' } });
+	expect((await run('game_reset', body)).notes).toEqual({});
 });

@@ -39,7 +39,7 @@ export class RoomAccessModalComponent {
 		this.saving.set(true);
 		try {
 			await this.roomService.setRoomAccess(this.room().id, this.selected());
-			this.toast.success(this.translate.instant('ACCESS_MODAL.SAVED') as string);
+			this.toast.success(this.translate.instant('ROOM_ACCESS.SAVED') as string);
 			this.closed.emit();
 		} finally {
 			this.saving.set(false);

@@ -21,27 +21,20 @@ import { TranslatePipe } from '@ngx-translate/core';
 	styleUrl: './game-shell.component.scss',
 })
 export class GameShellComponent {
-	public readonly gameId = input.required<GameId>();
-	public readonly gameInfo = computed(() => GAME_REGISTRY[this.gameId()]);
-	public readonly roomId = input<string>();
-
-	private readonly gameSlot = viewChild('gameSlot', {
-		read: ViewContainerRef
-	});
-
 	private readonly signalR = inject(SignalRService);
 	private readonly gameService = inject(GameService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly destroyRef = inject(DestroyRef);
 
+	public readonly gameId = input.required<GameId>();
+	public readonly roomId = input<string>();
+	
+	private readonly gameSlot = viewChild('gameSlot', { read: ViewContainerRef });
+	
 	public readonly gameState = signal<GameState | null>(null);
 	private readonly loading = signal(false);
-
-	private readonly myPlayFabId = computed(
-		() => this.auth.user()?.player.id ?? null
-	);
-
 	private readonly gameRef = signal<ComponentRef<GameComponent> | null>(null);
+	private readonly gameInfo = computed(() => GAME_REGISTRY[this.gameId()]);
 
 	public readonly gameAction = output<{ action: string; data?: unknown }>();
 
@@ -53,13 +46,11 @@ export class GameShellComponent {
 
 			if (!state || !slot || this.gameRef()) return;
 
-			const ref = slot.createComponent(
-				this.gameInfo().component
-			) as ComponentRef<GameComponent>;
+			const ref = slot.createComponent(this.gameInfo().component) as ComponentRef<GameComponent>;
 
 			ref.setInput('gameState', state);
 			ref.setInput('loading', this.loading());
-			ref.setInput('myPlayFabId', this.myPlayFabId());
+			ref.setInput('myPlayFabId', this.user.id());
 
 			outputToObservable(ref.instance.gameAction)
 				.pipe(takeUntilDestroyed(this.destroyRef))
@@ -81,7 +72,7 @@ export class GameShellComponent {
 
 			ref.setInput('gameState', this.gameState()!);
 			ref.setInput('loading', this.loading());
-			ref.setInput('myPlayFabId', this.myPlayFabId());
+			ref.setInput('myPlayFabId', this.user.id());
 		});
 	}
 

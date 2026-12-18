@@ -5,13 +5,13 @@ import { BackendService, SignalRService, UserService } from '@gandogames/service
 @Service()
 export class RoomService {
 	private readonly backend = inject(BackendService);
-	private readonly auth = inject(UserService);
+	private readonly user = inject(UserService);
 	private readonly signalR = inject(SignalRService);
 
 	public readonly rooms = signal<RoomData[]>([]);
 
 	public readonly myRooms = computed(() => {
-		const userId = this.auth.user()?.player.id;
+		const userId = this.user.id();
 		if (!userId) return [];
 		return this.rooms().filter(r => r.phase !== 'ended' && r.players.some(p => p.id === userId));
 	});
@@ -21,7 +21,7 @@ export class RoomService {
 	 *  (link/closed), which are reachable only by code or invite. The cache can receive an unlisted
 	 *  room via the global roomUpsert broadcast, so we filter here too, not just on the server list. */
 	public readonly browsableRooms = computed(() => {
-		const userId = this.auth.user()?.player.id;
+		const userId = this.user.id();
 		return this.rooms().filter(r => {
 			const access = r.access ?? 'public';
 			const notInRoom = !userId || !r.players.some(p => p.id === userId);

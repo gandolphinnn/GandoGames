@@ -1,5 +1,5 @@
 import { HttpRequest } from '@azure/functions';
-import { AuthResponse, IconType, LangCode, PlayerRole, Player, ProviderId, Theme, USERNAME_REGEX, ErrorCode, GandoError, PlayerType, PlayerData } from '@gandogames/shared/dto';
+import { AuthResponse, IconType, LangCode, PASSWORD_MIN_LENGTH, PlayerRole, Player, ProviderId, Theme, USERNAME_REGEX, ErrorCode, GandoError, PlayerType, PlayerData } from '@gandogames/shared/dto';
 import { PlayFabAdmin, PlayFabClient, PlayFabServer } from 'playfab-sdk';
 import { InnerFunctionNotifier } from '../types';
 import { pfPromise } from '..';
@@ -69,7 +69,7 @@ export class Auth {
 	public static async register(username: string, email: string, password: string): Promise<AuthResponse> {
 		if (!USERNAME_REGEX.test(username)) throw new Error(ErrorCode.InvalidName);
 		if (!email) throw new Error(ErrorCode.InvalidEmail);
-		if (password.length < 6) throw new Error(ErrorCode.PasswordTooShort);
+		if (password.length < PASSWORD_MIN_LENGTH) throw new Error(ErrorCode.PasswordTooShort);
 
 		try {
 			const result = await pfPromise<PlayFabClientModels.RegisterPlayFabUserResult>(

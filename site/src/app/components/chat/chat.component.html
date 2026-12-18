@@ -53,7 +53,7 @@
 				(ngModelChange)="text.set($event)"
 				(keydown)="onKeydown($event)"
 				(ionFocus)="onInputFocus()"
-				[maxlength]="500"
+				[maxlength]="messageMaxLength"
 				autocomplete="off"
 			></ion-textarea>
 			<button

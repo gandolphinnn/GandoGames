@@ -1,5 +1,7 @@
 import { GameId, GameData } from ".";
 
+export const CHAT_MESSAGE_MAX_LENGTH = 500;
+
 export interface ChatMessage {
 	playerId: string;
 	playerName: string;

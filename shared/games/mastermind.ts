@@ -13,7 +13,15 @@ export interface MastermindTurn {
 	result: MastermindResult;
 }
 
+export type MastermindNote = { status: 'excluded' } | { status: 'safe'; position?: number };
+export interface MastermindNoteChange {
+	color: MastermindColor;
+	note: MastermindNote | null;
+}
+
+export type MastermindNotes = Partial<Record<MastermindColor, MastermindNote>>;
 export interface MastermindGameState extends GameState<GamePlayer> {
 	turns: MastermindTurn[];
+	notes?: MastermindNotes;
 	solution?: MastermindGuess;
 }

@@ -19,7 +19,7 @@
 				<ng-container *ngTemplateOutlet="def.template; context: { $implicit: seat, index: i, left: positions()[i].left }" />
 			}
 			@if (showDealerChip() && seat.isDealer) {
-				<span class="dealer-chip" [title]="'POKER.DEALER' | translate">D</span>
+				<span class="dealer-chip" [title]="'GAME.POKER.DEALER' | translate">D</span>
 			}
 		</div>
 	}

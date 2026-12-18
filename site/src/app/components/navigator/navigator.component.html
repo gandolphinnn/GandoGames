@@ -8,24 +8,17 @@
 				</a>
 			</ion-menu-toggle>
 		</ion-title>
-		<ion-buttons slot="end">
-			<ion-menu-toggle auto-hide="false">
-				<ion-button routerLink="/about" routerLinkActive="selected" fill="clear">
-					<ion-icon name="information-circle" slot="icon-only" />
-				</ion-button>
-			</ion-menu-toggle>
-		</ion-buttons>
 	</ion-toolbar>
 </ion-header>
 <ion-content [scrollY]="false">
 	<ion-menu-toggle auto-hide="false">
 		<ion-list lines="none">
-			@if (user(); as u) {
+			@if (player(); as p) {
 				<ion-item routerDirection="root" [routerLink]="'/profile'" detail="false" lines="full"
 					routerLinkActive="selected">
-					<gg-player-avatar slot="start" [player]="u.player" />
-					<ion-label>{{ u.player.name }}</ion-label>
-					@if (u.player.type === 'guest') {
+					<gg-player-avatar slot="start" [player]="p" />
+					<ion-label>{{ p.name }}</ion-label>
+					@if (p.type === 'guest') {
 						<span slot="end" class="menu-user-badge">{{ 'COMMON.GUEST' | translate }}</span>
 					}
 					<!-- <ion-icon name="chevron-forward" slot="end" class="menu-user-chevron" /> -->

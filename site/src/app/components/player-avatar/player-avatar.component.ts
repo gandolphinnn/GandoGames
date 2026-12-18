@@ -53,11 +53,11 @@ const SETTINGS_ICON_CLASS = 'fas fa-user-gear';
 export class PlayerAvatarComponent {
 	public readonly settingsIconFaClass = SETTINGS_ICON_CLASS;
 
-	private readonly userService = inject(UserService);
-	public readonly isLightTheme = computed(() => !this.userService.isDarkTheme());
+	private readonly user = inject(UserService);
+	public readonly isLightTheme = computed(() => this.user.theme() == 'light');
 
 	public readonly player = input.required<Pick<Player, 'id' | 'icon'>>();
-	public readonly isMe = computed(() => this.userService.user()?.player.id === this.player().id);
+	public readonly isMe = computed(() => this.user.id() === this.player().id);
 
 
 	public readonly iconFaClass = computed(() =>

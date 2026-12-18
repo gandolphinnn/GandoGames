@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '../../shared/dto/profile';
 
 const MOCK_AUTH = {
 	sessionTicket: 'e2e-session-ticket',
@@ -29,7 +30,7 @@ test.describe('Login page', () => {
 	test('renders login form with all expected elements', async ({ page }) => {
 		await page.goto('/login');
 		await expect(page.locator('h1')).toHaveText('Welcome back');
-		await expect(page.locator('ion-input[formcontrolname="email"]')).toBeVisible();
+		await expect(page.locator('ion-input[formcontrolname="term"]')).toBeVisible();
 		await expect(page.locator('ion-input[formcontrolname="password"]')).toBeVisible();
 		await expect(page.getByRole('button', { name: /log in/i })).toBeVisible();
 		await expect(page.getByRole('button', { name: /continue as guest/i })).toBeVisible();
@@ -40,20 +41,36 @@ test.describe('Login page', () => {
 		await expect(page.getByRole('link', { name: /sign up/i })).toBeVisible();
 	});
 
-	test('shows email validation error on blur with invalid email', async ({ page }) => {
+	test('switches the icon and validation as soon as the identifier contains @', async ({ page }) => {
 		await page.goto('/login');
-		const emailInput = page.locator('ion-input[formcontrolname="email"]').locator('input');
-		await emailInput.fill('not-an-email');
-		await page.keyboard.press('Tab');
-		await expect(page.locator('.field-error')).toContainText('valid email');
+		const field = page.locator('ion-input[formcontrolname="term"]');
+		const input = field.locator('input');
+		const icon = field.locator('ion-icon[slot=start]');
+		const error = page.locator('.field').filter({ has: field }).locator('.field-error');
+		await expect(icon).toHaveAttribute('name', 'person-outline');
+
+		await input.fill('alice@');
+		await expect(icon).toHaveAttribute('name', 'mail-outline');
+		await input.press('Tab');
+		await expect(error).toHaveText('Enter a valid email');
+
+		await input.fill('a'.repeat(USERNAME_MIN_LENGTH - 1));
+		await expect(icon).toHaveAttribute('name', 'person-outline');
+		await expect(error).toHaveText(`Username must be ${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} characters`);
+
+		await input.fill('a'.repeat(USERNAME_MAX_LENGTH + 1));
+		await expect(error).toHaveText(`Username must be ${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} characters`);
+
+		await input.fill('alice');
+		await expect(error).toHaveCount(0);
 	});
 
-	test('shows required error when email is left blank and blurred', async ({ page }) => {
+	test('shows required error when the identifier is blank and blurred', async ({ page }) => {
 		await page.goto('/login');
-		const emailInput = page.locator('ion-input[formcontrolname="email"]').locator('input');
-		await emailInput.click();
-		await page.keyboard.press('Tab');
-		await expect(page.locator('.field-error').first()).toContainText('required');
+		const input = page.locator('ion-input[formcontrolname="term"]').locator('input');
+		await input.click();
+		await input.press('Tab');
+		await expect(page.locator('.field-error').first()).toHaveText('Enter your username or email');
 	});
 
 	test('guest login succeeds and redirects to /games', async ({ page }) => {
@@ -62,20 +79,26 @@ test.describe('Login page', () => {
 		await expect(page).toHaveURL(/\/games/, { timeout: 10_000 });
 	});
 
-	test('login with credentials calls API and redirects to /games', async ({ page }) => {
-		await page.goto('/login');
-		await page.locator('ion-input[formcontrolname="email"]').locator('input').fill('alice@example.com');
-		await page.locator('ion-input[formcontrolname="password"]').locator('input').fill('password123');
-		await page.getByRole('button', { name: /log in/i }).click();
-		await expect(page).toHaveURL(/\/games/, { timeout: 10_000 });
-	});
+	for (const [kind, term] of [['username', 'alice'], ['email', 'alice@example.com']]) {
+		test(`logs in using ${kind} and redirects to /games`, async ({ page }) => {
+			await page.goto('/login');
+			await page.locator('ion-input[formcontrolname="term"]').locator('input').fill(term);
+			await page.locator('ion-input[formcontrolname="password"]').locator('input').fill('password123');
+			const [request] = await Promise.all([
+				page.waitForRequest(request => request.url().endsWith('/api/auth/login') && request.method() === 'POST'),
+				page.getByRole('button', { name: /log in/i }).click(),
+			]);
+			expect(request.postDataJSON()).toEqual({ term, password: 'password123' });
+			await expect(page).toHaveURL('/games');
+		});
+	}
 
 	test('shows error toast when login API fails', async ({ page }) => {
 		await page.route('**/api/auth/login', route =>
 			route.fulfill({ status: 401, json: { error: 'Invalid credentials' } }),
 		);
 		await page.goto('/login');
-		await page.locator('ion-input[formcontrolname="email"]').locator('input').fill('wrong@example.com');
+		await page.locator('ion-input[formcontrolname="term"]').locator('input').fill('wrong@example.com');
 		await page.locator('ion-input[formcontrolname="password"]').locator('input').fill('wrong');
 		await page.getByRole('button', { name: /log in/i }).click();
 		// Errors surface as a toast (BackendService toasts every failed call — see CLAUDE.md).

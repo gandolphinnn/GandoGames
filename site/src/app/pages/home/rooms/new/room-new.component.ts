@@ -17,8 +17,7 @@ export class RoomNewComponent {
 	private readonly roomService = inject(RoomService);
 	private readonly gameService = inject(GameService);
 
-	public readonly roomGames = this.gameService.allGames.filter(game => game.category === 'room');
-	public readonly selectedGameId = signal<GameId>(this.roomGames[0].id);
+	public readonly selectedGameId = signal<GameId>(this.gameService.roomGames[0].id);
 	public readonly loading = signal(false);
 
 	public select(id: GameId): void {

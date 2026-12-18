@@ -157,6 +157,8 @@
 		"PLAYER_COUNT_FIXED": "{{count}} giocatori",
 		"PLAYER_COUNT_RANGE": "{{min}}-{{max}} giocatori",
 		"MASTERMIND": {
+			"TITLE": "Mastermind",
+			"DESCRIPTION": "Indovina la combinazione di colori",
 			"POSITION": "Posizione ({{color}})",
 			"NO_POSITION": "Da determinare",
 			"NOTES": "Note sui colori",
@@ -180,17 +182,60 @@
 			"EXACT": "Posizione corretta",
 			"MISPLACED": "Posizione errata",
 			"GUESS": "Tentativo",
-			"FINISHED": "Partita terminata",
-			"TITLE": "Mastermind",
-			"DESCRIPTION": "Indovina la combinazione di colori"
+			"FINISHED": "Partita terminata"
 		},
 		"PANKOV": {
 			"TITLE": "Pankov",
-			"DESCRIPTION": "Tira due dadi e bleffa fino alla vittoria. Smaschera i bugiardi o perdi una vita."
+			"DESCRIPTION": "Tira due dadi e bleffa fino alla vittoria. Smaschera i bugiardi o perdi una vita.",
+			"CURRENT_CLAIM": "Dichiarazione attuale",
+			"BY": "di {{name}}",
+			"OPEN_SEAT": "Libero",
+			"BEAT_OR_CALL": "Batti {{value}} o chiama il bluff",
+			"YOUR_TURN_FIRST": "Tocca a te, inizi tu",
+			"ROLL_DICE": "Tira i dadi",
+			"CHALLENGE": "Challenge!",
+			"YOU_ROLLED": "Hai tirato",
+			"DECLARE_HIGHER": "Devi battere o pareggiare {{value}}",
+			"CHOOSE_DECLARE": "Scegli cosa dichiarare",
+			"IS_ROLLING": "{{name}} sta tirando",
+			"REVEAL": "Rivelazione",
+			"CLAIMED": "Dichiarato",
+			"ACTUAL": "Reale",
+			"LYING_ONE": "{{name}} mentiva! -1 vita",
+			"LYING_MANY": "{{name}} mentiva! -{{count}} vite",
+			"HONEST_ONE": "Era vero! {{name}} perde -1 vita",
+			"HONEST_MANY": "Era vero! {{name}} perde -{{count}} vite",
+			"CONTINUE": "Continua",
+			"VALUE_PANKOV": "Pankov!",
+			"VALUE_PAIR": "Coppia di {{n}}"
 		},
 		"POKER": {
 			"TITLE": "Texas Hold'em",
-			"DESCRIPTION": "Punta, bleffa e resisti più di tutti al tavolo."
+			"DESCRIPTION": "Punta, bleffa e resisti più di tutti al tavolo.",
+			"SHOW_CHIPS": "Mostra in fiches",
+			"SHOW_BB": "Mostra in grandi bui",
+			"BIG_BLIND": "Big blind {{amount}}",
+			"BLINDS_UP_NEXT": "Bui su alla prossima mano",
+			"POT": "Piatto: {{amount}}",
+			"ALL_IN_TAG": "ALL-IN",
+			"FOLDED": "Foldato",
+			"WIN_PCT": "Vince {{pct}}%",
+			"SIT": "SIEDITI",
+			"FOLD": "Fold",
+			"CHECK": "Check",
+			"CALL": "Call {{amount}}",
+			"POT_PRESET": "Piatto",
+			"RAISE_TO": "Rilancia a {{amount}}",
+			"RAISE": "Raise",
+			"ALL_IN_BTN": "All In ({{amount}})",
+			"ALL_IN_CONFIRM": "Vai all-in con {{amount}} fiches? Punti l'intero stack.",
+			"RUNNING_OUT": "Run-out in corso",
+			"HAND_OVER": "Mano conclusa",
+			"WINS_POT": "{{name}} vince il piatto",
+			"EVERYONE_FOLDED": "Tutti gli altri hanno foldato, nessuna carta mostrata.",
+			"SHOWDOWN": "Showdown",
+			"NEXT_HAND": "Prossima mano",
+			"DEALER": "Dealer"
 		}
 	},
 	"ROOM": {
@@ -246,11 +291,9 @@
 		"INVITE": "Invita",
 		"INVITE_SENT": "{{name}} invitato"
 	},
-	"ACCESS_MODAL": {
-		"TITLE": "Accesso alla stanza",
-		"SAVED": "Accesso alla stanza aggiornato"
-	},
 	"ROOM_ACCESS": {
+		"TITLE": "Accesso alla stanza",
+		"SAVED": "Accesso alla stanza aggiornato",
 		"PUBLIC": {
 			"LABEL": "Pubblica",
 			"DESCRIPTION": "Chiunque può trovare questa stanza ed entrarci."
@@ -263,54 +306,5 @@
 			"LABEL": "Chiusa",
 			"DESCRIPTION": "Nessun altro può entrare."
 		}
-	},
-	"PANKOV": {
-		"CURRENT_CLAIM": "Dichiarazione attuale",
-		"BY": "di {{name}}",
-		"OPEN_SEAT": "Libero",
-		"BEAT_OR_CALL": "Batti {{value}} o chiama il bluff",
-		"YOUR_TURN_FIRST": "Tocca a te, inizi tu",
-		"ROLL_DICE": "Tira i dadi",
-		"CHALLENGE": "Challenge!",
-		"YOU_ROLLED": "Hai tirato",
-		"DECLARE_HIGHER": "Devi battere o pareggiare {{value}}",
-		"CHOOSE_DECLARE": "Scegli cosa dichiarare",
-		"IS_ROLLING": "{{name}} sta tirando",
-		"REVEAL": "Rivelazione",
-		"CLAIMED": "Dichiarato",
-		"ACTUAL": "Reale",
-		"LYING_ONE": "{{name}} mentiva! -1 vita",
-		"LYING_MANY": "{{name}} mentiva! -{{count}} vite",
-		"HONEST_ONE": "Era vero! {{name}} perde -1 vita",
-		"HONEST_MANY": "Era vero! {{name}} perde -{{count}} vite",
-		"CONTINUE": "Continua",
-		"VALUE_PANKOV": "Pankov!",
-		"VALUE_PAIR": "Coppia di {{n}}"
-	},
-	"POKER": {
-		"SHOW_CHIPS": "Mostra in fiches",
-		"SHOW_BB": "Mostra in grandi bui",
-		"BIG_BLIND": "Big blind {{amount}}",
-		"BLINDS_UP_NEXT": "Bui su alla prossima mano",
-		"POT": "Piatto: {{amount}}",
-		"ALL_IN_TAG": "ALL-IN",
-		"FOLDED": "Foldato",
-		"WIN_PCT": "Vince {{pct}}%",
-		"SIT": "SIEDITI",
-		"FOLD": "Fold",
-		"CHECK": "Check",
-		"CALL": "Call {{amount}}",
-		"POT_PRESET": "Piatto",
-		"RAISE_TO": "Rilancia a {{amount}}",
-		"RAISE": "Raise",
-		"ALL_IN_BTN": "All In ({{amount}})",
-		"ALL_IN_CONFIRM": "Vai all-in con {{amount}} fiches? Punti l'intero stack.",
-		"RUNNING_OUT": "Run-out in corso",
-		"HAND_OVER": "Mano conclusa",
-		"WINS_POT": "{{name}} vince il piatto",
-		"EVERYONE_FOLDED": "Tutti gli altri hanno foldato, nessuna carta mostrata.",
-		"SHOWDOWN": "Showdown",
-		"NEXT_HAND": "Prossima mano",
-		"DEALER": "Dealer"
 	}
 }

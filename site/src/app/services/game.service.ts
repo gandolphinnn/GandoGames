@@ -1,7 +1,7 @@
 import { computed, inject, Service } from '@angular/core';
 import { API, GameActionRequest, GameId, GameState, GameRequest } from '@gandogames/shared/dto';
-import { BackendService, UrlService } from '@gandogames/services';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
+import { BackendService, UrlService } from '@gandogames/services';
 
 @Service()
 export class GameService {

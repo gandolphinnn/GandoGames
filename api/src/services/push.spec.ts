@@ -83,3 +83,37 @@ it('sends a localized room link and removes only gone endpoints', async () => {
 	expect((await readPush('A')).subscriptions).toEqual([other]);
 });
  */
+import { API } from '@gandogames/shared/dto';
+import { PlayFabServer } from 'playfab-sdk';
+import { registerEndpoint } from '..';
+import { readPush, subscribe } from './push-store';
+import '../functions/http/profile';
+import '../functions/http/notifications';
+
+jest.mock('playfab-sdk', () => ({ PlayFabServer: {
+	GetUserInternalData: jest.fn(), UpdateUserInternalData: jest.fn(),
+} }));
+jest.mock('..', () => ({
+	registerEndpoint: jest.fn(),
+	pfPromise: (run: Function) => new Promise(resolve => run(resolve)),
+}));
+
+it('updates profile preferences while keeping subscriptions private and intact', async () => {
+	let raw: string | undefined;
+	(PlayFabServer.GetUserInternalData as jest.Mock).mockImplementation((_, cb) => cb({ Data: { notifications: { Value: raw } } }));
+	(PlayFabServer.UpdateUserInternalData as jest.Mock).mockImplementation((req, cb) => { raw = req.Data.notifications; cb({}); });
+	const handler = (endpoint: unknown) => (registerEndpoint as jest.Mock).mock.calls.find(([e]) => e === endpoint)![1];
+	const player = { id: 'alice', name: 'Alice', notifications: (await readPush('alice')).preferences };
+	expect(player.notifications).toEqual({ gameInvite: true, yourTurn: true });
+	const device = { endpoint: 'https://fcm.googleapis.com/fcm/send/test', keys: { auth: 'a'.repeat(22), p256dh: 'b'.repeat(87) } };
+	await handler(API.notifications.subscribe)(device, {}, {}, player);
+	await subscribe(player.id, device);
+	const notifications = { gameInvite: false, yourTurn: true };
+	const result = await handler(API.profile.update)({ notifications: { ...notifications, subscriptions: [] } }, {}, {}, player);
+	expect(result.notifications).toEqual(notifications);
+	expect(result).not.toHaveProperty('subscriptions');
+	expect(await readPush(player.id)).toEqual({ preferences: notifications, subscriptions: [device] });
+	await expect(handler(API.profile.update)({ notifications: { yourTurn: 'bad' } }, {}, {}, player)).rejects.toThrow();
+	await handler(API.notifications.unsubscribe)({ endpoint: device.endpoint }, {}, {}, player);
+	expect(await readPush(player.id)).toEqual({ preferences: notifications, subscriptions: [] });
+});

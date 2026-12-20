@@ -8,6 +8,9 @@ import { registerEndpoint } from './index';
 
 jest.mock('./index', () => ({
 	registerEndpoint: jest.fn(),
+	Game: jest.requireActual('./games').Game,
+}));
+jest.mock('./services/playfabCtx', () => ({
 	PlayfabCtx: { roomGame: jest.fn(), singlePlayerGame: jest.fn(), rooms: { get: jest.fn(), upsert: jest.fn() } },
 }));
 

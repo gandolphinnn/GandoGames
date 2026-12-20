@@ -1,6 +1,6 @@
 # Web Push
 
-The profile stores invitation and turn preferences with the player's subscriptions in the PlayFab server-only notifications key. Both categories default to on, but no browser receives messages until its owner opts in. Opt-in is per device. Logout revokes the subscription. SignalR remains independent.
+The queue and delivery worker are currently disabled. The profile stores invitation and turn preferences with the player's subscriptions in the PlayFab server-only notifications key. Both categories default to on, but no browser receives messages until its owner opts in. Opt-in is per device. Logout revokes the subscription. SignalR remains independent.
 
 ## Local development
 
@@ -12,6 +12,6 @@ Use two test accounts that are already friends on separate browsers. Invite the 
 
 ## Deployment
 
-Use separate VAPID pairs per environment. Generate them in a private environment using web-push.generateVAPIDKeys(). Configure VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT (contact URL or mailto URI) in Azure Functions only. Set AzureWebJobsStorage to storage supporting Blob leases and Queues. Deploy API and site together over HTTPS. The authenticated settings endpoint returns the public key. Avoid rotating keys unless clients can subscribe again.
+Use separate VAPID pairs per environment. Generate them in a private environment using web-push.generateVAPIDKeys(). Configure VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT (contact URL or mailto URI) in Azure Functions only. Set AzureWebJobsStorage to storage supporting Blob leases and Queues. Deploy API and site together over HTTPS. Set vapidPublicKey in the matching Angular environment to the same public key. Login and auth/check return player.notifications. PATCH /profile updates those preferences alongside the other profile fields. Only subscriptions use dedicated endpoints. Avoid rotating keys unless clients can subscribe again.
 
-The push-notifications queue uses base64 JSON. The worker rechecks membership, friendship for invitations, expiry and turn identity. A notification expires after two minutes for turns or five minutes for invitations. Queue delivery is at least once. Retries may reach a device again and use the same notification tag per room. Monitor push-notifications-poison and enqueue errors. An enqueue failure does not roll back a saved move.
+When enabled, the push-notifications queue uses base64 JSON. The worker rechecks membership, friendship for invitations, expiry and turn identity. A notification expires after two minutes for turns or five minutes for invitations. Queue delivery is at least once. Retries may reach a device again and use the same notification tag per room. Monitor push-notifications-poison and enqueue errors. An enqueue failure does not roll back a saved move.

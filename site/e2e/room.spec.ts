@@ -5,7 +5,7 @@ const MOCK_AUTH: AuthResponse = {
 	sessionTicket: 'e2e-session-ticket',
 	player: {
 		id: 'e2e-player', entityId: 'e2e-entity', name: 'E2EPlayer',
-		icon: 'profile', theme: 'dark', language: 'en', type: 'guest', role: '',
+		icon: 'profile', theme: 'dark', notifications: { gameInvite: true, yourTurn: true }, language: 'en', type: 'guest', role: '',
 	},
 };
 
@@ -28,11 +28,11 @@ async function loginAs(page: Page, rooms: RoomData[] = []): Promise<void> {
 	}, MOCK_AUTH.sessionTicket);
 
 	// GET auth/check returns just the player (the ticket travels in the Authorization header).
-	await page.route('**/api/auth/check', route => route.fulfill({ json: MOCK_AUTH.player }));
+	await page.context().route('**/api/auth/check', route => route.fulfill({ json: MOCK_AUTH.player }));
 	// GET rooms (the list endpoint).
-	await page.route('**/api/rooms', route => route.fulfill({ json: rooms }));
-	await page.route('**/api/friends', route => route.fulfill({ json: { friends: [], incoming: [], outgoing: [] } }));
-	await page.route('**/api/signalr/negotiate**', route =>
+	await page.context().route('**/api/rooms', route => route.fulfill({ json: rooms }));
+	await page.context().route('**/api/friends', route => route.fulfill({ json: { friends: [], incoming: [], outgoing: [] } }));
+	await page.context().route('**/api/signalr/negotiate**', route =>
 		route.fulfill({ json: { url: '', accessToken: '' } }),
 	);
 }
@@ -69,12 +69,12 @@ test.describe('Room list (/rooms/list)', () => {
 test.describe('Room creation', () => {
 	test('creates the selected game and opens its lobby', async ({ page }) => {
 		await loginAs(page);
-		await page.route('**/api/rooms', route => {
+		await page.context().route('**/api/rooms', route => {
 			if (route.request().method() === 'POST') return route.fulfill({ json: MOCK_ROOM });
 			return route.fallback();
 		});
-		await page.route('**/api/rooms/' + MOCK_ROOM.id, route => route.fulfill({ json: MOCK_ROOM }));
-		await page.route('**/api/rooms/*/game/state', route => route.fulfill({ json: null }));
+		await page.context().route('**/api/rooms/' + MOCK_ROOM.id, route => route.fulfill({ json: MOCK_ROOM }));
+		await page.context().route('**/api/rooms/*/game/state', route => route.fulfill({ json: null }));
 
 		await page.goto('/rooms/list');
 		await page.getByRole('button', { name: /new room/i }).click();

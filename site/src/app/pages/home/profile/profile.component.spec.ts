@@ -8,7 +8,7 @@ const account: AuthResponse = {
 	sessionTicket: 'test-ticket',
 	player: {
 		id: 'alice', entityId: 'player-entity', name: 'Alice', type: 'user', role: '',
-		icon: 'profile', theme: 'dark', language: 'en',
+		icon: 'profile', theme: 'dark', notifications: { gameInvite: true, yourTurn: true }, language: 'en',
 	},
 };
 

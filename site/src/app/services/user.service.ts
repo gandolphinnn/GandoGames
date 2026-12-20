@@ -1,3 +1,4 @@
+import { PushService } from './push.service';
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { API, AuthResponse, GuestLoginRequest, LangCode, LANGUAGES, LoginRequest, Player, PlayerData, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
@@ -5,6 +6,7 @@ import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
 export class UserService {
+	private readonly push = inject(PushService);
 	private readonly backend = inject(BackendService);
 	private readonly storage = inject(StorageService);
 	private readonly translate = inject(TranslateService);
@@ -99,6 +101,7 @@ export class UserService {
 	}
 
 	public async logout(): Promise<void> {
+		await this.push.stop();
 		this._player.set(null);
 		this.appearancePreview.set(null);
 		await this.storage.remove('sessionTicket');
@@ -134,6 +137,7 @@ export class UserService {
 	public async deleteAccount(): Promise<void> {
 		const player = this._player();
 		if (!player) return;
+		await this.push.stop();
 		await this.backend.call(API.profile.delete);
 		if (player.type === 'guest') await this.storage.remove('guestId');
 		await this.logout();
@@ -143,6 +147,7 @@ export class UserService {
 		// player.isGuest is the server's authoritative guest flag; derive AuthUser.isGuest from it
 		// so the two never diverge (e.g. a guest restored via /auth/check stays a guest).
 		const saved = this.storage.setString('sessionTicket', response.sessionTicket);
+		this.push.start(response.player.id);
 		this._player.set(response.player);
 		await saved;
 	}

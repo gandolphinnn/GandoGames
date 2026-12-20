@@ -1,3 +1,4 @@
+import { provideServiceWorker } from '@angular/service-worker';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeIt from '@angular/common/locales/it';
@@ -18,6 +19,7 @@ registerLocaleData(localeEn, 'en-US');
 export const appConfig: ApplicationConfig = {
 	providers: [
 		provideBrowserGlobalErrorListeners(),
+		provideServiceWorker('service-worker.js', { registrationStrategy: 'registerImmediately' }),
 		provideZoneChangeDetection({ eventCoalescing: true }),
 		provideRouter(routes),
 		provideHttpClient(withXhr()),

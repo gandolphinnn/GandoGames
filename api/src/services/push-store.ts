@@ -1,5 +1,5 @@
-/* import { PlayFabServer } from 'playfab-sdk';
-import { ErrorCode, PushDevice, PushPreferences } from '@gandogames/shared/dto';
+import { PlayFabServer } from 'playfab-sdk';
+import { DEFAULT_PUSH_PREFERENCES, ErrorCode, PushDevice, PushPreferences } from '@gandogames/shared/dto';
 import { pfPromise } from '..';
 import { withRoomLock } from './lock';
 
@@ -10,9 +10,17 @@ interface PushData {
 
 export async function readPush(playerId: string): Promise<PushData> {
 	const result = await pfPromise<PlayFabServerModels.GetUserDataResult>(cb =>
-		PlayFabServer.GetUserInternalData({ PlayFabId: playerId, Keys: ['notifications'] }, cb));
+		PlayFabServer.GetUserInternalData({ PlayFabId: playerId, Keys: ['notifications'] }, cb)
+	);
 	const raw = result.Data?.notifications?.Value;
-	return raw ? JSON.parse(raw) : { preferences: { gameInvite: true, yourTurn: true }, subscriptions: [] };
+	const stored: Partial<PushData> = raw ? JSON.parse(raw) : {};
+	return {
+		preferences: {
+			gameInvite: stored.preferences?.gameInvite ?? DEFAULT_PUSH_PREFERENCES.gameInvite,
+			yourTurn: stored.preferences?.yourTurn ?? DEFAULT_PUSH_PREFERENCES.yourTurn,
+		},
+		subscriptions: stored.subscriptions ?? [],
+	};
 }
 
 export function changePush(playerId: string, change: (data: PushData) => void): Promise<void> {
@@ -49,4 +57,3 @@ export function subscribe(playerId: string, device: PushDevice) {
 		data.subscriptions[index < 0 ? data.subscriptions.length : index] = { endpoint, keys: { auth, p256dh } };
 	});
 }
- */

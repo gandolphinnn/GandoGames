@@ -23,5 +23,16 @@ addIcons({
 });
 
 
-bootstrapApplication(App, appConfig)
-	.catch((err) => console.error(err));
+bootstrapApplication(App, appConfig).catch(console.error);
+
+if ('serviceWorker' in navigator) {
+	const sw = navigator.serviceWorker;
+	const ping = () => sw.controller?.postMessage({ type: 'GG_PING' });
+	sw.addEventListener('message', event => {
+		if (event.source === sw.controller && event.data?.type === 'GG_READY') {
+			console.info('[GandoGames] Service Worker attivo e funzionante.');
+		}
+	});
+	sw.addEventListener('controllerchange', ping);
+	ping();
+}

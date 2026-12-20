@@ -1,9 +1,10 @@
 import type { GamePlayer, RoomData, GameState } from '@gandogames/shared/dto';
-import { MastermindGame } from './games/mastermind/mastermind';
 import { MASTERMIND_MAX_ATTEMPTS, MastermindNote, type MastermindGameState } from '@gandogames/shared/mastermind';
+import { PlayfabCtx } from '@gandogames/services';
+import { MastermindGame } from './games/mastermind/mastermind';
 import './functions/http/game';
 import './functions/http/room';
-import { PlayfabCtx, registerEndpoint } from './index';
+import { registerEndpoint } from './index';
 
 jest.mock('./index', () => ({
 	registerEndpoint: jest.fn(),

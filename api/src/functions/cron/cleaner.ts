@@ -1,5 +1,6 @@
 import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
-import { Auth, InnerTimeFunction, PlayfabCtx, pfPromise } from '../../';
+import { Auth, PlayfabCtx } from '@gandogames/services';
+import { InnerTimeFunction, pfPromise } from '../../';
 
 const DAYS = 1;
 

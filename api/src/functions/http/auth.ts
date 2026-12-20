@@ -1,5 +1,6 @@
 import { API, ErrorCode, GandoError } from '@gandogames/shared/dto';
-import { Auth, InnerFunction, InnerPublicFunction, registerEndpoint, registerPublicEndpoint } from '../..';
+import { Auth } from '@gandogames/services';
+import { InnerFunction, InnerPublicFunction, registerEndpoint, registerPublicEndpoint } from '../..';
 
 const guestLoginInner: InnerPublicFunction<typeof API.auth.guestLogin> = async (body) => {
 	return await Auth.guestLogin(body.customId);

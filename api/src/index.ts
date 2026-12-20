@@ -1,12 +1,10 @@
 import { app, output, HttpRequest, HttpResponseInit, InvocationContext, Timer, HttpHandler, FunctionInput, HttpMethod as AzureHttpMethod } from '@azure/functions';
 import { AnyEndpoint, EndpointParams, ErrorCode, GamePlayer, HttpMethod, METHODS_WITH_BODY, SAFE_METHODS } from '@gandogames/shared/dto';
 import { PlayFab } from 'playfab-sdk';
+import { Auth, withRoomLock } from '@gandogames/services';
 import { InnerPublicFunction, InnerFunctionNotifier, InnerFunction, InnerTimeFunction } from './types';
-import { withRoomLock } from './lock';
-import { Auth } from './db/auth';
 
-export { PlayfabCtx } from './db/playfabCtx';
-export { Auth } from './db/auth';
+export * from './games';
 export * from './types';
 
 PlayFab.settings.titleId = process.env['PLAYFAB_TITLE_ID']!;

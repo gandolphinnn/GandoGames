@@ -1,7 +1,6 @@
 import { InvocationContext, Timer } from '@azure/functions';
 import { AnyEndpoint, ChatMessage, EndpointParams, EndpointRequest, EndpointResponse, ErrorCode, Friend, GameId, GameState, Player, RoomData, SignalREventType } from '@gandogames/shared/dto';
-import { signalROutput } from '.';
-import { Game } from './games';
+import { Game, signalROutput } from '.';
 
 export type SignalRMessage =
 	| { target: SignalREventType; arguments: unknown[]; }

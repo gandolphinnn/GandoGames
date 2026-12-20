@@ -15,5 +15,3 @@ Game.Factory = (type, state: unknown) => {
 };
 
 export * from './game';
-export * from './pankov/pankov';
-export * from './poker/poker';

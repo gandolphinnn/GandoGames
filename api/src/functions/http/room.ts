@@ -1,6 +1,6 @@
 import { API, ErrorCode, GAMES_CONFIG, GamePlayer, GenerateRoomId, ROOM_ID_LENGTH, RoomData } from '@gandogames/shared/dto';
-import { Game } from '../../games';
-import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
+import { PlayfabCtx } from '@gandogames/services';
+import { Game, InnerFunction, registerEndpoint } from '../..';
 
 const roomCreateInner: InnerFunction<typeof API.rooms.create> = async (body, _params, notifier, player) => {
 	const roomId = GenerateRoomId();
@@ -192,6 +192,7 @@ const roomAddBotInner: InnerFunction<typeof API.rooms.addBot> = async (_body, pa
 		name: `Bot ${botsInRoom + 1}`,
 		entityId: id,
 		type: 'bot',
+		notifications: { gameInvite: false, yourTurn: false },
 		icon: 'bot',
 		theme: 'light',
 		language: 'en',

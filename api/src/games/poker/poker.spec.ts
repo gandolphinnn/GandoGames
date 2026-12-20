@@ -13,7 +13,7 @@ function buildPlayer(id: string, name: string): GamePlayer {
 		type: 'user',
 		icon: 'profile',
 		theme: 'light',
-		language: 'en',
+		notifications: { gameInvite: true, yourTurn: true }, language: 'en',
 	};
 }
 

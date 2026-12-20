@@ -1,5 +1,5 @@
 import { getRank, PankovTurn, RollValue, successProbability } from "@gandogames/shared/pankov";
-import { Randomizer } from "../../randomizer";
+import { Randomizer } from "@gandogames/services";
 
 /*
  * BEHAVIOUR PARAMETERS:

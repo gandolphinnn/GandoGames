@@ -1,6 +1,7 @@
 import { PlayFabServer } from 'playfab-sdk';
 import { API, ErrorCode, Friend, FriendsListResponse } from '@gandogames/shared/dto';
-import { Auth, InnerFunction, InnerFunctionNotifier, pfPromise, registerEndpoint } from '../..';
+import { Auth } from '@gandogames/services';
+import { InnerFunction, InnerFunctionNotifier, pfPromise, registerEndpoint } from '../..';
 
 /**
  * PlayFab has no native friend-request/pending concept and friendships are one-directional, so we

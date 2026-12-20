@@ -11,6 +11,7 @@
 		"skipLibCheck": true,
 		"types": [ "node", "jest" ],
 		"paths": {
+			"@gandogames/services": ["./src/services/"],
 			"@gandogames/shared/dto": ["../shared/dto/"],
 			"@gandogames/shared/common": ["../shared/games/common"],
 			"@gandogames/shared/*": ["../shared/games/*"],

@@ -1,7 +1,6 @@
 import { API, GameId, GamePlayer, GameState, GAMES_CONFIG, ErrorCode } from '@gandogames/shared/dto';
-import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
-import { Game } from '../../games';
-import { withRoomLock } from '../../lock';
+import { PlayfabCtx, withRoomLock } from '@gandogames/services';
+import { Game, InnerFunction, registerEndpoint } from '../..';
 
 function storage(gameId: GameId, player: GamePlayer, roomId?: string) {
 	if (GAMES_CONFIG[gameId].category === 'room') {
@@ -78,6 +77,7 @@ const reset: InnerFunction<typeof API.game.reset> = async (body, _, notifier, pl
 		return game.getPublicState(player.id);
 	});
 };
+
 registerEndpoint(API.game.state, state);
 registerEndpoint(API.game.action, action);
 registerEndpoint(API.game.reset, reset);

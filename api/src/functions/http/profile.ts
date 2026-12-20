@@ -1,6 +1,7 @@
 import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
 import { API, DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, ErrorCode, GandoError, LANGUAGES, PLAYER_ICONS } from '@gandogames/shared/dto';
-import { Auth, InnerFunction, pfPromise, registerEndpoint } from '../..';
+import { Auth } from '@gandogames/services';
+import { InnerFunction, pfPromise, registerEndpoint } from '../..';
 
 const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body, _params, notifier, player) => {
 	if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error(ErrorCode.InvalidData);

@@ -1,5 +1,6 @@
 import { API, CHAT_MESSAGE_MAX_LENGTH, ChatMessage, ErrorCode } from '@gandogames/shared/dto';
-import { InnerFunction, PlayfabCtx, registerEndpoint } from '../..';
+import { PlayfabCtx } from '@gandogames/services';
+import { InnerFunction, registerEndpoint } from '../..';
 
 const chatSendInner: InnerFunction<typeof API.chat.send> = async (body, params, notifier, player) => {
 	const room = await PlayfabCtx.rooms.get(params.roomId);

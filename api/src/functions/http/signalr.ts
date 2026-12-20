@@ -1,6 +1,7 @@
 import { HttpHandler, input, InvocationContext } from '@azure/functions';
 import { API, ErrorCode } from '@gandogames/shared/dto';
-import { Auth, InnerFunctionNotifier, registerBaseEndpoint } from '../..';
+import { Auth } from '@gandogames/services';
+import { InnerFunctionNotifier, registerBaseEndpoint } from '../..';
 
 const signalRInput = input.generic({
 	type: 'signalRConnectionInfo',

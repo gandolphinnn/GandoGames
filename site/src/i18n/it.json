@@ -73,15 +73,6 @@
 			"LAST_UPDATED": "Ultimo aggiornamento"
 		}
 	},
-	"PUSH": {
-		"TITLE": "Notifiche push",
-		"DEVICE": "Attiva su questo dispositivo",
-		"UNAVAILABLE": "Push non disponibili su questo dispositivo o ambiente.",
-		"ACCOUNT": "Queste preferenze valgono per tutti i tuoi dispositivi.",
-		"INVITE": "Inviti a giocare",
-		"TURN": "È il tuo turno",
-		"ERROR": "Controlla la connessione e i permessi delle notifiche."
-	},
 	"PROFILE": {
 		"USERNAME": "Nome utente",
 		"PREFERENCES": "Preferenze",
@@ -91,6 +82,7 @@
 		"ADD_CREDENTIALS": "Aggiungi credenziali",
 		"METHOD_ADDED": "Metodo di accesso aggiunto",
 		"LINK_GOOGLE": "Collega Google al tuo account",
+		"ACCOUNT_ACTIONS": "Account",
 		"LIGHT_THEME": "Tema chiaro",
 		"DARK_THEME": "Tema scuro",
 		"DISPLAY_NAME": "Nome pubblico",

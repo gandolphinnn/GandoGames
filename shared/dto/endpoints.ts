@@ -1,4 +1,4 @@
-import type { PushDevice, AuthResponse, ChatSendRequest, FriendsListResponse,
+import type { AuthResponse, ChatSendRequest, FriendsListResponse,
 	GameActionRequest, GameId, GameRequest, GameState, GuestLoginRequest,
 	LoginRequest, ModeratorRoomsListResponse, NegotiateQuery, NegotiateResponse,
 	PlayerData, Player, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest,
@@ -152,9 +152,5 @@ export const API = {
 		 * the signalRConnectionInfo input binding reads it before the handler runs.
 		 */
 		negotiate: endpoint<void, NegotiateResponse, NegotiateQuery>()('signalr_negotiate', 'POST', 'signalr/negotiate'),
-	},
-	notifications: {
-		subscribe: endpoint<PushDevice, void>()('push_subscribe', 'POST', 'notifications/subscribe'),
-		unsubscribe: endpoint<{ endpoint: string }, void>()('push_unsubscribe', 'POST', 'notifications/unsubscribe'),
 	},
 };

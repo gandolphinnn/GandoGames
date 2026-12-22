@@ -36,7 +36,9 @@
 							<small id="profile-name-error" class="field-error" role="alert">{{ 'PROFILE.NAME_LENGTH' | translate: displayNameLimits }}</small>
 						}
 					</div>
-					<span class="profile-separator"></span>
+				</ion-card>
+
+				<ion-card class="profile-card" aria-labelledby="profile-preferences">
 					<h2 id="profile-preferences">{{ 'PROFILE.PREFERENCES' | translate }}</h2>
 					<div class="setting-row">
 						<span class="setting-label" id="profile-theme">{{ 'PROFILE.THEME' | translate }}</span>
@@ -67,33 +69,8 @@
 							}
 						</div>
 					</div>
-					<span class="profile-separator"></span>
-					<h2 id="profile-push">{{ 'PUSH.TITLE' | translate }}</h2>
-					<ion-toggle #deviceToggle class="setting-row" [checked]="push.enabled()"
-						[disabled]="busy() || !push.available || (!push.publicKey && !push.enabled())"
-						(ionChange)="toggleDevice(deviceToggle)">
-						{{ 'PUSH.DEVICE' | translate }}
-					</ion-toggle>
-					@if (!push.available || !push.publicKey) {
-						<small>{{ 'PUSH.UNAVAILABLE' | translate }}</small>
-					}
-					@if (push.error()) {
-						<small role="alert">{{ 'PUSH.ERROR' | translate }}</small>
-					}
-					<small>{{ 'PUSH.ACCOUNT' | translate }}</small>
-					@if (push.enabled()) {
-						<ion-toggle class="setting-row" [checked]="p.notifications.gameInvite"
-							[disabled]="busy()" (ionChange)="setNotification('gameInvite', $event.detail.checked)">
-							{{ 'PUSH.INVITE' | translate }}
-						</ion-toggle>
-						<ion-toggle class="setting-row" [checked]="p.notifications.yourTurn"
-							[disabled]="busy()" (ionChange)="setNotification('yourTurn', $event.detail.checked)">
-							{{ 'PUSH.TURN' | translate }}
-						</ion-toggle>
-					}
-					<span class="profile-separator"></span>
 					<button type="submit" class="save-button" [disabled]="!hasPendingChanges() || invalidName() || busy()">
-						{{ 'COMMON.SAVE' | translate }}
+						{{ (saving() ? 'COMMON.SAVING' : 'COMMON.SAVE') | translate }}
 					</button>
 				</ion-card>
 			</form>
@@ -126,7 +103,10 @@
 							<gg-providers method="login" [loading]="busy()" [locale]="language()" (credential)="addMethod($event)" />
 						</div>
 					}
-					<span class="profile-separator"></span>
+				</ion-card>
+
+				<ion-card class="profile-card" aria-labelledby="profile-account">
+					<h2 id="profile-account">{{ 'PROFILE.ACCOUNT_ACTIONS' | translate }}</h2>
 					<div class="account-actions">
 						<ion-button fill="outline" [disabled]="busy()" (click)="logout()">
 							<ion-icon name="log-out-outline" slot="start" aria-hidden="true" />

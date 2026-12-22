@@ -73,15 +73,6 @@
 			"LAST_UPDATED": "Last update"
 		}
 	},
-	"PUSH": {
-		"TITLE": "Push notifications",
-		"DEVICE": "Enable on this device",
-		"UNAVAILABLE": "Push is unavailable on this device or environment.",
-		"ACCOUNT": "These preferences apply to all your devices.",
-		"INVITE": "Game invitations",
-		"TURN": "Your turn",
-		"ERROR": "Check your connection and notification permissions."
-	},
 	"PROFILE": {
 		"USERNAME": "Username",
 		"PREFERENCES": "Preferences",
@@ -91,6 +82,7 @@
 		"ADD_CREDENTIALS": "Add credentials",
 		"METHOD_ADDED": "Login method added",
 		"LINK_GOOGLE": "Link Google to your account",
+		"ACCOUNT_ACTIONS": "Account",
 		"LIGHT_THEME": "Light theme",
 		"DARK_THEME": "Dark theme",
 		"DISPLAY_NAME": "Display name",

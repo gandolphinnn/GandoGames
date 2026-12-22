@@ -3,19 +3,19 @@ import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '../../shared/dto/profi
 
 const MOCK_AUTH = {
 	sessionTicket: 'e2e-session-ticket',
-	player: { id: 'e2e-player', name: 'E2EGuest', icon: 'profile', theme: 'dark', notifications: { gameInvite: true, yourTurn: true }, language: 'en' },
+	player: { id: 'e2e-player', name: 'E2EGuest', icon: 'profile', theme: 'dark', language: 'en' },
 };
 
 async function mockApiDefaults(page: Page): Promise<void> {
 	// GET auth/check returns just the player (the ticket travels in the Authorization header).
-	await page.context().route('**/api/auth/check', route => route.fulfill({ json: MOCK_AUTH.player }));
-	await page.context().route('**/api/auth/guestLogin', route => route.fulfill({ json: MOCK_AUTH }));
-	await page.context().route('**/api/auth/login', route => route.fulfill({ json: MOCK_AUTH }));
+	await page.route('**/api/auth/check', route => route.fulfill({ json: MOCK_AUTH.player }));
+	await page.route('**/api/auth/guestLogin', route => route.fulfill({ json: MOCK_AUTH }));
+	await page.route('**/api/auth/login', route => route.fulfill({ json: MOCK_AUTH }));
 	// GET rooms (the list endpoint).
-	await page.context().route('**/api/rooms', route => route.fulfill({ json: [] }));
-	await page.context().route('**/api/friends', route => route.fulfill({ json: { friends: [], incoming: [], outgoing: [] } }));
+	await page.route('**/api/rooms', route => route.fulfill({ json: [] }));
+	await page.route('**/api/friends', route => route.fulfill({ json: { friends: [], incoming: [], outgoing: [] } }));
 	// SignalR negotiate returns empty — prevents connection attempts in tests.
-	await page.context().route('**/api/signalr/negotiate**', route =>
+	await page.route('**/api/signalr/negotiate**', route =>
 		route.fulfill({ json: { url: '', accessToken: '' } }),
 	);
 }
@@ -94,7 +94,7 @@ test.describe('Login page', () => {
 	}
 
 	test('shows error toast when login API fails', async ({ page }) => {
-		await page.context().route('**/api/auth/login', route =>
+		await page.route('**/api/auth/login', route =>
 			route.fulfill({ status: 401, json: { error: 'Invalid credentials' } }),
 		);
 		await page.goto('/login');
@@ -123,58 +123,4 @@ test.describe('Auth guard', () => {
 		await page.goto('/login');
 		await expect(page).toHaveURL(/\/games/, { timeout: 5_000 });
 	});
-});
-
-test('profile subscribes, persists push preferences and unsubscribes this device', async ({ page }) => {
-	const device = { endpoint: 'https://fcm.googleapis.com/fcm/send/test', keys: { auth: 'a'.repeat(22), p256dh: 'b'.repeat(87) } };
-	// Simulate the browser provider without requesting real notification permission.
-	await page.addInitScript(data => {
-		const sub = {
-			...data, toJSON: () => data,
-			unsubscribe: async () => { sessionStorage.removeItem('test-sub'); return true; },
-		};
-		Object.defineProperties(PushManager.prototype, {
-			getSubscription: { value: async () => sessionStorage.getItem('test-sub') ? sub : null },
-			subscribe: { value: async () => { sessionStorage.setItem('test-sub', '1'); return sub; } },
-		});
-	}, device);
-	const subscriptions: unknown[] = [];
-	const removals: unknown[] = [];
-	await page.context().route('**/api/notifications/subscribe', route => {
-		subscriptions.push(route.request().postDataJSON());
-		return route.fulfill({ status: 204 });
-	});
-	await page.context().route('**/api/notifications/unsubscribe', route => {
-		removals.push(route.request().postDataJSON());
-		return route.fulfill({ status: 204 });
-	});
-	await mockApiDefaults(page);
-	await page.addInitScript(ticket => localStorage.setItem('gg_session_ticket', ticket), MOCK_AUTH.sessionTicket);
-	let preferences = { gameInvite: true, yourTurn: true };
-	await page.context().route('**/api/auth/check', route =>
-		route.fulfill({ json: { ...MOCK_AUTH.player, notifications: preferences } }));
-	await page.context().route('**/api/profile', route => {
-		const body = route.request().postDataJSON();
-		expect(route.request().method()).toBe('PATCH');
-		expect(Object.keys(body)).toEqual(['notifications']);
-		preferences = body.notifications;
-		return route.fulfill({ json: { ...MOCK_AUTH.player, notifications: preferences } });
-	});
-	await page.goto('/profile');
-	const enable = page.locator('ion-toggle').filter({ hasText: 'Enable on this device' });
-	const toggle = page.locator('ion-toggle').filter({ hasText: 'Your turn' });
-	await expect(toggle).toHaveCount(0);
-	await enable.click();
-	await expect.poll(() => subscriptions).toEqual([device]);
-	await toggle.click();
-	expect(preferences.yourTurn).toBe(true);
-	await page.locator('.save-button').click();
-	await expect.poll(() => preferences).toEqual({ gameInvite: true, yourTurn: false });
-	await page.reload();
-	await expect(toggle).toHaveAttribute('aria-checked', 'false');
-	await expect(page.locator('ion-toggle').filter({ hasText: 'Game invitations' })).toHaveAttribute('aria-checked', 'true');
-	await enable.click();
-	await expect.poll(() => removals).toEqual([{ endpoint: device.endpoint }]);
-	await expect(toggle).toHaveCount(0);
-	expect(await page.evaluate(() => sessionStorage.getItem('test-sub'))).toBeNull();
 });

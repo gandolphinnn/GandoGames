@@ -1,5 +1,3 @@
-import { PushService } from '../../../services/push.service';
-import { IonToggle } from '@ionic/angular';
 import { Component, computed, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { IonCard, IonSegment, IonSegmentButton, ViewDidLeave } from '@ionic/angular';
@@ -13,13 +11,12 @@ import { CredentialsFormComponent, LanguagePickerComponent, PlayerAvatarComponen
 	host: { class: 'ion-page' },
 	imports: [
 		BASE_IMPORTS,
-		IonToggle, IonCard, IonSegment, IonSegmentButton, PlayerAvatarComponent, LanguagePickerComponent, ProvidersComponent, CredentialsFormComponent,
+		IonCard, IonSegment, IonSegmentButton, PlayerAvatarComponent, LanguagePickerComponent, ProvidersComponent, CredentialsFormComponent,
 	],
 	templateUrl: './profile.component.html',
 	styleUrl: './profile.component.scss',
 })
 export class ProfileComponent implements ViewDidLeave, OnDestroy {
-	protected readonly push = inject(PushService);
 	private readonly user = inject(UserService);
 	private readonly urlService = inject(UrlService);
 	private readonly toast = inject(ToastService);
@@ -37,8 +34,6 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 		if (!player || !preview) return null;
 
 		const changes = { ...preview };
-		if (changes.notifications?.gameInvite === player.notifications.gameInvite &&
-			changes.notifications?.yourTurn === player.notifications.yourTurn) delete changes.notifications;
 		if (changes.name !== undefined) changes.name = changes.name.trim();
 		for (const key of Object.keys(changes) as (keyof PlayerData)[]) {
 			if (changes[key] === player[key]) delete changes[key];
@@ -52,8 +47,10 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 		return name !== undefined && name !== this.user.player()?.name
 			&& (name.length < DISPLAY_NAME_MIN_LENGTH || name.length > DISPLAY_NAME_MAX_LENGTH);
 	});
-	private readonly loading = signal(false);
-	protected readonly busy = computed(() => this.push.busy() || this.loading());
+	public readonly saving = signal(false);
+	public readonly deleting = signal(false);
+	protected readonly linking = signal(false);
+	protected readonly busy = computed(() => this.saving() || this.linking() || this.deleting());
 	protected readonly language = this.user.language;
 	protected readonly displayNameLimits = { min: DISPLAY_NAME_MIN_LENGTH, max: DISPLAY_NAME_MAX_LENGTH };
 	private readonly credentialsForm = viewChild(CredentialsFormComponent);
@@ -81,7 +78,7 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 		return { ...player, icon };
 	}
 
-	public setDisplayName(name: string): void {
+	protected setDisplayName(name: string): void {
 		this.updatePreview({ name });
 	}
 
@@ -97,17 +94,6 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 		this.updatePreview({ language: lang });
 	}
 
-	protected async toggleDevice(toggle: IonToggle): Promise<void> {
-		await this.push.toggleDevice();
-		// Ionic changes the control before the permission prompt or API request completes.
-		toggle.checked = this.push.enabled();
-	}
-
-	protected setNotification(key: keyof PlayerData['notifications'], checked: boolean): void {
-		const current = this.player();
-		if (current) this.updatePreview({ notifications: { ...current.notifications, [key]: checked } });
-	}
-
 	private updatePreview(data: Partial<PlayerData>): void {
 		const draft = { ...this.draft(), ...data };
 		this.draft.set(draft);
@@ -120,14 +106,16 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 		const changes = this.pendingProfileData();
 		if (!changes || this.invalidName() || this.busy()) return;
 		const draft = this.draft();
-		this.loading.set(true);
+		this.saving.set(true);
 		try {
 			const saved = await this.user.updateProfile(changes);
 			if (!saved || this.draft() !== draft) return;
 			this.discardPreview();
 			this.toast.success(this.translate.instant('PROFILE.SAVED') as string);
+		} catch {
+			// BackendService has already displayed the error.
 		} finally {
-			this.loading.set(false);
+			this.saving.set(false);
 		}
 	}
 
@@ -137,13 +125,15 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 
 	protected async addMethod(body: ProviderAddRequest): Promise<void> {
 		if (this.busy()) return;
-		this.loading.set(true);
+		this.linking.set(true);
 		try {
 			await this.user.addLoginMethod(body);
 			this.credentialsForm()?.reset();
 			this.toast.success(this.translate.instant('PROFILE.METHOD_ADDED') as string);
+		} catch {
+			// BackendService has already displayed the error.
 		} finally {
-			this.loading.set(false);
+			this.linking.set(false);
 		}
 	}
 
@@ -161,12 +151,14 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 		const msg = this.translate.instant('PROFILE.DELETE_CONFIRM') as string;
 		const confirmed = await this.toast.yesNo(msg).result;
 		if (!confirmed || this.busy()) return;
-		this.loading.set(true);
+		this.deleting.set(true);
 		try {
 			await this.user.deleteAccount();
 			await this.urlService.buildState('login').navigate();
+		} catch {
+			// BackendService has already displayed the error.
 		} finally {
-			this.loading.set(false);
+			this.deleting.set(false);
 		}
 	}
 }

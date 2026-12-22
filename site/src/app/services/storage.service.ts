@@ -2,12 +2,11 @@ import { Service } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 
-export type StorageKey = 'sessionTicket' | 'guestId' | 'authLanguage' | 'pushOwner';
+export type StorageKey = 'sessionTicket' | 'guestId' | 'authLanguage';
 
 function storageKey(key: StorageKey): string {
 	if (key === 'sessionTicket') return 'gg_session_ticket';
 	if (key === 'guestId') return 'gg_guest_id';
-	if (key === 'pushOwner') return 'gg_push_owner';
 	return 'gg_auth_language';
 }
 

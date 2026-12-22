@@ -192,7 +192,6 @@ const roomAddBotInner: InnerFunction<typeof API.rooms.addBot> = async (_body, pa
 		name: `Bot ${botsInRoom + 1}`,
 		entityId: id,
 		type: 'bot',
-		notifications: { gameInvite: false, yourTurn: false },
 		icon: 'bot',
 		theme: 'light',
 		language: 'en',

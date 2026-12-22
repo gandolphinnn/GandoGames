@@ -14,7 +14,7 @@ function makePlayer(id: string, name: string, type: PlayerType): Player {
 		entityId: id,
 		icon: 'profile',
 		theme: 'dark',
-		notifications: { gameInvite: true, yourTurn: true }, language: 'en',
+		language: 'en',
 		type,
 		role: '',
 	};

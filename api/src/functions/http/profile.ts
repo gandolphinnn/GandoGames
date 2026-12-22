@@ -1,6 +1,6 @@
 import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
 import { API, DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, ErrorCode, GandoError, LANGUAGES, PLAYER_ICONS } from '@gandogames/shared/dto';
-import { Auth, Push } from '@gandogames/services';
+import { Auth } from '@gandogames/services';
 import { InnerFunction, pfPromise, registerEndpoint } from '../..';
 
 const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body, _params, notifier, player) => {
@@ -14,9 +14,6 @@ const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body
 	if (body.theme !== undefined && body.theme !== 'light' && body.theme !== 'dark') {
 		throw new GandoError(ErrorCode.InvalidData, 400);
 	}
-	const prefs = body.notifications;
-	if (prefs !== undefined && (typeof prefs?.gameInvite !== 'boolean' || typeof prefs?.yourTurn !== 'boolean'))
-		throw new GandoError(ErrorCode.InvalidData, 400);
 	const requestedName = typeof body.name === 'string' ? body.name.trim() : undefined;
 	if (body.name !== undefined && (!requestedName || requestedName.length < DISPLAY_NAME_MIN_LENGTH
 		|| requestedName.length > DISPLAY_NAME_MAX_LENGTH)) {
@@ -47,13 +44,8 @@ const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body
 		);
 	}
 
-	const notifications = prefs === undefined ? player.notifications :
-		{ gameInvite: prefs.gameInvite, yourTurn: prefs.yourTurn };
-	if (prefs !== undefined) await Push.changePush(player.id, data => { data.preferences = notifications; });
-
 	return {
 		name,
-		notifications,
 		theme: theme ?? player.theme,
 		icon: icon ?? player.icon,
 		language: language ?? player.language,

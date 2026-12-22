@@ -8,7 +8,7 @@ const account: AuthResponse = {
 	sessionTicket: 'test-ticket',
 	player: {
 		id: 'alice', entityId: 'player-entity', name: 'Alice', type: 'user', role: '',
-		icon: 'profile', theme: 'dark', notifications: { gameInvite: true, yourTurn: true }, language: 'en',
+		icon: 'profile', theme: 'dark', language: 'en',
 	},
 };
 
@@ -107,7 +107,7 @@ describe('ProfileComponent preview', () => {
 		profile.setIcon('pizza');
 		call.and.rejectWith(new Error('Save failed'));
 
-		await expectAsync(profile.save()).toBeRejectedWithError('Save failed');
+		await profile.save();
 
 		expect(profile.player()).toEqual(jasmine.objectContaining({ name: 'Draft name', icon: 'pizza' }));
 		expect(user.player()).toEqual(account.player);

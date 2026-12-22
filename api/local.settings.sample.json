@@ -2,10 +2,6 @@
 	"IsEncrypted": false,
 	"Values": {
 		"FUNCTIONS_WORKER_RUNTIME": "node",
-		"AzureWebJobsStorage": "",
-		"VAPID_PUBLIC_KEY": "",
-		"VAPID_PRIVATE_KEY": "",
-		"VAPID_SUBJECT": "",
 		"AzureSignalRConnectionString": "Endpoint=http://localhost;Port=8888;AccessKey=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ABCDEFGH;Version=1.0;"
 	}
 }

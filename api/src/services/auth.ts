@@ -1,8 +1,8 @@
 import { HttpRequest } from '@azure/functions';
-import { DEFAULT_PUSH_PREFERENCES, AuthResponse, IconType, LangCode, PASSWORD_MIN_LENGTH, PlayerRole, Player, ProviderId, Theme, USERNAME_REGEX, ErrorCode, GandoError, PlayerType, PlayerData } from '@gandogames/shared/dto';
+import { AuthResponse, IconType, LangCode, PASSWORD_MIN_LENGTH, PlayerRole, Player, ProviderId, Theme, USERNAME_REGEX, ErrorCode, GandoError, PlayerType, PlayerData } from '@gandogames/shared/dto';
 import { PlayFabAdmin, PlayFabClient, PlayFabServer } from 'playfab-sdk';
-import { InnerFunctionNotifier, pfPromise } from '..';
-import { Push } from './push';
+import { InnerFunctionNotifier } from '../types';
+import { pfPromise } from '..';
 
 export class Auth {
 	public static readonly INFO_REQUEST_PARAMS: PlayFabClientModels.GetPlayerCombinedInfoRequestParams = {
@@ -22,7 +22,6 @@ export class Auth {
 		theme: 'dark',
 		icon: 'profile',
 		language: 'en',
-		notifications: DEFAULT_PUSH_PREFERENCES,
 	}
 
 	/** Returns whether the user is registered or a guest based on their account information */
@@ -45,15 +44,12 @@ export class Auth {
 			
 			const userInfo = authResult.UserInfo!;
 			const id = userInfo!.PlayFabId!;
-			const [profileResult, { preferences }] = await Promise.all([
-				pfPromise<PlayFabServerModels.GetUserDataResult>(cb =>
-					PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb)),
-				Push.readPush(id),
-			]);
+			const profileResult = await pfPromise<PlayFabServerModels.GetUserDataResult>(
+				cb => PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb),
+			);
 			const data = profileResult.Data;
 			return {
 				id: id,
-				notifications: preferences,
 				entityId: userInfo!.TitleInfo!.TitlePlayerAccount!.Id,
 				username: userInfo!.Username,
 				email: userInfo?.PrivateInfo?.Email,
@@ -216,16 +212,14 @@ export class Auth {
 		}
 	}
 
-	private static async toAuthResponse(result: PlayFabClientModels.LoginResult): Promise<AuthResponse> {
+	private static toAuthResponse(result: PlayFabClientModels.LoginResult): AuthResponse {
 		const payload = result.InfoResultPayload;
 		const info = payload?.AccountInfo;
 		const userData = payload?.UserData;
-		const { preferences } = await Push.readPush(result.PlayFabId!);
 		return {
 			player: {
 				id: result.PlayFabId!,
 				entityId: result.EntityToken?.Entity!.Id!,
-				notifications: preferences,
 				username: info?.Username,
 				email: info?.PrivateInfo?.Email,
 				providers: this.getProviders(info),

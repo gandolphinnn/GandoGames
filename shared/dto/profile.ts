@@ -1,4 +1,3 @@
-import type { PushPreferences } from './notifications';
 import { LangCode } from "./languages";
 
 export type Theme = 'dark' | 'light';
@@ -23,7 +22,6 @@ export interface PlayerData {
 	theme: Theme;
 	icon: IconType;
 	language: LangCode;
-	notifications: PushPreferences;
 }
 
 /** Contains all public information about a game player */

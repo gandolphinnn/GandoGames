@@ -107,7 +107,7 @@ describe('ProfileComponent preview', () => {
 		profile.setIcon('pizza');
 		call.and.rejectWith(new Error('Save failed'));
 
-		await profile.save();
+		await expectAsync(profile.save()).toBeRejectedWithError('Save failed');
 
 		expect(profile.player()).toEqual(jasmine.objectContaining({ name: 'Draft name', icon: 'pizza' }));
 		expect(user.player()).toEqual(account.player);

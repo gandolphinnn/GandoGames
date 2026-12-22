@@ -5,5 +5,5 @@ export * from './playfabCtx';
 /* export * from './push-delivery';
 export * from './push-events';
 */
-export * from './push-store';
+export * from './push';
 export * from './randomizer';

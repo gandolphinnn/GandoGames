@@ -97,6 +97,12 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 		this.updatePreview({ language: lang });
 	}
 
+	protected async toggleDevice(toggle: IonToggle): Promise<void> {
+		await this.push.toggleDevice();
+		// Ionic changes the control before the permission prompt or API request completes.
+		toggle.checked = this.push.enabled();
+	}
+
 	protected setNotification(key: keyof PlayerData['notifications'], checked: boolean): void {
 		const current = this.player();
 		if (current) this.updatePreview({ notifications: { ...current.notifications, [key]: checked } });

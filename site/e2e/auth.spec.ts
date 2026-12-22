@@ -14,7 +14,7 @@ async function mockApiDefaults(page: Page): Promise<void> {
 	// GET rooms (the list endpoint).
 	await page.context().route('**/api/rooms', route => route.fulfill({ json: [] }));
 	await page.context().route('**/api/friends', route => route.fulfill({ json: { friends: [], incoming: [], outgoing: [] } }));
-	// SignalR negotiate returns empty â€” prevents connection attempts in tests.
+	// SignalR negotiate returns empty — prevents connection attempts in tests.
 	await page.context().route('**/api/signalr/negotiate**', route =>
 		route.fulfill({ json: { url: '', accessToken: '' } }),
 	);
@@ -56,10 +56,10 @@ test.describe('Login page', () => {
 
 		await input.fill('a'.repeat(USERNAME_MIN_LENGTH - 1));
 		await expect(icon).toHaveAttribute('name', 'person-outline');
-		await expect(error).toHaveText(`Username must be ${USERNAME_MIN_LENGTH}â€“${USERNAME_MAX_LENGTH} characters`);
+		await expect(error).toHaveText(`Username must be ${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} characters`);
 
 		await input.fill('a'.repeat(USERNAME_MAX_LENGTH + 1));
-		await expect(error).toHaveText(`Username must be ${USERNAME_MIN_LENGTH}â€“${USERNAME_MAX_LENGTH} characters`);
+		await expect(error).toHaveText(`Username must be ${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} characters`);
 
 		await input.fill('alice');
 		await expect(error).toHaveCount(0);
@@ -101,7 +101,7 @@ test.describe('Login page', () => {
 		await page.locator('ion-input[formcontrolname="term"]').locator('input').fill('wrong@example.com');
 		await page.locator('ion-input[formcontrolname="password"]').locator('input').fill('wrong');
 		await page.getByRole('button', { name: /log in/i }).click();
-		// Errors surface as a toast (BackendService toasts every failed call â€” see CLAUDE.md).
+		// Errors surface as a toast (BackendService toasts every failed call — see CLAUDE.md).
 		await expect(page.locator('.toast-error .toast-message')).toHaveText('Invalid credentials', { timeout: 5_000 });
 		await expect(page).toHaveURL(/\/login/); // failed login must not navigate away
 	});
@@ -125,7 +125,29 @@ test.describe('Auth guard', () => {
 	});
 });
 
-test('profile persists push categories independently of device permission', async ({ page }) => {
+test('profile subscribes, persists push preferences and unsubscribes this device', async ({ page }) => {
+	const device = { endpoint: 'https://fcm.googleapis.com/fcm/send/test', keys: { auth: 'a'.repeat(22), p256dh: 'b'.repeat(87) } };
+	// Simulate the browser provider without requesting real notification permission.
+	await page.addInitScript(data => {
+		const sub = {
+			...data, toJSON: () => data,
+			unsubscribe: async () => { sessionStorage.removeItem('test-sub'); return true; },
+		};
+		Object.defineProperties(PushManager.prototype, {
+			getSubscription: { value: async () => sessionStorage.getItem('test-sub') ? sub : null },
+			subscribe: { value: async () => { sessionStorage.setItem('test-sub', '1'); return sub; } },
+		});
+	}, device);
+	const subscriptions: unknown[] = [];
+	const removals: unknown[] = [];
+	await page.context().route('**/api/notifications/subscribe', route => {
+		subscriptions.push(route.request().postDataJSON());
+		return route.fulfill({ status: 204 });
+	});
+	await page.context().route('**/api/notifications/unsubscribe', route => {
+		removals.push(route.request().postDataJSON());
+		return route.fulfill({ status: 204 });
+	});
 	await mockApiDefaults(page);
 	await page.addInitScript(ticket => localStorage.setItem('gg_session_ticket', ticket), MOCK_AUTH.sessionTicket);
 	let preferences = { gameInvite: true, yourTurn: true };
@@ -139,7 +161,11 @@ test('profile persists push categories independently of device permission', asyn
 		return route.fulfill({ json: { ...MOCK_AUTH.player, notifications: preferences } });
 	});
 	await page.goto('/profile');
+	const enable = page.locator('ion-toggle').filter({ hasText: 'Enable on this device' });
 	const toggle = page.locator('ion-toggle').filter({ hasText: 'Your turn' });
+	await expect(toggle).toHaveCount(0);
+	await enable.click();
+	await expect.poll(() => subscriptions).toEqual([device]);
 	await toggle.click();
 	expect(preferences.yourTurn).toBe(true);
 	await page.locator('.save-button').click();
@@ -147,4 +173,8 @@ test('profile persists push categories independently of device permission', asyn
 	await page.reload();
 	await expect(toggle).toHaveAttribute('aria-checked', 'false');
 	await expect(page.locator('ion-toggle').filter({ hasText: 'Game invitations' })).toHaveAttribute('aria-checked', 'true');
+	await enable.click();
+	await expect.poll(() => removals).toEqual([{ endpoint: device.endpoint }]);
+	await expect(toggle).toHaveCount(0);
+	expect(await page.evaluate(() => sessionStorage.getItem('test-sub'))).toBeNull();
 });

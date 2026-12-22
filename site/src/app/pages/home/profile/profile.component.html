@@ -69,9 +69,9 @@
 					</div>
 					<span class="profile-separator"></span>
 					<h2 id="profile-push">{{ 'PUSH.TITLE' | translate }}</h2>
-					<ion-toggle class="setting-row" [checked]="push.enabled()"
+					<ion-toggle #deviceToggle class="setting-row" [checked]="push.enabled()"
 						[disabled]="busy() || !push.available || (!push.publicKey && !push.enabled())"
-						(ionChange)="push.toggleDevice()">
+						(ionChange)="toggleDevice(deviceToggle)">
 						{{ 'PUSH.DEVICE' | translate }}
 					</ion-toggle>
 					@if (!push.available || !push.publicKey) {

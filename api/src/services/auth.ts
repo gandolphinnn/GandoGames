@@ -1,9 +1,8 @@
 import { HttpRequest } from '@azure/functions';
-import { readPush } from './push-store';
 import { DEFAULT_PUSH_PREFERENCES, AuthResponse, IconType, LangCode, PASSWORD_MIN_LENGTH, PlayerRole, Player, ProviderId, Theme, USERNAME_REGEX, ErrorCode, GandoError, PlayerType, PlayerData } from '@gandogames/shared/dto';
 import { PlayFabAdmin, PlayFabClient, PlayFabServer } from 'playfab-sdk';
-import { InnerFunctionNotifier } from '../types';
-import { pfPromise } from '..';
+import { InnerFunctionNotifier, pfPromise } from '..';
+import { Push } from './push';
 
 export class Auth {
 	public static readonly INFO_REQUEST_PARAMS: PlayFabClientModels.GetPlayerCombinedInfoRequestParams = {
@@ -49,7 +48,7 @@ export class Auth {
 			const [profileResult, { preferences }] = await Promise.all([
 				pfPromise<PlayFabServerModels.GetUserDataResult>(cb =>
 					PlayFabServer.GetUserData({ PlayFabId: id, Keys: ['icon', 'theme', 'language', 'role'] }, cb)),
-				readPush(id),
+				Push.readPush(id),
 			]);
 			const data = profileResult.Data;
 			return {
@@ -221,7 +220,7 @@ export class Auth {
 		const payload = result.InfoResultPayload;
 		const info = payload?.AccountInfo;
 		const userData = payload?.UserData;
-		const { preferences } = await readPush(result.PlayFabId!);
+		const { preferences } = await Push.readPush(result.PlayFabId!);
 		return {
 			player: {
 				id: result.PlayFabId!,

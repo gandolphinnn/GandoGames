@@ -12,6 +12,11 @@ export interface PushDevice {
 	keys: { auth: string; p256dh: string };
 }
 
+export interface PushData {
+	preferences: PushPreferences;
+	subscriptions: PushDevice[];
+}
+
 export const DEFAULT_PUSH_PREFERENCES: PushPreferences = { gameInvite: true, yourTurn: true };
 
 export type PushNotificationType = 'gameInvite' | 'yourTurn'

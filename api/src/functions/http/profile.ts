@@ -1,6 +1,6 @@
 import { PlayFabAdmin, PlayFabServer } from 'playfab-sdk';
 import { API, DISPLAY_NAME_MAX_LENGTH, DISPLAY_NAME_MIN_LENGTH, ErrorCode, GandoError, LANGUAGES, PLAYER_ICONS } from '@gandogames/shared/dto';
-import { Auth, changePush } from '@gandogames/services';
+import { Auth, Push } from '@gandogames/services';
 import { InnerFunction, pfPromise, registerEndpoint } from '../..';
 
 const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body, _params, notifier, player) => {
@@ -49,7 +49,7 @@ const profileUpdateInner: InnerFunction<typeof API.profile.update> = async (body
 
 	const notifications = prefs === undefined ? player.notifications :
 		{ gameInvite: prefs.gameInvite, yourTurn: prefs.yourTurn };
-	if (prefs !== undefined) await changePush(player.id, data => { data.preferences = notifications; });
+	if (prefs !== undefined) await Push.changePush(player.id, data => { data.preferences = notifications; });
 
 	return {
 		name,

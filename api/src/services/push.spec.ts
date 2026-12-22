@@ -86,9 +86,9 @@ it('sends a localized room link and removes only gone endpoints', async () => {
 import { API } from '@gandogames/shared/dto';
 import { PlayFabServer } from 'playfab-sdk';
 import { registerEndpoint } from '..';
-import { readPush, subscribe } from './push-store';
 import '../functions/http/profile';
 import '../functions/http/notifications';
+import { Push } from './push';
 
 jest.mock('playfab-sdk', () => ({ PlayFabServer: {
 	GetUserInternalData: jest.fn(), UpdateUserInternalData: jest.fn(),
@@ -103,17 +103,49 @@ it('updates profile preferences while keeping subscriptions private and intact',
 	(PlayFabServer.GetUserInternalData as jest.Mock).mockImplementation((_, cb) => cb({ Data: { notifications: { Value: raw } } }));
 	(PlayFabServer.UpdateUserInternalData as jest.Mock).mockImplementation((req, cb) => { raw = req.Data.notifications; cb({}); });
 	const handler = (endpoint: unknown) => (registerEndpoint as jest.Mock).mock.calls.find(([e]) => e === endpoint)![1];
-	const player = { id: 'alice', name: 'Alice', notifications: (await readPush('alice')).preferences };
+	const player = { id: 'alice', name: 'Alice', notifications: (await Push.readPush('alice')).preferences };
 	expect(player.notifications).toEqual({ gameInvite: true, yourTurn: true });
 	const device = { endpoint: 'https://fcm.googleapis.com/fcm/send/test', keys: { auth: 'a'.repeat(22), p256dh: 'b'.repeat(87) } };
 	await handler(API.notifications.subscribe)(device, {}, {}, player);
-	await subscribe(player.id, device);
+	await handler(API.notifications.subscribe)(device, {}, {}, player);
+	expect(PlayFabServer.UpdateUserInternalData).toHaveBeenCalledTimes(1);
 	const notifications = { gameInvite: false, yourTurn: true };
 	const result = await handler(API.profile.update)({ notifications: { ...notifications, subscriptions: [] } }, {}, {}, player);
 	expect(result.notifications).toEqual(notifications);
 	expect(result).not.toHaveProperty('subscriptions');
-	expect(await readPush(player.id)).toEqual({ preferences: notifications, subscriptions: [device] });
+	expect(await Push.readPush(player.id)).toEqual({ preferences: notifications, subscriptions: [device] });
 	await expect(handler(API.profile.update)({ notifications: { yourTurn: 'bad' } }, {}, {}, player)).rejects.toThrow();
 	await handler(API.notifications.unsubscribe)({ endpoint: device.endpoint }, {}, {}, player);
-	expect(await readPush(player.id)).toEqual({ preferences: notifications, subscriptions: [] });
+	expect(await Push.readPush(player.id)).toEqual({ preferences: notifications, subscriptions: [] });
+});
+
+it('scopes concurrent devices to the authenticated player and refreshes keys by endpoint', async () => {
+	const stored = new Map<string, string>();
+	(PlayFabServer.GetUserInternalData as jest.Mock).mockImplementation((req, cb) =>
+		cb({ Data: { notifications: { Value: stored.get(req.PlayFabId) } } }));
+	(PlayFabServer.UpdateUserInternalData as jest.Mock).mockImplementation((req, cb) => {
+		stored.set(req.PlayFabId, req.Data.notifications);
+		cb({});
+	});
+	const run = (endpoint: unknown, body: unknown, id = 'alice', notifier = {}) =>
+		(registerEndpoint as jest.Mock).mock.calls.find(([e]) => e === endpoint)![1](body, {}, notifier, { id });
+	const { subscribe, unsubscribe } = API.notifications;
+	const phone = { endpoint: 'https://fcm.googleapis.com/fcm/send/phone', keys: { auth: 'a'.repeat(22), p256dh: 'b'.repeat(87) } };
+	const pc = { ...phone, endpoint: 'https://updates.push.services.mozilla.com/wpush/v2/pc' };
+	await Promise.all([run(subscribe, phone), run(subscribe, pc)]);
+	const refreshed = { ...phone, keys: { ...phone.keys, auth: 'c'.repeat(22) } };
+	await run(subscribe, { ...refreshed, playerId: 'bob' });
+	await run(unsubscribe, { endpoint: phone.endpoint, playerId: 'alice' }, 'bob');
+	expect((await Push.readPush('alice')).subscriptions).toEqual(expect.arrayContaining([refreshed, pc]));
+	expect((await Push.readPush('bob')).subscriptions).toEqual([]);
+	await run(unsubscribe, phone);
+	await run(unsubscribe, phone);
+	expect((await Push.readPush('alice')).subscriptions).toEqual([pc]);
+	for (const body of [undefined, {}, { ...phone, endpoint: 'https://localhost/test' }, { ...phone, keys: {} }]) {
+		const notifier = {};
+		await expect(run(subscribe, body, 'alice', notifier)).rejects.toThrow();
+		expect(notifier).toEqual({ errorCode: 400 });
+	}
+	await expect(run(unsubscribe, {}, 'alice')).rejects.toThrow();
+	expect((await Push.readPush('alice')).subscriptions).toEqual([pc]);
 });

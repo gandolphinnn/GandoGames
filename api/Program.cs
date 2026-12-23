@@ -1,19 +1,16 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Hosting;
 
-namespace gandogames
+namespace api;
+
+internal class Program
 {
-    internal class Program
-    {
-        static void Main(string[] args)
-        {
-            FunctionsDebugger.Enable();
+	static void Main(string[] args)
+	{
+		var host = new HostBuilder()
+			.ConfigureFunctionsWorkerDefaults()
+			.Build();
 
-            var host = new HostBuilder()
-                .ConfigureFunctionsWorkerDefaults()
-                .Build();
-
-            host.Run();
-        }
-    }
+		host.Run();
+	}
 }

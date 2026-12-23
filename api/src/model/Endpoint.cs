@@ -1,0 +1,1 @@
+// Here define all the endpoints with their resquest and response types, http methods and url

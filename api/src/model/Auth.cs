@@ -1,40 +1,17 @@
-//const PASSWORD_MIN_LENGTH = 6;
-//const PASSWORD_MAX_LENGTH = 100;
 namespace api;
 
-class LoginRequest {
-	/** Username OR email */
-	string term;
-	string password;
-}
+public sealed record LoginRequest(string Term, string Password);
+public sealed record RegisterRequest(string Username, string Email, string Password);
+public sealed record ProviderLoginRequest(string IdToken, ProviderId Provider, bool? Register = null);
+public sealed record GuestLoginRequest(string CustomId);
+public sealed record AuthResponse(Player Player, string SessionTicket);
+public sealed record AliveResponse(string Status);
+public sealed record ErrorResponse(string Error);
 
-class RegisterRequest {
-	string username;
-	string email;
-	string password;
-}
-
-class ProviderLoginRequest {
-	string idToken;
-	string provider;
-	bool? register;
-}
-
-class GuestLoginRequest {
-	string customId;
-}
-
-/** Contains all public information about a game player */
-class GamePlayer : PlayerData {
-	/** Master player account ID */
-	string id;
-	/** Title player account ID */
-	string entityId;
-	EPlayerType type;
-}
-
-/** All information about the authenticated user visible just to them in the profile page */
-class AuthResponse {
-	Player player;
-	string sessionTicket;
+public static class Limits
+{
+	public const int PASSWORD_MIN_LENGTH = 6, PASSWORD_MAX_LENGTH = 100;
+	public const int USERNAME_MIN_LENGTH = 4, USERNAME_MAX_LENGTH = 20;
+	public const int DISPLAY_NAME_MIN_LENGTH = 3, DISPLAY_NAME_MAX_LENGTH = 25;
+	public const int CHAT_MESSAGE_MAX_LENGTH = 500, ROOM_ID_LENGTH = 6;
 }

@@ -3,12 +3,17 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<LangVersion>15.0</LangVersion>
 		<AzureFunctionsVersion>v4</AzureFunctionsVersion>
+		<!-- Read routes from compiled attributes. Peer Roslyn generators cannot see Routes.g.cs. -->
+		<FunctionsEnableWorkerIndexing>false</FunctionsEnableWorkerIndexing>
 		<OutputType>Exe</OutputType>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http" Version="3.3.0" />
 		<PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="2.0.7" />
+		<PackageReference Include="Microsoft.Azure.SignalR.Management" Version="1.34.2" />
 		<PackageReference Include="PlayFabAllSDK" Version="1.233.261204" />
 	</ItemGroup>
 	<ItemGroup>
@@ -22,5 +27,9 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Folder Include="Properties\" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="../tools/RoutesGenerator/RoutesGenerator.csproj"
+			OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 </Project>

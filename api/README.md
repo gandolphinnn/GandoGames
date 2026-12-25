@@ -1,0 +1,47 @@
+# API Azure Functions
+
+Aprire `api.slnx` e avviare il profilo api con F5. In locale la porta è 7049.
+Il progetto usa .NET 10 e C# 15. Per compilare serve un SDK con compilatore C# 15 (qui SDK 11).
+
+- GET /api/alive restituisce `{"status":"alive"}` anche senza PlayFab e SignalR.
+- GET /api/auth/check richiede `Authorization: Bearer <sessionTicket>` e restituisce il profilo privato.
+  Un ticket assente o scaduto produce HTTP 401 e `{"error":"SessionExpired"}`.
+
+Configurare in local.settings.json, sotto Values, FUNCTIONS_WORKER_RUNTIME=dotnet-isolated,
+AzureWebJobsStorage=UseDevelopmentStorage=true, PLAYFAB_TITLE_ID e PLAYFAB_SECRET_KEY.
+Per inviare notifiche su gameHub aggiungere AzureSignalRConnectionString.
+Non versionare le credenziali.
+
+## Autorizzazioni
+
+Conservare la chiave role nei dati **ReadOnly** PlayFab del giocatore. I valori riconosciuti
+sono admin e moderator. Prima del passaggio in produzione verificare gli account autorizzati
+e assegnare i ruoli lato server. I vecchi dati UserData non concedono privilegi.
+Un amministratore può accedere anche alle funzioni riservate ai moderatori.
+
+## Sviluppo
+
+Definire i contratti pubblici in src/model e registrare metodo, percorso, nome e tipi in
+src/model/Endpoint.cs. Le 32 descrizioni includono le route in attesa di migrazione.
+Solo i metodi decorati con Function vengono esposti. Per ciascun metodo usare ExecuteAsync
+e dichiarare PublicEndpoint oppure AuthRequired, eventualmente con PlayerRole.Moderator.
+I parametri di percorso e query restano disponibili nella richiesta HTTP.
+I servizi scoped condividono il PlayerContext per la singola invocazione.
+
+Dalla radice del repository eseguire `npm run generate:api` per rigenerare
+`shared/generated/index.ts`. Importare API e i tipi da quel modulo.
+Il generatore compila i modelli in un progetto separato e legge i metadati con reflection.
+Le date nel JSON sono stringhe ISO. Il frontend esistente continua a usare shared/dto.
+
+## Route generate
+
+Il generatore Roslyn in tools/RoutesGenerator crea Routes durante la compilazione.
+In src/model/Endpoint.cs dichiarare il campo pubblico statico di tipo Endpoint con
+nome, metodo e percorso espressi come stringhe costanti nel costruttore.
+Per esempio, per AuthCheck usare Routes.AuthCheck.Name in Function e
+Routes.AuthCheck.Method e Routes.AuthCheck.Path in HttpTrigger.
+Passare Endpoints.AuthCheck a ExecuteAsync. Solo i controller espongono funzioni HTTP.
+
+Il progetto usa functions.metadata ricavato dagli attributi compilati perché
+i generatori Roslyn nello stesso passaggio non vedono i sorgenti prodotti dagli altri.
+La generazione TypeScript rimane manuale.

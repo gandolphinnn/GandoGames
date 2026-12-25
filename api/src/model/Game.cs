@@ -1,0 +1,28 @@
+namespace api;
+
+public enum GameId { Pankov, Poker, Mastermind }
+public enum GamePhase { Waiting, Playing, Ended }
+public enum RoomAccessPolicy { Public, Link, Closed }
+public record GameRequest(GameId GameId, string? RoomId);
+public sealed record GameActionRequest(GameId GameId, string? RoomId, string Action, object Data)
+	: GameRequest(GameId, RoomId);
+public record GameData<TPlayer>(GamePhase Phase, TPlayer[] Players) where TPlayer : GamePlayer;
+public record GameState<TPlayer>(GamePhase Phase, TPlayer[] Players, int CurrentPlayerIndex,
+	DateTimeOffset StartedAt, string? WinnerName) : GameData<TPlayer>(Phase, Players) where TPlayer : GamePlayer;
+public sealed record ModeratorGameState(GamePhase Phase, GamePlayer[] Players, int CurrentPlayerIndex,
+	DateTimeOffset StartedAt, string? WinnerName, string RoomId, GameId GameId)
+	: GameState<GamePlayer>(Phase, Players, CurrentPlayerIndex, StartedAt, WinnerName);
+public sealed record ModeratorRoomsListResponse(RoomData[] Rooms, ModeratorGameState[] Games);
+public sealed record ModeratorGameDeleteRequest(GameId GameId);
+public sealed record ChatMessage(string PlayerId, string PlayerName, string Text, DateTimeOffset Timestamp);
+public sealed record ChatSendRequest(string Text);
+public sealed record RoomData(GamePhase Phase, GamePlayer[] Players, string Id, string HostId,
+	RoomAccessPolicy Access, GameId GameId, string[] KickedPlayers, ChatMessage[] Chat, DateTimeOffset LastUpdate)
+	: GameData<GamePlayer>(Phase, Players);
+public sealed record RoomCreateRequest(GameId Game);
+public sealed record RoomAccessSetRequest(RoomAccessPolicy Access);
+public sealed record RoomInviteRequest(string FriendId);
+public sealed record Friend(string Id, string Name, IconType Icon);
+public sealed record FriendsListResponse(Friend[] Friends, Friend[] Incoming, Friend[] Outgoing);
+public sealed record NegotiateResponse(string Url, string AccessToken);
+public sealed record NegotiateQuery(string UserId);

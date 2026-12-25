@@ -1,6 +1,6 @@
 # API Azure Functions
 
-Aprire `api.slnx` e avviare il profilo api con F5. In locale la porta è 7049.
+Aprire `api.slnx` e avviare il profilo api con F5. Visual Studio usa la porta 7049. Dalla radice del repository, `npm run start-api` avvia Azure Functions sulla porta 7071 usata dal proxy Angular.
 Il progetto usa .NET 10 e C# 15. Per compilare serve un SDK con compilatore C# 15 (qui SDK 11).
 
 - GET /api/alive restituisce `{"status":"alive"}` anche senza PlayFab e SignalR.
@@ -22,7 +22,7 @@ Un amministratore può accedere anche alle funzioni riservate ai moderatori.
 ## Sviluppo
 
 Definire i contratti pubblici in src/model e registrare metodo, percorso, nome e tipi in
-src/model/Endpoint.cs. Le 32 descrizioni includono le route in attesa di migrazione.
+src/Endpoint.cs. Le 32 descrizioni includono le route in attesa di migrazione.
 Solo i metodi decorati con Function vengono esposti. Per ciascun metodo usare ExecuteAsync
 e dichiarare PublicEndpoint oppure AuthRequired, eventualmente con PlayerRole.Moderator.
 I parametri di percorso e query restano disponibili nella richiesta HTTP.
@@ -36,7 +36,7 @@ Le date nel JSON sono stringhe ISO. Il frontend esistente continua a usare share
 ## Route generate
 
 Il generatore Roslyn in tools/RoutesGenerator crea Routes durante la compilazione.
-In src/model/Endpoint.cs dichiarare il campo pubblico statico di tipo Endpoint con
+In src/Endpoint.cs dichiarare il campo pubblico statico di tipo Endpoint con
 nome, metodo e percorso espressi come stringhe costanti nel costruttore.
 Per esempio, per AuthCheck usare Routes.AuthCheck.Name in Function e
 Routes.AuthCheck.Method e Routes.AuthCheck.Path in HttpTrigger.

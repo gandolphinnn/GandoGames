@@ -14,7 +14,7 @@ public sealed class AuthService(DbContext db, PlayerContext context)
 	public async Task<Player?> AuthenticateAsync(HttpRequestData request, CancellationToken ct)
 	{
 		if (!request.Headers.TryGetValues("Authorization", out IEnumerable<string>? headers)
-			|| headers.ToArray() is not [var header]
+			|| headers.ToArray() is not [string header]
 			|| !AuthenticationHeaderValue.TryParse(header, out AuthenticationHeaderValue? auth)
 			|| !auth.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase)
 			|| string.IsNullOrWhiteSpace(auth.Parameter)) return null;
@@ -22,15 +22,15 @@ public sealed class AuthService(DbContext db, PlayerContext context)
 		UserAccountInfo? user = await db.AuthenticateAsync(auth.Parameter, ct);
 		if (user?.PlayFabId is not { Length: > 0 } id) return null;
 		Dictionary<string, UserDataRecord> data = await db.ProfileAsync(id, ct);
-		var email = user.PrivateInfo?.Email;
-		var registered = !string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(user.Username)
+		string? email = user.PrivateInfo?.Email;
+		bool registered = !string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(user.Username)
 			|| user.OpenIdInfo?.Any(p => p.ConnectionId != null) == true;
 
 		T Preference<T>(string key) where T : struct, Enum =>
 			Enum.GetValues<T>().FirstOrDefault(value =>
 				value.ToString().Equals(data.GetValueOrDefault(key)?.Value, StringComparison.OrdinalIgnoreCase));
 
-		return context.Current = new Player
+		return context.Current = new()
 		{
 			Id = id,
 			EntityId = user.TitleInfo.TitlePlayerAccount.Id,

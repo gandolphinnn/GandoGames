@@ -9,6 +9,8 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Compile Include="../../api/src/model/**/*.cs" />
+		<Compile Include="../../api/src/Endpoint.cs" />
+		<Compile Include="../../api/src/ContractJson.cs" />
 		<None Update="endpoint.template" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

@@ -7,7 +7,7 @@ namespace api;
 public sealed class DbContext(IConfiguration config)
 {
 	private PlayFabServerInstanceAPI? server;
-	private PlayFabServerInstanceAPI Server => server ??= new PlayFabServerInstanceAPI(new PlayFabApiSettings
+	private PlayFabServerInstanceAPI Server => server ??= new(new PlayFabApiSettings
 	{
 		TitleId = Required("PLAYFAB_TITLE_ID"),
 		DeveloperSecretKey = Required("PLAYFAB_SECRET_KEY")

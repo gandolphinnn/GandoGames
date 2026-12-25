@@ -4,6 +4,7 @@
 	"scripts": {
 		"generate:api": "dotnet run --project tools/Contracts -- shared/generated",
 		"start-api_old": "npm --prefix api_old start",
+		"start-api": "cd api && func start --port 7071",
 		"start-site": "npm --prefix site start",
 		"publish-live": "git checkout master && git merge develop --no-edit -X theirs && git push origin master && git checkout develop",
 		"publish-staging": "git checkout staging && git merge develop --no-edit -X theirs && git push origin staging && git checkout develop"

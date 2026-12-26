@@ -52,7 +52,7 @@ npm run start-api
 npm run start-site
 ```
 
-Open [http://localhost:1212](http://localhost:1212). The Angular dev server proxies `/api` to the Functions host on port 7071.
+Open [http://localhost:1212](http://localhost:1212). The local Functions host listens on port 1213 and allows CORS from `http://localhost:1212`. The Angular proxy also forwards `/api` to this host.
 
 ## Tests
 

@@ -33,11 +33,11 @@ export class AdminRoomsComponent {
 	}));
 
 	public readonly games = computed(() => this.admin.games().map(game => {
-		const lastUpdate = (game as any)['lastUpdate'] || game.startedAt;
+		const lastUpdate = 'lastUpdate' in game && typeof game.lastUpdate === 'string' ? game.lastUpdate : game.startedAt;
 		const gamePhase = (game as any)['gamePhase'];
 		return {
 			...game,
-			startedAt: new Date(lastUpdate),
+			startedAt: lastUpdate,
 			phase: gamePhase,
 		}
 	}));

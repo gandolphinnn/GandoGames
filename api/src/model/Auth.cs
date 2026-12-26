@@ -12,6 +12,8 @@ public static class Limits
 {
 	public const int PASSWORD_MIN_LENGTH = 6, PASSWORD_MAX_LENGTH = 100;
 	public const int USERNAME_MIN_LENGTH = 4, USERNAME_MAX_LENGTH = 20;
+	public static readonly System.Text.RegularExpressions.Regex USERNAME_REGEX =
+		new($"^[a-zA-Z0-9_-]{{{USERNAME_MIN_LENGTH},{USERNAME_MAX_LENGTH}}}$");
 	public const int DISPLAY_NAME_MIN_LENGTH = 3, DISPLAY_NAME_MAX_LENGTH = 25;
 	public const int CHAT_MESSAGE_MAX_LENGTH = 500, ROOM_ID_LENGTH = 6;
 }

@@ -1,6 +1,7 @@
 # API Azure Functions
 
-Aprire `api.slnx` e avviare il profilo api con F5. Visual Studio usa la porta 7049. Dalla radice del repository, `npm run start-api` avvia Azure Functions sulla porta 7071 usata dal proxy Angular.
+Aprire `api.slnx` e avviare il profilo api con F5. In alternativa, eseguire `npm run start-api` dalla radice del repository. Entrambi avviano Azure Functions su `http://localhost:1213` con le origini CORS definite in `Program.cs` (`allowedOrigins`). In sviluppo sono abilitati anche `http://localhost:1212` e `http://127.0.0.1:1212`. Per usare questa configurazione su Azure, evitare una seconda configurazione CORS a livello di piattaforma.
+In sviluppo Angular inoltra le richieste da `http://localhost:1212/api/**` alla porta 1213. Il frontend usa il percorso relativo `/api`.
 Il progetto usa .NET 10 e C# 15. Per compilare serve un SDK con compilatore C# 15 (qui SDK 11).
 
 - GET /api/alive restituisce `{"status":"alive"}` anche senza PlayFab e SignalR.

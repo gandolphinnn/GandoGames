@@ -2,7 +2,7 @@ import { Component, inject, input, OnChanges, output } from '@angular/core';
 import { IonButton } from '@ionic/angular';
 import { ToastService } from '@gandogames/services';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MASTERMIND_CODE_LENGTH, MASTERMIND_COLORS, MASTERMIND_MAX_ATTEMPTS, MastermindColor, MastermindGameState, type MastermindNote, type MastermindNoteChange } from '@gandogames/shared/mastermind';
+import { MASTERMIND_CODE_LENGTH, MASTERMIND_COLORS, MASTERMIND_MAX_ATTEMPTS, MastermindColor, MastermindGameState, type MastermindNote, type MastermindNoteChange } from '@gandogames/shared/dto';
 import { GameComponent } from '@gandogames/lib/game-registry';
 
 @Component({

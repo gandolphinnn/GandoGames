@@ -1,8 +1,8 @@
 import { Component, computed, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { IonButton } from '@ionic/angular';
-import { type Card } from '@gandogames/shared/common/cards';
-import { BLINDS_DOUBLING_MINUTES, type PokerGameState, type PokerPlayer, describeHand, evaluateHand } from '@gandogames/shared/poker';
+import { BLINDS_DOUBLING_MINUTES, type Card, type PokerGameState, type PokerPlayer } from '@gandogames/shared/dto';
+import { describeHand, evaluateHand } from '@gandogames/shared/poker'; //TODO move this to dto
 import { GameComponent } from '@gandogames/lib/game-registry';
 import { buildTableSeats, GameTableComponent, GameTableSeatDef, TableSeat } from '@gandogames/lib/common/game-table';
 import { FrenchCardComponent } from '@gandogames/lib/common/french-card';
@@ -197,7 +197,10 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 		const gs = this.gameState();
 		const me = this.myPlayer();
 		if (!gs || !me || me.folded || me.cards.length < 2 || !this.boardRevealed()) return null;
-		return describeHand(evaluateHand([...me.cards, ...gs.communityCards]));
+		// The legacy evaluator represents a ten as "10" while the API uses "T".
+		return describeHand(evaluateHand([...me.cards, ...gs.communityCards].map(({ suit, rank }) => ({
+			suit, rank: rank === 'T' ? '10' : rank
+		}))));
 	});
 	
 	protected readonly someoneAllIn = computed<boolean>(() => {

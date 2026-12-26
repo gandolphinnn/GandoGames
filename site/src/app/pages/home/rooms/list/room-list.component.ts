@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { GameId, GenerateRoomId, RoomData } from '@gandogames/shared/dto';
+import { GameId, RoomData } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 import { roomAccessOption } from '@gandogames/lib/room-access';
@@ -17,8 +17,6 @@ export class RoomListComponent implements OnInit {
 	private readonly urlService = inject(UrlService);
 	private readonly roomService = inject(RoomService);
 	private readonly gameService = inject(GameService);
-
-	public readonly generateRoomId = GenerateRoomId;
 	protected readonly games = this.gameService.roomGames;
 	public readonly browsableRooms = this.roomService.browsableRooms;
 	public readonly loading = signal(false);

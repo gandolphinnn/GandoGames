@@ -8,6 +8,7 @@ using api;
 string output = Path.GetFullPath(args.Single());
 Directory.CreateDirectory(output);
 Assembly assembly = typeof(Endpoints).Assembly;
+Type[] modelTypes = assembly.GetExportedTypes().Where(t => !typeof(Attribute).IsAssignableFrom(t)).ToArray();
 Dictionary<string, string?> docs = XDocument.Load(Path.ChangeExtension(assembly.Location, ".xml"))
 	.Descendants("member").ToDictionary(m => m.Attribute("name")!.Value, m => m.Element("summary")?.Value.Trim());
 NullabilityInfoContext nullability = new();
@@ -46,7 +47,7 @@ void Doc(string key, string indent = "")
 }
 
 Dictionary<string, FieldInfo> constants = new(StringComparer.Ordinal);
-foreach (Type type in assembly.GetExportedTypes().Where(t => !t.IsEnum).OrderBy(t => t.FullName, StringComparer.Ordinal))
+foreach (Type type in modelTypes.Where(t => !t.IsEnum).OrderBy(t => t.FullName, StringComparer.Ordinal))
 {
 	foreach (FieldInfo field in type.GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
 	{
@@ -54,15 +55,27 @@ foreach (Type type in assembly.GetExportedTypes().Where(t => !t.IsEnum).OrderBy(
 		System.Runtime.CompilerServices.DecimalConstantAttribute? decimalConstant = field.GetCustomAttribute<System.Runtime.CompilerServices.DecimalConstantAttribute>();
 		bool list = field.IsInitOnly && field.FieldType.IsGenericType
 			&& field.FieldType.GetGenericTypeDefinition() == typeof(IReadOnlyList<>);
-		if (!field.IsLiteral && decimalConstant == null && !list) continue;
+		bool map = field.IsInitOnly && field.FieldType.IsGenericType
+			&& field.FieldType.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>);
+		bool regex = field.IsInitOnly && field.FieldType == typeof(System.Text.RegularExpressions.Regex);
+		if (!field.IsLiteral && decimalConstant == null && !list && !map && !regex) continue;
 		if (!constants.TryAdd(field.Name, field))
 			throw new InvalidOperationException($"Duplicate TypeScript constant {field.Name} in {constants[field.Name].DeclaringType} and {type}.");
 
 		Doc($"F:{type.FullName}.{field.Name}");
-		if (list)
+		if (regex)
 		{
+			models.AppendLine($"export const {field.Name} = new RegExp({Quote(field.GetValue(null)!.ToString())});");
+			continue;
+		}
+		if (list || map)
+		{
+			Type[] elementTypes = field.FieldType.GetGenericArguments();
 			string items = JsonSerializer.Serialize(field.GetValue(null), enums);
-			models.AppendLine($"export const {field.Name} = {items} as const;");
+			string annotation = map ? $": Record<{Ts(elementTypes[0])}, {Ts(elementTypes[1])}>"
+				: elementTypes[0].IsEnum ? "" : $": readonly {Ts(elementTypes[0])}[]";
+			string suffix = annotation.Length == 0 ? " as const" : "";
+			models.AppendLine($"export const {field.Name}{annotation} = {items}{suffix};");
 			continue;
 		}
 		object? value = decimalConstant != null ? decimalConstant.Value : field.GetRawConstantValue();
@@ -72,8 +85,9 @@ foreach (Type type in assembly.GetExportedTypes().Where(t => !t.IsEnum).OrderBy(
 }
 models.AppendLine();
 
-foreach (Type t in assembly.GetExportedTypes().OrderBy(t => t.Name, StringComparer.Ordinal))
+foreach (Type t in modelTypes.OrderBy(t => t.Name, StringComparer.Ordinal))
 {
+	if (t.IsDefined(typeof(TypeScriptEventsAttribute))) continue;
 	if (t == typeof(Empty) || t == typeof(Endpoints) || t == typeof(Endpoint<,>) || t == typeof(Endpoint<,,>)) continue;
 	Doc($"T:{t.FullName}");
 	if (t.BaseType is { IsGenericType: true } collection &&
@@ -116,6 +130,40 @@ foreach (Type t in assembly.GetExportedTypes().OrderBy(t => t.Name, StringCompar
 		models.AppendLine($"\t{key}{optional}: {Ts(p.PropertyType)}{unionNull};");
 	}
 	models.AppendLine("}");
+}
+
+HashSet<string> eventPrefixes = new(StringComparer.Ordinal);
+foreach (Type contract in assembly.GetTypes().Where(t => t.IsDefined(typeof(TypeScriptEventsAttribute)))
+	.OrderBy(t => t.FullName, StringComparer.Ordinal))
+{
+	// Both IChatEvents and ChatEvents produce ChatEventArgs, ChatEventType and ChatEventHandler.
+	string prefix = Name(contract);
+	if (prefix.Length > 1 && prefix[0] == 'I' && char.IsUpper(prefix[1])) prefix = prefix[1..];
+	if (prefix.EndsWith("Events", StringComparison.Ordinal)) prefix = prefix[..^6];
+	if (contract.IsGenericType || prefix.Length == 0 || !eventPrefixes.Add(prefix))
+		throw new InvalidOperationException($"Invalid or duplicate event contract name: {contract.FullName}");
+
+	models.AppendLine($"\nexport interface {prefix}EventArgs {{");
+	HashSet<string> names = new(StringComparer.Ordinal);
+	foreach (Type source in contract.GetInterfaces().Prepend(contract))
+	{
+		foreach (MethodInfo method in source.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
+		{
+			string eventName = JsonNamingPolicy.CamelCase.ConvertName(method.Name);
+			if (method.IsSpecialName || method.IsGenericMethod || !names.Add(eventName))
+				throw new InvalidOperationException($"Invalid or duplicate event: {contract.FullName}.{method.Name}");
+
+			IEnumerable<string> arguments = method.GetParameters().Select(p =>
+			{
+				string nullable = nullability.Create(p).ReadState == NullabilityState.Nullable ? " | null" : "";
+				return $"{p.Name}: {Ts(p.ParameterType)}{nullable}";
+			});
+			models.AppendLine($"\t{eventName}: [{string.Join(", ", arguments)}];");
+		}
+	}
+	models.AppendLine("}");
+	models.AppendLine($"export type {prefix}EventType = keyof {prefix}EventArgs;");
+	models.AppendLine($"export type {prefix}EventHandler<T extends {prefix}EventType = {prefix}EventType> = (...args: {prefix}EventArgs[T]) => void;");
 }
 
 Dictionary<string, object> tree = new();

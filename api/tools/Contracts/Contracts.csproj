@@ -8,9 +8,9 @@
 		<NoWarn>$(NoWarn);1591</NoWarn>
 	</PropertyGroup>
 	<ItemGroup>
-		<Compile Include="../../api/src/model/**/*.cs" />
-		<Compile Include="../../api/src/Endpoint.cs" />
-		<Compile Include="../../api/src/ContractJson.cs" />
+		<Compile Include="../../src/model/**/*.cs" />
+		<Compile Include="../../src/Endpoint.cs" />
+		<Compile Include="../../src/ContractJson.cs" />
 		<None Update="endpoint.template" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

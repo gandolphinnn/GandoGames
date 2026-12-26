@@ -2,7 +2,7 @@
 	"name": "gandogames",
 	"version": "1.0.0",
 	"scripts": {
-		"generate:api": "dotnet run --project tools/Contracts -- shared/generated",
+		"generate:api": "dotnet run --project api/tools/Contracts -- shared/generated",
 		"start-api_old": "npm --prefix api_old start",
 		"start-api": "cd api && func start --port 7071",
 		"start-site": "npm --prefix site start",

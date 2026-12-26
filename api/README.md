@@ -4,8 +4,17 @@ Aprire `api.slnx` e avviare il profilo api con F5. Visual Studio usa la porta 70
 Il progetto usa .NET 10 e C# 15. Per compilare serve un SDK con compilatore C# 15 (qui SDK 11).
 
 - GET /api/alive restituisce `{"status":"alive"}` anche senza PlayFab e SignalR.
+- POST /api/auth/login accetta `term` (username o email) e `password`.
+- POST /api/auth/register accetta `username`, `email` e `password`.
+- POST /api/auth/guestLogin accetta `customId` e crea l’ospite al primo accesso.
+- POST /api/auth/provider accetta `provider: "google"`, `idToken` e l’opzione `register`.
+  La creazione di un account è abilitata solo con `register: true`.
 - GET /api/auth/check richiede `Authorization: Bearer <sessionTicket>` e restituisce il profilo privato.
   Un ticket assente o scaduto produce HTTP 401 e `{"error":"SessionExpired"}`.
+
+Le quattro POST restituiscono `{ player, sessionTicket }`. Per provare i flussi senza
+creare account eseguire `dotnet test api/api.slnx` dalla radice del repository.
+Il progetto MSTest `Api.Tests` è disponibile in Esplora test di Visual Studio e sostituisce il trasporto HTTP di PlayFab con risposte simulate.
 
 Configurare in local.settings.json, sotto Values, FUNCTIONS_WORKER_RUNTIME=dotnet-isolated,
 AzureWebJobsStorage=UseDevelopmentStorage=true, PLAYFAB_TITLE_ID e PLAYFAB_SECRET_KEY.
@@ -30,12 +39,12 @@ I servizi scoped condividono il PlayerContext per la singola invocazione.
 
 Dalla radice del repository eseguire `npm run generate:api` per rigenerare
 `shared/generated/index.ts`. Importare API e i tipi da quel modulo.
-Il generatore compila i modelli in un progetto separato e legge i metadati con reflection.
+Il generatore in `api/tools/Contracts` compila i modelli in un progetto separato e legge i metadati con reflection.
 Le date nel JSON sono stringhe ISO. Il frontend esistente continua a usare shared/dto.
 
 ## Route generate
 
-Il generatore Roslyn in tools/RoutesGenerator crea Routes durante la compilazione.
+Il generatore Roslyn in `api/tools/RoutesGenerator` crea Routes durante la compilazione.
 In src/Endpoint.cs dichiarare il campo pubblico statico di tipo Endpoint con
 nome, metodo e percorso espressi come stringhe costanti nel costruttore.
 Per esempio, per AuthCheck usare Routes.AuthCheck.Name in Function e

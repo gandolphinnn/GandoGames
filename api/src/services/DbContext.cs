@@ -4,7 +4,7 @@ using PlayFab.ServerModels;
 
 namespace api;
 
-public sealed class DbContext(IConfiguration config)
+public sealed partial class DbContext(IConfiguration config)
 {
 	private PlayFabServerInstanceAPI? server;
 	private PlayFabServerInstanceAPI Server => server ??= new(new PlayFabApiSettings
@@ -41,13 +41,15 @@ public sealed class DbContext(IConfiguration config)
 		// Never grant permissions from client-writable UserData.
 		PlayFabResult<GetUserDataResult> result = await Server.GetUserReadOnlyDataAsync(new() { PlayFabId = id, Keys = ["role"] }).WaitAsync(ct);
 		Check(result.Error);
-		return result.Result.Data?.GetValueOrDefault("role")?.Value switch
-		{
-			"admin" => PlayerRole.Admin,
-			"moderator" => PlayerRole.Moderator,
-			_ => PlayerRole.None
-		};
+		return ParseRole(result.Result.Data?.GetValueOrDefault("role")?.Value);
 	}
+
+	internal static PlayerRole ParseRole(string? value) => value switch
+	{
+		"admin" => PlayerRole.Admin,
+		"moderator" => PlayerRole.Moderator,
+		_ => PlayerRole.None
+	};
 
 	private static void Check(PlayFabError? error)
 	{

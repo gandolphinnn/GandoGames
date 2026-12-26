@@ -26,6 +26,7 @@ public sealed class ControllerServices(AuthService auth, PlayerContext context, 
 public abstract class BaseController(ControllerServices services)
 {
 	protected Player Player => services.Context.Current ?? throw new InvalidOperationException("No authenticated player");
+	protected AuthService Auth => services.Auth;
 	protected SignalRService SignalR => services.SignalR;
 	protected ILogger Log => services.Logs.CreateLogger(GetType());
 
@@ -35,7 +36,7 @@ public abstract class BaseController(ControllerServices services)
 
 	protected async Task<HttpResponseData> ExecuteAsync<TRequest, TResponse, TQuery>(
 		HttpRequestData request, Endpoint<TRequest, TResponse, TQuery> endpoint,
-		Func<TRequest, CancellationToken, Task<TResponse>> handler, [CallerMemberName] string action = "")
+		Func<TRequest, CancellationToken, Task<TResponse>> handler, [CallerMemberName] string action = "", string invalidBodyCode = "InvalidParameters")
 	{
 		CancellationToken ct = request.FunctionContext.CancellationToken;
 		async Task<HttpResponseData> Error(HttpStatusCode status, string code)
@@ -51,7 +52,7 @@ public abstract class BaseController(ControllerServices services)
 			AuthRequiredAttribute? auth = method.GetCustomAttribute<AuthRequiredAttribute>();
 			if (auth != null)
 			{
-				Player? player = await services.Auth.AuthenticateAsync(request, ct);
+				Player? player = await Auth.AuthenticateAsync(request, ct);
 				if (player == null) return await Error(HttpStatusCode.Unauthorized, "SessionExpired");
 				if (!auth.Allows(player.Role)) return await Error(HttpStatusCode.Forbidden, "Unauthorized");
 			}
@@ -67,9 +68,9 @@ public abstract class BaseController(ControllerServices services)
 				{
 					body = await request.ReadFromJsonAsync<TRequest>(ct) ?? throw new System.Text.Json.JsonException();
 				}
-				catch (System.Text.Json.JsonException)
+				catch (Exception ex) when (ex.GetBaseException() is System.Text.Json.JsonException)
 				{
-					return await Error(HttpStatusCode.BadRequest, "InvalidParameters");
+					return await Error(HttpStatusCode.BadRequest, invalidBodyCode);
 				}
 			}
 
@@ -77,6 +78,10 @@ public abstract class BaseController(ControllerServices services)
 			HttpResponseData response = request.CreateResponse(HttpStatusCode.OK);
 			if (typeof(TResponse) != typeof(Empty)) await response.WriteAsJsonAsync(result, ct);
 			return response;
+		}
+		catch (ApiException ex)
+		{
+			return await Error(ex.Status, ex.Code);
 		}
 		catch (Exception ex) when (!ct.IsCancellationRequested)
 		{

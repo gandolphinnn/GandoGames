@@ -7,6 +7,16 @@ export const DISPLAY_NAME_MIN_LENGTH = 3;
 export const DISPLAY_NAME_MAX_LENGTH = 25;
 export const CHAT_MESSAGE_MAX_LENGTH = 500;
 export const ROOM_ID_LENGTH = 6;
+export const MASTERMIND_COLORS = ["red","green","blue","yellow","purple","cyan"] as const;
+export const MASTERMIND_CODE_LENGTH = 4;
+export const MASTERMIND_MAX_ATTEMPTS = 9;
+/** Declarations ordered from weakest to strongest. */
+export const ROLL_VALUES = [31,32,41,42,43,51,52,53,54,61,62,63,64,65,11,22,33,44,55,66,21] as const;
+export const INITIAL_LIVES = 8;
+export const PANKOV_VALUE = 21;
+export const DEFAULT_BIG_BLIND = 20;
+export const BLINDS_DOUBLING_MINUTES = 5;
+export const STARTING_BLINDS = 15;
 
 
 export interface AliveResponse {
@@ -16,6 +26,11 @@ export interface AliveResponse {
 export interface AuthResponse {
 	player: Player;
 	sessionTicket: string;
+}
+
+export interface Card {
+	suit: Suit;
+	rank: Rank;
 }
 
 export interface ChatMessage {
@@ -37,6 +52,9 @@ export interface CredentialsProvider {
 
 export interface ErrorResponse {
 	error: string;
+}
+
+export interface ExcludedNote {
 }
 
 export interface Friend {
@@ -90,12 +108,43 @@ export interface GoogleProvider {
 export interface GuestLoginRequest {
 	customId: string;
 }
+
+export interface HandRank {
+	category: number;
+	tiebreakers: number[];
+	description: string;
+}
 export type IconType = "profile" | "luck" | "cookie" | "paw" | "pizza" | "bot";
 export type LangCode = "en" | "it";
 
 export interface LoginRequest {
 	term: string;
 	password: string;
+}
+export type MastermindColor = "red" | "green" | "blue" | "yellow" | "purple" | "cyan";
+
+export interface MastermindGameState extends GameState<GamePlayer> {
+	turns: MastermindTurn[];
+	notes?: MastermindNotes;
+	solution?: MastermindGuess;
+}
+export type MastermindGuess = MastermindColor[];
+export type MastermindNote = ({ status: "excluded" } & ExcludedNote) | ({ status: "safe" } & SafeNote);
+
+export interface MastermindNoteChange {
+	color: MastermindColor;
+	note: MastermindNote | null;
+}
+export type MastermindNotes = Partial<Record<MastermindColor, MastermindNote>>;
+
+export interface MastermindResult {
+	blacks: number;
+	whites: number;
+}
+
+export interface MastermindTurn {
+	guess: MastermindGuess;
+	result: MastermindResult;
 }
 
 export interface ModeratorGameDeleteRequest {
@@ -120,6 +169,26 @@ export interface NegotiateResponse {
 	url: string;
 	accessToken: string;
 }
+
+export interface PankovGameState extends GameState<PankovPlayer> {
+	gamePhase: PankovPhase;
+	previousTurn: PankovTurn | null;
+	currentRoll: RollValue | null;
+	pankovStreak: number;
+	revealResult?: RevealResult;
+}
+export type PankovPhase = "turn-start" | "rolled" | "result" | "game-over";
+
+export interface PankovPlayer extends GamePlayer {
+	lives: number;
+}
+
+export interface PankovTurn {
+	playerIndex: number;
+	declaration: RollValue;
+	beatedRoll: RollValue | null;
+	actualRoll: RollValue | null;
+}
 /** Private profile of the authenticated player. */
 
 export interface Player extends GamePlayer {
@@ -138,6 +207,33 @@ export interface PlayerData {
 }
 export type PlayerRole = "" | "moderator" | "admin";
 export type PlayerType = "guest" | "user" | "bot";
+
+export interface PokerGameState extends GameState<PokerPlayer> {
+	gamePhase: PokerPhase;
+	communityCards: Card[];
+	deck: Card[];
+	pot: number;
+	currentBet: number;
+	dealerIndex: number;
+	bigBlind: number;
+	result?: PokerHandResult;
+}
+
+export interface PokerHandResult {
+	winners: string[];
+	hands: Record<string, string>;
+	potAmount: number;
+}
+export type PokerPhase = "pre-flop" | "flop" | "turn" | "river" | "showdown" | "game-over";
+
+export interface PokerPlayer extends GamePlayer {
+	chips: number;
+	cards: Card[];
+	streetBet: number;
+	folded: boolean;
+	hasActed: boolean;
+	isAllIn: boolean;
+}
 
 export interface ProfileUpdateRequest {
 	name?: string;
@@ -159,12 +255,22 @@ export interface ProviderLoginRequest {
 	provider: ProviderId;
 	register?: boolean;
 }
+export type Rank = "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A";
 
 export interface RegisterRequest {
 	username: string;
 	email: string;
 	password: string;
 }
+
+export interface RevealResult {
+	declared: RollValue;
+	actual: RollValue;
+	wasLying: boolean;
+	loserIndex: number;
+	livesLost: number;
+}
+export type RollValue = 11 | 21 | 22 | 31 | 32 | 33 | 41 | 42 | 43 | 44 | 51 | 52 | 53 | 54 | 55 | 61 | 62 | 63 | 64 | 65 | 66;
 export type RoomAccessPolicy = "public" | "link" | "closed";
 
 export interface RoomAccessSetRequest {
@@ -188,6 +294,11 @@ export interface RoomData extends GameData<GamePlayer> {
 export interface RoomInviteRequest {
 	friendId: string;
 }
+
+export interface SafeNote {
+	position?: number;
+}
+export type Suit = "spades" | "hearts" | "diamonds" | "clubs";
 export type Theme = "dark" | "light";
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'QUERY';

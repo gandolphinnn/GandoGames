@@ -10,6 +10,7 @@ internal static class ContractJson
 		options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
 		options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
 		options.Converters.Add(new RoleConverter());
+		options.Converters.Add(new RollValueConverter());
 		options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, false));
 	}
 

@@ -28,6 +28,14 @@ static string Ts(Type type)
 	if (t.IsPrimitive || t == typeof(decimal)) return "number";
 	if (t.IsArray) return Ts(t.GetElementType()!) + "[]";
 	if (t.IsGenericParameter) return t.Name;
+	if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(List<>))
+		return Ts(t.GetGenericArguments()[0]) + "[]";
+	if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(Dictionary<,>))
+	{
+		Type[] args = t.GetGenericArguments();
+		string record = $"Record<{Ts(args[0])}, {Ts(args[1])}>";
+		return args[0].IsEnum ? $"Partial<{record}>" : record;
+	}
 	if (t.Assembly != typeof(Endpoints).Assembly) throw new NotSupportedException(t.FullName);
 	return Name(t) + (t.IsGenericType ? "<" + string.Join(", ", t.GetGenericArguments().Select(Ts)) + ">" : "");
 }
@@ -44,11 +52,19 @@ foreach (Type type in assembly.GetExportedTypes().Where(t => !t.IsEnum).OrderBy(
 	{
 		// C# stores decimal constants as readonly fields with a DecimalConstantAttribute.
 		System.Runtime.CompilerServices.DecimalConstantAttribute? decimalConstant = field.GetCustomAttribute<System.Runtime.CompilerServices.DecimalConstantAttribute>();
-		if (!field.IsLiteral && decimalConstant == null) continue;
+		bool list = field.IsInitOnly && field.FieldType.IsGenericType
+			&& field.FieldType.GetGenericTypeDefinition() == typeof(IReadOnlyList<>);
+		if (!field.IsLiteral && decimalConstant == null && !list) continue;
 		if (!constants.TryAdd(field.Name, field))
 			throw new InvalidOperationException($"Duplicate TypeScript constant {field.Name} in {constants[field.Name].DeclaringType} and {type}.");
 
 		Doc($"F:{type.FullName}.{field.Name}");
+		if (list)
+		{
+			string items = JsonSerializer.Serialize(field.GetValue(null), enums);
+			models.AppendLine($"export const {field.Name} = {items} as const;");
+			continue;
+		}
 		object? value = decimalConstant != null ? decimalConstant.Value : field.GetRawConstantValue();
 		if (field.FieldType.IsEnum) value = Enum.ToObject(field.FieldType, value!);
 		models.AppendLine($"export const {field.Name} = {JsonSerializer.Serialize(value, enums)};");
@@ -60,6 +76,12 @@ foreach (Type t in assembly.GetExportedTypes().OrderBy(t => t.Name, StringCompar
 {
 	if (t == typeof(Empty) || t == typeof(Endpoints) || t == typeof(Endpoint<,>) || t == typeof(Endpoint<,,>)) continue;
 	Doc($"T:{t.FullName}");
+	if (t.BaseType is { IsGenericType: true } collection &&
+		(collection.GetGenericTypeDefinition() == typeof(List<>) || collection.GetGenericTypeDefinition() == typeof(Dictionary<,>)))
+	{
+		models.AppendLine($"export type {t.Name} = {Ts(collection)};");
+		continue;
+	}
 	if (t.IsEnum)
 	{
 		IEnumerable<string> values = Enum.GetValues(t).Cast<object>().Select(v => JsonSerializer.Serialize(v, enums));
@@ -83,11 +105,15 @@ foreach (Type t in assembly.GetExportedTypes().OrderBy(t => t.Name, StringCompar
 	models.AppendLine($"\nexport interface {Name(t)}{generic}{suffix} {{");
 	foreach (PropertyInfo p in t.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly))
 	{
-		if (p.IsDefined(typeof(JsonIgnoreAttribute))) continue;
+		JsonIgnoreAttribute? ignore = p.GetCustomAttribute<JsonIgnoreAttribute>();
+		if (ignore?.Condition == JsonIgnoreCondition.Always) continue;
 		Doc($"P:{t.FullName}.{p.Name}", "\t");
 		string key = p.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? JsonNamingPolicy.CamelCase.ConvertName(p.Name);
-		string optional = nullability.Create(p).ReadState == NullabilityState.Nullable ? "?" : "";
-		models.AppendLine($"\t{key}{optional}: {Ts(p.PropertyType)};");
+		bool nullable = nullability.Create(p).ReadState == NullabilityState.Nullable;
+		bool keepNull = nullable && ignore?.Condition == JsonIgnoreCondition.Never;
+		string optional = nullable && !keepNull ? "?" : "";
+		string unionNull = keepNull ? " | null" : "";
+		models.AppendLine($"\t{key}{optional}: {Ts(p.PropertyType)}{unionNull};");
 	}
 	models.AppendLine("}");
 }

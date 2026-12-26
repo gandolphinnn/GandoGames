@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
+		<DefaultItemExcludes>$(DefaultItemExcludes);Api.Tests/**;tools/**</DefaultItemExcludes>
 		<LangVersion>15.0</LangVersion>
 		<AzureFunctionsVersion>v4</AzureFunctionsVersion>
 		<!-- Read routes from compiled attributes. Peer Roslyn generators cannot see Routes.g.cs. -->
@@ -27,9 +28,10 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Folder Include="Properties\" />
+		<InternalsVisibleTo Include="Api.Tests" />
 	</ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="../tools/RoutesGenerator/RoutesGenerator.csproj"
+		<ProjectReference Include="tools/RoutesGenerator/RoutesGenerator.csproj"
 			OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 </Project>

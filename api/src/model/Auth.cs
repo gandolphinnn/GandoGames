@@ -2,7 +2,7 @@ namespace api;
 
 public sealed record LoginRequest(string Term, string Password);
 public sealed record RegisterRequest(string Username, string Email, string Password);
-public sealed record ProviderLoginRequest(string IdToken, ProviderId Provider, bool? Register = null);
+public sealed record ProviderLoginRequest(string IdToken, [property: System.Text.Json.Serialization.JsonRequired] ProviderId Provider, bool? Register = null);
 public sealed record GuestLoginRequest(string CustomId);
 public sealed record AuthResponse(Player Player, string SessionTicket);
 public sealed record AliveResponse(string Status);

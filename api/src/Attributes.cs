@@ -4,6 +4,10 @@ namespace api;
 [AttributeUsage(AttributeTargets.Interface, Inherited = false)]
 public sealed class TypeScriptEventsAttribute : Attribute;
 
+/// <summary>Exports a TypeScript string enum and preserves its member names in JSON.</summary>
+[AttributeUsage(AttributeTargets.Enum, Inherited = false)]
+public sealed class TypeScriptEnumAttribute : Attribute;
+
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class AuthRequiredAttribute(params PlayerRole[] roles) : Attribute
 {

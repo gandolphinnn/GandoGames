@@ -53,9 +53,42 @@ export interface CredentialsProvider {
 	email: string;
 	password: string;
 }
-
-export interface ErrorResponse {
-	error: string;
+/** Application errors grouped by the HTTP status returned by ApiException. */
+export enum ErrorCode {
+	BotsNotSupported = "BotsNotSupported",
+	CannotKickSelf = "CannotKickSelf",
+	InvalidData = "InvalidData",
+	InvalidEmail = "InvalidEmail",
+	InvalidIcon = "InvalidIcon",
+	InvalidLanguage = "InvalidLanguage",
+	InvalidName = "InvalidName",
+	InvalidProviderCredential = "InvalidProviderCredential",
+	MessageEmpty = "MessageEmpty",
+	MessageTooLong = "MessageTooLong",
+	PasswordTooShort = "PasswordTooShort",
+	InvalidCredentials = "InvalidCredentials",
+	LoginFailed = "LoginFailed",
+	SessionExpired = "SessionExpired",
+	Unauthorized = "Unauthorized",
+	Forbidden = "Forbidden",
+	NotInRoom = "NotInRoom",
+	NotRoomHost = "NotRoomHost",
+	RoomClosed = "RoomClosed",
+	GameNotFound = "GameNotFound",
+	PlayerNotFound = "PlayerNotFound",
+	RoomNotFound = "RoomNotFound",
+	AlreadyInRoom = "AlreadyInRoom",
+	EmailTaken = "EmailTaken",
+	GameStarted = "GameStarted",
+	LoginMethodAlreadyLinked = "LoginMethodAlreadyLinked",
+	MaxPlayersExceeded = "MaxPlayersExceeded",
+	NameTaken = "NameTaken",
+	NoActiveGame = "NoActiveGame",
+	NotEnoughPlayers = "NotEnoughPlayers",
+	PlayerAlreadyInRoom = "PlayerAlreadyInRoom",
+	RoomFull = "RoomFull",
+	InternalServerError = "InternalServerError",
+	NotImplemented = "NotImplemented",
 }
 
 export interface ExcludedNote {

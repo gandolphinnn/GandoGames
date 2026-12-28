@@ -11,7 +11,19 @@ internal static class ContractJson
 		options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
 		options.Converters.Add(new RoleConverter());
 		options.Converters.Add(new RollValueConverter());
+		options.Converters.Add(new TypeScriptEnumConverter());
 		options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, false));
+	}
+
+	private sealed class TypeScriptEnumConverter : JsonConverterFactory
+	{
+		private static readonly JsonStringEnumConverter Converter = new(null, false);
+
+		public override bool CanConvert(Type typeToConvert) =>
+			typeToConvert.IsEnum && typeToConvert.IsDefined(typeof(TypeScriptEnumAttribute), false);
+
+		public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
+			Converter.CreateConverter(typeToConvert, options);
 	}
 
 	// The existing client uses an empty string for players without a privileged role.

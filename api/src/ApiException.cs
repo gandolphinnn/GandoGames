@@ -2,58 +2,6 @@ using System.Net;
 
 namespace api;
 
-/// <summary>Application errors grouped by the HTTP status returned by ApiException.</summary>
-public enum ErrorCode
-{
-	// 400 - Bad Request
-	BotsNotSupported,
-	CannotKickSelf,
-	InvalidData,
-	InvalidEmail,
-	InvalidIcon,
-	InvalidLanguage,
-	InvalidName,
-	InvalidProviderCredential,
-	MessageEmpty,
-	MessageTooLong,
-	PasswordTooShort,
-
-	// 401 - Unauthorized
-	InvalidCredentials,
-	LoginFailed,
-	SessionExpired,
-	Unauthorized,
-
-	// 403 - Forbidden
-	Forbidden,
-	NotInRoom,
-	NotRoomHost,
-	RoomClosed,
-
-	// 404 - Not Found
-	GameNotFound,
-	PlayerNotFound,
-	RoomNotFound,
-
-	// 409 - Conflict
-	AlreadyInRoom,
-	EmailTaken,
-	GameStarted,
-	LoginMethodAlreadyLinked,
-	MaxPlayersExceeded,
-	NameTaken,
-	NoActiveGame,
-	NotEnoughPlayers,
-	PlayerAlreadyInRoom,
-	RoomFull,
-
-	// 500 - Internal Server Error
-	InternalServerError,
-
-	// 501 - Not Implemented
-	NotImplemented,
-}
-
 public sealed class ApiException(ErrorCode code) : Exception(code.ToString())
 {
 	public ErrorCode Code { get; } = code;
@@ -104,7 +52,4 @@ public sealed class ApiException(ErrorCode code) : Exception(code.ToString())
 		ErrorCode.NotImplemented => HttpStatusCode.NotImplemented,
 		_ => HttpStatusCode.InternalServerError
 	};
-
-
-	public ErrorResponse ToErrorResponse() => new(Code.ToString());
 }

@@ -96,6 +96,18 @@ foreach (Type t in modelTypes.OrderBy(t => t.Name, StringComparer.Ordinal))
 		models.AppendLine($"export type {t.Name} = {Ts(collection)};");
 		continue;
 	}
+	if (t.IsEnum && t.IsDefined(typeof(TypeScriptEnumAttribute)))
+	{
+		models.AppendLine($"export enum {t.Name} {{");
+		foreach (FieldInfo member in t.GetFields(BindingFlags.Public | BindingFlags.Static))
+		{
+			Doc($"F:{t.FullName}.{member.Name}", "\t");
+			string value = JsonSerializer.Serialize(member.GetValue(null), enums);
+			models.AppendLine($"\t{member.Name} = {value},");
+		}
+		models.AppendLine("}");
+		continue;
+	}
 	if (t.IsEnum)
 	{
 		IEnumerable<string> values = Enum.GetValues(t).Cast<object>().Select(v => JsonSerializer.Serialize(v, enums));

@@ -40,7 +40,6 @@ public sealed class AuthTests
 	{
 		ApiException error = await Assert.ThrowsExceptionAsync<ApiException>(action);
 		Assert.AreEqual(code, error.Code);
-		Assert.AreEqual(code.ToString(), error.ToErrorResponse().Error);
 	}
 
 	[TestMethod]

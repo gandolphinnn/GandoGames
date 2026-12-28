@@ -6,7 +6,6 @@ public sealed record ProviderLoginRequest(string IdToken, [property: System.Text
 public sealed record GuestLoginRequest(string CustomId);
 public sealed record AuthResponse(Player Player, string SessionTicket);
 public sealed record AliveResponse(string Status);
-public sealed record ErrorResponse(string Error);
 
 public static class Limits
 {

@@ -72,13 +72,13 @@ internal sealed class HttpMiddleware(ILogger<HttpMiddleware> log) : IFunctionsWo
 		}
 		catch (ApiException ex)
 		{
-			await Respond(ex.Status, ex.ToErrorResponse());
+			await Respond(ex.Status, ex);
 		}
 		catch (Exception ex) when (!ct.IsCancellationRequested)
 		{
 			log.LogError(ex, "Failed to execute {Endpoint}", functionName);
 			ApiException error = new(ErrorCode.InternalServerError);
-			await Respond(error.Status, error.ToErrorResponse());
+			await Respond(error.Status, error);
 		}
 	}
 

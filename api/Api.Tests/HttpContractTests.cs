@@ -17,6 +17,7 @@ public sealed class HttpContractTests
 			.ToDictionary(field => (string)field.FieldType.GetProperty("Name")!.GetValue(field.GetValue(null))!,
 				field => field.FieldType);
 
+		HashSet<string> deployed = [];
 		foreach (Type controller in typeof(BaseController).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(BaseController))))
 		{
 			foreach (MethodInfo method in controller.GetMethods())
@@ -27,6 +28,14 @@ public sealed class HttpContractTests
 				if (controller == typeof(AuthController))
 					Assert.AreEqual(function.Name == Routes.AuthCheck.Name, method.IsDefined(typeof(AuthRequiredAttribute)), function.Name);
 
+				Assert.IsTrue(deployed.Add(function.Name), function.Name);
+				if (controller != typeof(AuthController) && controller != typeof(AliveController))
+				{
+					AuthRequiredAttribute? auth = method.GetCustomAttribute<AuthRequiredAttribute>();
+					Assert.IsNotNull(auth, function.Name);
+					Assert.AreEqual(controller != typeof(ModeratorController), auth.Allows(PlayerRole.None), function.Name);
+					Assert.IsTrue(auth.Allows(PlayerRole.Moderator) && auth.Allows(PlayerRole.Admin), function.Name);
+				}
 				Assert.IsTrue(contracts.ContainsKey(function.Name), function.Name);
 				Type[] types = contracts[function.Name].GetGenericArguments();
 				Type request = parameters.SingleOrDefault(p => p.IsDefined(typeof(FromBodyAttribute)))?.ParameterType ?? typeof(Empty);
@@ -38,5 +47,6 @@ public sealed class HttpContractTests
 				Assert.AreEqual(types[1], response, function.Name);
 			}
 		}
+		CollectionAssert.AreEquivalent(contracts.Keys.ToArray(), deployed.ToArray());
 	}
 }

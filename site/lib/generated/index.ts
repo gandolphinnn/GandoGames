@@ -76,6 +76,7 @@ export enum ErrorCode {
 	RoomClosed = "RoomClosed",
 	GameNotFound = "GameNotFound",
 	PlayerNotFound = "PlayerNotFound",
+	PlayerNotFoundInRoom = "PlayerNotFoundInRoom",
 	RoomNotFound = "RoomNotFound",
 	AlreadyInRoom = "AlreadyInRoom",
 	EmailTaken = "EmailTaken",
@@ -89,6 +90,10 @@ export enum ErrorCode {
 	RoomFull = "RoomFull",
 	InternalServerError = "InternalServerError",
 	NotImplemented = "NotImplemented",
+}
+
+export interface ErrorResponse {
+	error: ErrorCode;
 }
 
 export interface ExcludedNote {
@@ -158,6 +163,14 @@ export interface HandRank {
 	category: number;
 	tiebreakers: number[];
 	description: string;
+}
+
+export interface IGameState {
+	phase: GamePhase;
+	players: GamePlayer[];
+	currentPlayerIndex: number;
+	startedAt: string;
+	winnerName?: string;
 }
 export type IconType = "profile" | "luck" | "cookie" | "paw" | "pizza" | "bot";
 export type LangCode = "en" | "it";
@@ -361,7 +374,7 @@ export type Theme = "dark" | "light";
 export interface SignalREventArgs {
 	roomUpsert: [room: RoomData];
 	roomDeleted: [roomId: string];
-	gameStateUpdated: [roomId: string, state: GameState<GamePlayer>];
+	gameStateUpdated: [roomId: string | null, state: IGameState];
 	chatMessage: [roomId: string, message: ChatMessage];
 	roomInvite: [roomId: string, gameId: GameId];
 	friendRequest: [from: Friend];
@@ -434,9 +447,9 @@ export const API = {
 		remove: endpoint<void, void>()("friends_remove", "DELETE", "friends/{friendId}"),
 	},
 	game: {
-		state: endpoint<GameRequest, GameState<GamePlayer> | null>()("game_state", "QUERY", "game/state"),
-		action: endpoint<GameActionRequest, GameState<GamePlayer> | null>()("game_action", "POST", "game/action"),
-		reset: endpoint<GameRequest, GameState<GamePlayer>>()("game_reset", "POST", "game/reset"),
+		state: endpoint<GameRequest, IGameState | null>()("game_state", "QUERY", "game/state"),
+		action: endpoint<GameActionRequest, IGameState | null>()("game_action", "POST", "game/action"),
+		reset: endpoint<GameRequest, IGameState>()("game_reset", "POST", "game/reset"),
 	},
 	moderator: {
 		rooms: {

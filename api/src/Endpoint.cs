@@ -43,13 +43,13 @@ public static class Endpoints
 	public static readonly Endpoint<Empty, Empty> FriendsRemove =
 		new("friends.remove", "friends_remove", "DELETE", "friends/{friendId}");
 
-	public static readonly Endpoint<GameRequest, GameState<GamePlayer>> GameState =
+	public static readonly Endpoint<GameRequest, IGameState> GameState =
 		new("game.state", "game_state", "QUERY", "game/state", NullableResponse: true);
 
-	public static readonly Endpoint<GameActionRequest, GameState<GamePlayer>> GameAction =
+	public static readonly Endpoint<GameActionRequest, IGameState> GameAction =
 		new("game.action", "game_action", "POST", "game/action", NullableResponse: true);
 
-	public static readonly Endpoint<GameRequest, GameState<GamePlayer>> GameReset =
+	public static readonly Endpoint<GameRequest, IGameState> GameReset =
 		new("game.reset", "game_reset", "POST", "game/reset");
 
 	public static readonly Endpoint<Empty, ModeratorRoomsListResponse> ModeratorRoomsList =

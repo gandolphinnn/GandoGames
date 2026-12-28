@@ -7,6 +7,7 @@ internal static class ContractJson
 {
 	internal static void Configure(JsonSerializerOptions options)
 	{
+		options.AllowOutOfOrderMetadataProperties = true;
 		options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
 		options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
 		options.Converters.Add(new RoleConverter());

@@ -46,7 +46,14 @@ using IHost host = new HostBuilder()
 		services.AddScoped<PlayerContext>();
 		services.AddSingleton<GameHub>();
 		services.AddScoped<SignalRService>();
+		services.AddScoped<IGameEvents>(provider => provider.GetRequiredService<SignalRService>());
 		services.AddScoped<ControllerServices>();
+		services.AddScoped<ProfileService>();
+		services.AddScoped<FriendsService>();
+		services.AddScoped<RoomService>();
+		services.AddScoped<GameService>();
+		services.AddSingleton<ResourceLock>();
+		services.AddSingleton<PlayerObjects>();
 	}).Build();
 
 host.Run();

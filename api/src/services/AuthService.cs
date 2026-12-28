@@ -35,7 +35,7 @@ public sealed class AuthService(DbContext db, PlayerContext context, ILogger<Aut
 		return Response(await db.LoginAsync(request, ct));
 	}
 
-	public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct)
+	internal static void ValidateCredentials(RegisterRequest request)
 	{
 		if (request.Username is not { Length: >= Limits.USERNAME_MIN_LENGTH and <= Limits.USERNAME_MAX_LENGTH }
 			|| request.Username.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-')))
@@ -46,7 +46,11 @@ public sealed class AuthService(DbContext db, PlayerContext context, ILogger<Aut
 			throw new ApiException(ErrorCode.PasswordTooShort);
 		if (request.Password.Length > Limits.PASSWORD_MAX_LENGTH)
 			throw new ApiException(ErrorCode.InvalidData);
+	}
 
+	public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct)
+	{
+		ValidateCredentials(request);
 		RegisterPlayFabUserResult result = await db.RegisterAsync(request, ct);
 		Player player = Profile(result.PlayFabId, result.EntityToken.Entity.Id, request.Username,
 			request.Username, request.Email, [], _ => null, PlayerRole.None);

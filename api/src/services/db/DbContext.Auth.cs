@@ -7,11 +7,12 @@ namespace api;
 public sealed partial class DbContext
 {
 	// One instance per invocation. PlayFab stores session state on the client.
+	private readonly PlayFabAuthenticationContext session = new();
 	private PlayFabClientInstanceAPI? client;
 	private PlayFabClientInstanceAPI Client => client ??= new(new PlayFabApiSettings
 	{
 		TitleId = Required("PLAYFAB_TITLE_ID")
-	}, new PlayFabAuthenticationContext());
+	}, session);
 
 	private static GetPlayerCombinedInfoRequestParams ProfileInfo() => new()
 	{
@@ -90,15 +91,16 @@ public sealed partial class DbContext
 
 	public async Task SetDisplayNameAsync(string id, string name, CancellationToken ct)
 	{
-		PlayFabAdminInstanceAPI admin = new(new PlayFabApiSettings
-		{
-			TitleId = Required("PLAYFAB_TITLE_ID"),
-			DeveloperSecretKey = Required("PLAYFAB_SECRET_KEY")
-		});
-		Check((await admin.UpdateUserTitleDisplayNameAsync(new()
+		PlayFabResult<PlayFab.AdminModels.UpdateUserTitleDisplayNameResult> result = await Admin.UpdateUserTitleDisplayNameAsync(new()
 		{
 			PlayFabId = id, DisplayName = name
-		}).WaitAsync(ct)).Error);
+		}).WaitAsync(ct);
+		if (result.Error?.Error is PlayFabErrorCode.ProfaneDisplayName or PlayFabErrorCode.InvalidParams)
+			throw new ApiException(ErrorCode.InvalidName);
+		if (result.Error?.Error == PlayFabErrorCode.NameNotAvailable) throw new ApiException(ErrorCode.NameTaken);
+		Check(result.Error);
+		if (result.Result.DisplayName != null && result.Result.DisplayName != name)
+			throw new ApiException(ErrorCode.InvalidName);
 	}
 
 	private static readonly SemaphoreSlim GuestRegistryLock = new(1, 1);

@@ -59,9 +59,15 @@ internal sealed class HttpMiddleware(ILogger<HttpMiddleware> log) : IFunctionsWo
 					FunctionInputBindingResult inputs = await binding.BindFunctionInputAsync(context);
 					if (inputs.Values[index] == null) throw new JsonException();
 				}
-				catch (Exception ex) when (ex is FunctionInputConverterException || ex.GetBaseException() is JsonException)
+				catch (Exception ex) when (ex is FunctionInputConverterException || ex.GetBaseException() is JsonException or NotSupportedException)
 				{
-					throw new ApiException(ErrorCode.InvalidData);
+					ErrorCode code = (ex.GetBaseException() as JsonException)?.Path switch
+					{
+						"$.icon" when functionName == Routes.ProfileUpdate.Name => ErrorCode.InvalidIcon,
+						"$.language" when functionName == Routes.ProfileUpdate.Name => ErrorCode.InvalidLanguage,
+						_ => ErrorCode.InvalidData
+					};
+					throw new ApiException(code);
 				}
 			}
 
@@ -72,13 +78,14 @@ internal sealed class HttpMiddleware(ILogger<HttpMiddleware> log) : IFunctionsWo
 		}
 		catch (ApiException ex)
 		{
-			await Respond(ex.Status, ex);
+			log.LogError(ex, "Failed to execute {Endpoint}", functionName);
+			await Respond(ex.Status, new ErrorResponse(ex.Code));
 		}
 		catch (Exception ex) when (!ct.IsCancellationRequested)
 		{
 			log.LogError(ex, "Failed to execute {Endpoint}", functionName);
 			ApiException error = new(ErrorCode.InternalServerError);
-			await Respond(error.Status, error);
+			await Respond(error.Status, new ErrorResponse(error.Code));
 		}
 	}
 

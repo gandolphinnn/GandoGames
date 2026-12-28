@@ -52,3 +52,5 @@ public enum ErrorCode
 	// 501 - Not Implemented
 	NotImplemented,
 }
+
+public sealed record ErrorResponse(ErrorCode Error);

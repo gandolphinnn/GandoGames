@@ -19,7 +19,11 @@ Il progetto MSTest `Api.Tests` è disponibile in Esplora test di Visual Studio e
 
 Configurare in local.settings.json, sotto Values, FUNCTIONS_WORKER_RUNTIME=dotnet-isolated,
 AzureWebJobsStorage=UseDevelopmentStorage=true, PLAYFAB_TITLE_ID e PLAYFAB_SECRET_KEY.
-Per inviare notifiche su gameHub aggiungere AzureSignalRConnectionString.
+Per le notifiche su gameHub e la negoziazione configurare AzureSignalRConnectionString.
+Con UseDevelopmentStorage=true avviare Azurite prima di usare stanze, amicizie e giochi.
+Le modifiche concorrenti sono serializzate con lease nel contenitore Blob room-locks.
+Senza AzureWebJobsStorage il blocco vale solo nel processo corrente.
+Per provare i lease con Azurite locale impostare GANDOGAMES_TEST_AZURITE=1 prima di eseguire i test.
 Non versionare le credenziali.
 
 ## Autorizzazioni
@@ -32,8 +36,11 @@ Un amministratore può accedere anche alle funzioni riservate ai moderatori.
 ## Sviluppo
 
 Definire i contratti pubblici in src/model e registrare metodo, percorso, nome e tipi in
-src/Endpoint.cs. Le 32 descrizioni includono le route in attesa di migrazione.
-Solo i metodi decorati con Function vengono esposti. Dichiarare un solo attributo di accesso per ogni funzione HTTP, `[PublicEndpoint]` oppure `[AuthRequired]`, eventualmente con `PlayerRole.Moderator`.
+src/Endpoint.cs. Tutti i 32 contratti HTTP hanno una funzione corrispondente.
+Profilo, amicizie, stanze, chat, giochi, moderazione e negoziazione SignalR richiedono un ticket.
+Per leggere lo stato di gioco usare QUERY /api/game/state con un body JSON contenente gameId e,
+per Poker e Pankov, roomId. Mastermind usa gli oggetti PlayFab del singolo giocatore.
+Solo i metodi decorati con Function vengono esposti. Usare `[AuthRequired]` per le funzioni protette e `[AuthRequired(PlayerRole.Moderator)]` per la moderazione. Senza attributo la funzione è pubblica.
 Il middleware verifica sessione e permessi prima di invocare la funzione e gestisce errori e risposte JSON.
 Per le richieste con body aggiungere `[FromBody]` al parametro DTO dopo `HttpRequestData`.
 Restituire direttamente il DTO o `Task<T>`. Il worker passa il `CancellationToken` alla funzione.
@@ -41,9 +48,9 @@ I parametri di percorso e query restano disponibili nella richiesta HTTP.
 I servizi scoped condividono il PlayerContext per la singola invocazione.
 
 Dalla radice del repository eseguire `npm run generate:api` per rigenerare
-`shared/generated/index.ts`. Importare API e i tipi da quel modulo.
+`site/lib/generated/index.ts`. Importare API e i tipi da quel modulo.
 Il generatore in `api/tools/Contracts` compila i modelli in un progetto separato e legge i metadati con reflection.
-Le date nel JSON sono stringhe ISO. Il frontend esistente continua a usare shared/dto.
+Le date nel JSON sono stringhe ISO. Nel frontend l’alias `@gandogames/shared/dto` punta al modulo generato.
 
 ## Route generate
 

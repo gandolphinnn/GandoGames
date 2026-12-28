@@ -2,7 +2,7 @@ using System.Net;
 
 namespace api;
 
-public sealed class ApiException(ErrorCode code) : Exception(code.ToString())
+public sealed class ApiException(ErrorCode code, string? message = null, Exception? innerException = null) : Exception(message, innerException)
 {
 	public ErrorCode Code { get; } = code;
 

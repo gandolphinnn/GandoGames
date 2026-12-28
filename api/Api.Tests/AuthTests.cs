@@ -1,4 +1,3 @@
-using System.Net;
 using api;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -37,11 +36,11 @@ public sealed class AuthTests
 
 	private AuthService Service() => new(new(config), new(), NullLogger<AuthService>.Instance);
 
-	private static async Task ExpectError(Func<Task<AuthResponse>> action, HttpStatusCode status, string code)
+	private static async Task ExpectError(Func<Task<AuthResponse>> action, ErrorCode code)
 	{
 		ApiException error = await Assert.ThrowsExceptionAsync<ApiException>(action);
-		Assert.AreEqual(status, error.Status);
 		Assert.AreEqual(code, error.Code);
+		Assert.AreEqual(code.ToString(), error.ToErrorResponse().Error);
 	}
 
 	[TestMethod]
@@ -70,7 +69,7 @@ public sealed class AuthTests
 	public async Task LoginRejectsInvalidCredentials()
 	{
 		transport.Error = PlayFabErrorCode.InvalidUsernameOrPassword;
-		await ExpectError(() => Service().LoginAsync(new("test", "wrong"), default), HttpStatusCode.Unauthorized, "InvalidCredentials");
+		await ExpectError(() => Service().LoginAsync(new("test", "wrong"), default), ErrorCode.InvalidCredentials);
 	}
 
 	[TestMethod]
@@ -82,20 +81,38 @@ public sealed class AuthTests
 			&& created.Player is { Username: "test", EntityId: "entity", Role: PlayerRole.None }, "Registration");
 	}
 
-	[TestMethod]
-	public async Task RegisterRejectsDuplicateEmail()
+	[DataTestMethod]
+	[DataRow(PlayFabErrorCode.EmailAddressNotAvailable, ErrorCode.EmailTaken)]
+	[DataRow(PlayFabErrorCode.UsernameNotAvailable, ErrorCode.NameTaken)]
+	[DataRow(PlayFabErrorCode.InvalidEmailAddress, ErrorCode.InvalidEmail)]
+	[DataRow(PlayFabErrorCode.InvalidUsername, ErrorCode.InvalidName)]
+	[DataRow(PlayFabErrorCode.InvalidParams, ErrorCode.InvalidData)]
+	[DataRow(PlayFabErrorCode.InvalidPassword, ErrorCode.InvalidData)]
+	public async Task RegisterMapsPlayFabErrors(PlayFabErrorCode playFabError, ErrorCode expected)
 	{
 		RegisterRequest registration = new("test", "test@example.com", "password");
-		transport.Error = PlayFabErrorCode.EmailAddressNotAvailable;
-		await ExpectError(() => Service().RegisterAsync(registration, default), HttpStatusCode.Conflict, "EmailTaken");
+		transport.Error = playFabError;
+		await ExpectError(() => Service().RegisterAsync(registration, default), expected);
+	}
+
+	[DataTestMethod]
+	[DataRow("abc", "test@example.com", "password", ErrorCode.InvalidName)]
+	[DataRow("bad name", "test@example.com", "password", ErrorCode.InvalidName)]
+	[DataRow("test", "", "password", ErrorCode.InvalidEmail)]
+	[DataRow("test", "test@example.com", "short", ErrorCode.PasswordTooShort)]
+	public async Task RegisterValidatesBeforeCallingPlayFab(string username, string email, string password, ErrorCode expected)
+	{
+		await ExpectError(() => Service().RegisterAsync(new(username, email, password), default), expected);
+		Assert.AreEqual(0, transport.Requests.Count);
 	}
 
 	[TestMethod]
-	public async Task RegisterRejectsDuplicateUsername()
+	public async Task RejectsMissingCredentialsBeforeCallingPlayFab()
 	{
-		RegisterRequest registration = new("test", "test@example.com", "password");
-		transport.Error = PlayFabErrorCode.UsernameNotAvailable;
-		await ExpectError(() => Service().RegisterAsync(registration, default), HttpStatusCode.Conflict, "NameTaken");
+		await ExpectError(() => Service().LoginAsync(new("", "password"), default), ErrorCode.InvalidCredentials);
+		await ExpectError(() => Service().GuestLoginAsync(new(" "), default), ErrorCode.InvalidData);
+		await ExpectError(() => Service().ProviderLoginAsync(new("", ProviderId.Google), default), ErrorCode.InvalidProviderCredential);
+		Assert.AreEqual(0, transport.Requests.Count);
 	}
 
 	[TestMethod]
@@ -141,6 +158,6 @@ public sealed class AuthTests
 	{
 		transport.Error = PlayFabErrorCode.AccountNotFound;
 		await ExpectError(() => Service().ProviderLoginAsync(new("token", ProviderId.Google), default),
-			HttpStatusCode.Unauthorized, "LoginFailed");
+			ErrorCode.LoginFailed);
 	}
 }

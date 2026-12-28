@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Logging;
@@ -32,7 +31,7 @@ public sealed class AuthService(DbContext db, PlayerContext context, ILogger<Aut
 	public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct)
 	{
 		if (string.IsNullOrWhiteSpace(request.Term) || string.IsNullOrEmpty(request.Password))
-			throw new ApiException(HttpStatusCode.Unauthorized, "InvalidCredentials");
+			throw new ApiException(ErrorCode.InvalidCredentials);
 		return Response(await db.LoginAsync(request, ct));
 	}
 
@@ -40,13 +39,13 @@ public sealed class AuthService(DbContext db, PlayerContext context, ILogger<Aut
 	{
 		if (request.Username is not { Length: >= Limits.USERNAME_MIN_LENGTH and <= Limits.USERNAME_MAX_LENGTH }
 			|| request.Username.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-')))
-			throw new ApiException(HttpStatusCode.BadRequest, "InvalidName");
+			throw new ApiException(ErrorCode.InvalidName);
 		if (string.IsNullOrWhiteSpace(request.Email))
-			throw new ApiException(HttpStatusCode.BadRequest, "InvalidEmail");
+			throw new ApiException(ErrorCode.InvalidEmail);
 		if (request.Password is not { Length: >= Limits.PASSWORD_MIN_LENGTH })
-			throw new ApiException(HttpStatusCode.BadRequest, "PasswordTooShort");
+			throw new ApiException(ErrorCode.PasswordTooShort);
 		if (request.Password.Length > Limits.PASSWORD_MAX_LENGTH)
-			throw new ApiException(HttpStatusCode.BadRequest, "InvalidParameters");
+			throw new ApiException(ErrorCode.InvalidData);
 
 		RegisterPlayFabUserResult result = await db.RegisterAsync(request, ct);
 		Player player = Profile(result.PlayFabId, result.EntityToken.Entity.Id, request.Username,
@@ -57,7 +56,7 @@ public sealed class AuthService(DbContext db, PlayerContext context, ILogger<Aut
 	public async Task<AuthResponse> GuestLoginAsync(GuestLoginRequest request, CancellationToken ct)
 	{
 		if (string.IsNullOrWhiteSpace(request.CustomId))
-			throw new ApiException(HttpStatusCode.BadRequest, "InvalidParameters");
+			throw new ApiException(ErrorCode.InvalidData);
 		LoginResult result = await db.GuestLoginAsync(request.CustomId, ct);
 		if (!result.NewlyCreated) return Response(result);
 
@@ -76,7 +75,7 @@ public sealed class AuthService(DbContext db, PlayerContext context, ILogger<Aut
 	public async Task<AuthResponse> ProviderLoginAsync(ProviderLoginRequest request, CancellationToken ct)
 	{
 		if (request.Provider != ProviderId.Google || string.IsNullOrWhiteSpace(request.IdToken))
-			throw new ApiException(HttpStatusCode.BadRequest, "InvalidProviderCredential");
+			throw new ApiException(ErrorCode.InvalidProviderCredential);
 		LoginResult result = await db.ProviderLoginAsync(request.IdToken, request.Register == true, ct);
 		string? name = result.NewlyCreated ? await AssignNameAsync(result.PlayFabId, PlayerType.User, ct) : null;
 		return Response(result, name);

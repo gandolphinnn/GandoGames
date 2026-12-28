@@ -36,6 +36,7 @@ using IHost host = new HostBuilder()
 				response.Headers.Add("Access-Control-Allow-Headers", "Authorization, Content-Type");
 			}
 		});
+		worker.UseMiddleware<HttpMiddleware>();
 	})
 	.ConfigureServices(services =>
 	{

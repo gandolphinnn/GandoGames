@@ -32,6 +32,8 @@ internal sealed class Deck(IEnumerable<Card>? initial = null)
 		select new Card(suit, rank)
 	).ToList();
 
+	public int Length => cards.Count;
+
 	public Deck Shuffle()
 	{
 		RandomNumberGenerator.Shuffle(CollectionsMarshal.AsSpan(cards));

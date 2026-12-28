@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.Json;
 using PlayFab;
 using PlayFab.ClientModels;
@@ -35,7 +34,7 @@ public sealed partial class DbContext
 			{
 				Username = request.Term, Password = request.Password, InfoRequestParameters = ProfileInfo()
 			}).WaitAsync(ct);
-		return LoginResultOrThrow(result, HttpStatusCode.Unauthorized, "InvalidCredentials");
+		return LoginResultOrThrow(result, ErrorCode.InvalidCredentials);
 	}
 
 	public async Task<RegisterPlayFabUserResult> RegisterAsync(RegisterRequest request, CancellationToken ct)
@@ -51,10 +50,12 @@ public sealed partial class DbContext
 		if (result.Error == null) return result.Result;
 		throw result.Error.Error switch
 		{
-			PlayFabErrorCode.InvalidEmailAddress or PlayFabErrorCode.EmailAddressNotAvailable => new ApiException(HttpStatusCode.Conflict, "EmailTaken"),
-			PlayFabErrorCode.InvalidUsername or PlayFabErrorCode.UsernameNotAvailable => new ApiException(HttpStatusCode.Conflict, "NameTaken"),
+			PlayFabErrorCode.InvalidEmailAddress => new ApiException(ErrorCode.InvalidEmail),
+			PlayFabErrorCode.EmailAddressNotAvailable => new ApiException(ErrorCode.EmailTaken),
+			PlayFabErrorCode.InvalidUsername => new ApiException(ErrorCode.InvalidName),
+			PlayFabErrorCode.UsernameNotAvailable => new ApiException(ErrorCode.NameTaken),
 			PlayFabErrorCode.InvalidParams or PlayFabErrorCode.InvalidPassword =>
-				new ApiException(HttpStatusCode.BadRequest, "InvalidParameters"),
+				new ApiException(ErrorCode.InvalidData),
 			_ => new InvalidOperationException($"PlayFab registration failed: {result.Error.Error}")
 		};
 	}
@@ -65,7 +66,7 @@ public sealed partial class DbContext
 		{
 			CustomId = customId, CreateAccount = true, InfoRequestParameters = ProfileInfo()
 		}).WaitAsync(ct);
-		return LoginResultOrThrow(result, HttpStatusCode.Unauthorized, "LoginFailed");
+		return LoginResultOrThrow(result, ErrorCode.LoginFailed);
 	}
 
 	public async Task<LoginResult> ProviderLoginAsync(string token, bool register, CancellationToken ct)
@@ -75,16 +76,16 @@ public sealed partial class DbContext
 			ConnectionId = "google", IdToken = token, CreateAccount = register, InfoRequestParameters = ProfileInfo()
 		}).WaitAsync(ct);
 		return register
-			? LoginResultOrThrow(result, HttpStatusCode.BadRequest, "InvalidProviderCredential")
-			: LoginResultOrThrow(result, HttpStatusCode.Unauthorized, "LoginFailed");
+			? LoginResultOrThrow(result, ErrorCode.InvalidProviderCredential)
+			: LoginResultOrThrow(result, ErrorCode.LoginFailed);
 	}
 
-	private static LoginResult LoginResultOrThrow(PlayFabResult<LoginResult> result, HttpStatusCode status, string code)
+	private static LoginResult LoginResultOrThrow(PlayFabResult<LoginResult> result, ErrorCode code)
 	{
 		if (result.Error == null) return result.Result;
 		if (result.Error.HttpCode is >= 500 or 429 || result.Error.Error == PlayFabErrorCode.InvalidTitleId)
 			throw new InvalidOperationException($"PlayFab login failed: {result.Error.Error}");
-		throw new ApiException(status, code);
+		throw new ApiException(code);
 	}
 
 	public async Task SetDisplayNameAsync(string id, string name, CancellationToken ct)

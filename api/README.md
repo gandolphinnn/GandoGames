@@ -33,8 +33,10 @@ Un amministratore può accedere anche alle funzioni riservate ai moderatori.
 
 Definire i contratti pubblici in src/model e registrare metodo, percorso, nome e tipi in
 src/Endpoint.cs. Le 32 descrizioni includono le route in attesa di migrazione.
-Solo i metodi decorati con Function vengono esposti. Per ciascun metodo usare ExecuteAsync
-e dichiarare PublicEndpoint oppure AuthRequired, eventualmente con PlayerRole.Moderator.
+Solo i metodi decorati con Function vengono esposti. Dichiarare un solo attributo di accesso per ogni funzione HTTP, `[PublicEndpoint]` oppure `[AuthRequired]`, eventualmente con `PlayerRole.Moderator`.
+Il middleware verifica sessione e permessi prima di invocare la funzione e gestisce errori e risposte JSON.
+Per le richieste con body aggiungere `[FromBody]` al parametro DTO dopo `HttpRequestData`.
+Restituire direttamente il DTO o `Task<T>`. Il worker passa il `CancellationToken` alla funzione.
 I parametri di percorso e query restano disponibili nella richiesta HTTP.
 I servizi scoped condividono il PlayerContext per la singola invocazione.
 
@@ -50,7 +52,7 @@ In src/Endpoint.cs dichiarare il campo pubblico statico di tipo Endpoint con
 nome, metodo e percorso espressi come stringhe costanti nel costruttore.
 Per esempio, per AuthCheck usare Routes.AuthCheck.Name in Function e
 Routes.AuthCheck.Method e Routes.AuthCheck.Path in HttpTrigger.
-Passare Endpoints.AuthCheck a ExecuteAsync. Solo i controller espongono funzioni HTTP.
+Il test HttpContractTests confronta i tipi di richiesta e risposta delle funzioni con i contratti dichiarati.
 
 Il progetto usa functions.metadata ricavato dagli attributi compilati perché
 i generatori Roslyn nello stesso passaggio non vedono i sorgenti prodotti dagli altri.

@@ -6,9 +6,7 @@ namespace api;
 public sealed class AliveController(ControllerServices services) : BaseController(services)
 {
 	[Function(Routes.Alive.Name)]
-	[PublicEndpoint]
-	public Task<HttpResponseData> Run(
+	public AliveResponse Run(
 		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.Alive.Method, Route = Routes.Alive.Path)]
-		HttpRequestData request) =>
-		ExecuteAsync(request, Endpoints.Alive, _ => Task.FromResult(new AliveResponse("alive")));
+		HttpRequestData request) => new("alive");
 }

@@ -8,7 +8,6 @@ namespace api;
 public sealed class CorsController(ControllerServices services) : BaseController(services)
 {
 	[Function("cors_preflight")]
-	[PublicEndpoint]
 	public HttpResponseData Preflight(
 		[HttpTrigger(AuthorizationLevel.Anonymous, "options", Route = "{*path}")] HttpRequestData request) =>
 		request.CreateResponse(HttpStatusCode.NoContent);

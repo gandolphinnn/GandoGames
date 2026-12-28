@@ -6,37 +6,48 @@ namespace api;
 public sealed class AuthController(ControllerServices services) : BaseController(services)
 {
 	[Function(Routes.AuthLogin.Name)]
-	[PublicEndpoint]
-	public Task<HttpResponseData> Login(
+	public Task<AuthResponse> Login(
 		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.AuthLogin.Method, Route = Routes.AuthLogin.Path)]
-		HttpRequestData request) =>
-		ExecuteAsync(request, Endpoints.AuthLogin, Auth.LoginAsync);
+		HttpRequestData request, [FromBody] LoginRequest body, CancellationToken ct)
+	{
+		return Auth.LoginAsync(body, ct);
+	}
+
 
 	[Function(Routes.AuthRegister.Name)]
-	[PublicEndpoint]
-	public Task<HttpResponseData> Register(
+	public Task<AuthResponse> Register(
 		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.AuthRegister.Method, Route = Routes.AuthRegister.Path)]
-		HttpRequestData request) =>
-		ExecuteAsync(request, Endpoints.AuthRegister, Auth.RegisterAsync);
+		HttpRequestData request, [FromBody] RegisterRequest body, CancellationToken ct)
+	{
+		return Auth.RegisterAsync(body, ct);
+	}
+
 
 	[Function(Routes.AuthGuestLogin.Name)]
-	[PublicEndpoint]
-	public Task<HttpResponseData> GuestLogin(
+	public Task<AuthResponse> GuestLogin(
 		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.AuthGuestLogin.Method, Route = Routes.AuthGuestLogin.Path)]
-		HttpRequestData request) =>
-		ExecuteAsync(request, Endpoints.AuthGuestLogin, Auth.GuestLoginAsync);
+		HttpRequestData request, [FromBody] GuestLoginRequest body, CancellationToken ct)
+	{
+		return Auth.GuestLoginAsync(body, ct);
+	}
+
 
 	[Function(Routes.AuthProviderLogin.Name)]
-	[PublicEndpoint]
-	public Task<HttpResponseData> ProviderLogin(
+	public Task<AuthResponse> ProviderLogin(
 		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.AuthProviderLogin.Method, Route = Routes.AuthProviderLogin.Path)]
-		HttpRequestData request) =>
-		ExecuteAsync(request, Endpoints.AuthProviderLogin, Auth.ProviderLoginAsync, invalidBodyCode: "InvalidProviderCredential");
+		HttpRequestData request, [FromBody] ProviderLoginRequest body, CancellationToken ct)
+	{
+		return Auth.ProviderLoginAsync(body, ct);
+	}
+
 
 	[Function(Routes.AuthCheck.Name)]
 	[AuthRequired]
-	public Task<HttpResponseData> Check(
+	public Player Check(
 		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.AuthCheck.Method, Route = Routes.AuthCheck.Path)]
-		HttpRequestData request) =>
-		ExecuteAsync(request, Endpoints.AuthCheck, _ => Task.FromResult(Player));
+		HttpRequestData request)
+	{
+		return Player;
+	}
+
 }

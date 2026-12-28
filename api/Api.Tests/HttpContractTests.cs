@@ -26,7 +26,6 @@ public sealed class HttpContractTests
 				if (!parameters.Any(p => p.IsDefined(typeof(HttpTriggerAttribute)))) continue;
 				if (controller == typeof(AuthController))
 					Assert.AreEqual(function.Name == Routes.AuthCheck.Name, method.IsDefined(typeof(AuthRequiredAttribute)), function.Name);
-				if (controller == typeof(CorsController)) continue;
 
 				Assert.IsTrue(contracts.ContainsKey(function.Name), function.Name);
 				Type[] types = contracts[function.Name].GetGenericArguments();

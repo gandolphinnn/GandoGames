@@ -1,72 +1,34 @@
-# Docs for the Azure Web Apps Deploy action: https://github.com/azure/functions-action
-# More GitHub Actions for Azure: https://github.com/Azure/actions
-
-name: Build and deploy Node.js project to Azure Function App - GandoGamesApi
+name: Deploy GandoGames API
 
 on:
   push:
-    branches:
-      - master
+    branches: [master]
     paths:
       - 'api/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/build-api.yml'
+      - '.github/workflows/deploy-api.yml'
   workflow_dispatch:
-
-env:
-  AZURE_FUNCTIONAPP_PACKAGE_PATH: 'api'
-  NODE_VERSION: '22.x' # set this to the node version to use (supports 8.x, 10.x, 12.x)
 
 jobs:
   build:
-    runs-on: windows-latest
+    uses: ./.github/workflows/build-api.yml
     permissions:
-      contents: read #This is required for actions/checkout
-      
-    steps:
-      - name: 'Checkout GitHub Action'
-        uses: actions/checkout@v7
-
-      - name: Setup Node ${{ env.NODE_VERSION }} Environment
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: api/package-lock.json
-
-      - name: Build
-        shell: pwsh
-        run: |
-          pushd './${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}'
-          npm ci
-          npm run build
-          popd
-
-      - name: Run tests
-        shell: pwsh
-        run: |
-          pushd './${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}'
-          $hasTests = Get-ChildItem -Path "src" -Recurse -Include "*.spec.ts","*.test.ts" -ErrorAction SilentlyContinue
-          if ($hasTests) { npm test } else { Write-Host "No tests found, skipping" }
-          popd
-
-      - name: Upload artifact for deployment job
-        uses: actions/upload-artifact@v7
-        with:
-          name: node-app
-          path: .
+      contents: read
 
   deploy:
     runs-on: windows-latest
     needs: build
     permissions:
-      id-token: write #This is required for requesting the JWT
-      contents: read #This is required for actions/checkout
+      id-token: write
+      contents: read
 
     steps:
-      - name: Download artifact from build job
-        uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v7
         with:
-          name: node-app
-      
+          name: functions-api
+          path: publish
+
       - name: Login to Azure
         uses: azure/login@v2
         with:
@@ -80,5 +42,4 @@ jobs:
         with:
           app-name: 'GandoGamesApi'
           slot-name: 'Production'
-          package: ${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}
-          
+          package: publish

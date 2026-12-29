@@ -235,7 +235,19 @@
 			"EVERYONE_FOLDED": "Tutti gli altri hanno foldato, nessuna carta mostrata.",
 			"SHOWDOWN": "Showdown",
 			"NEXT_HAND": "Prossima mano",
-			"DEALER": "Dealer"
+			"DEALER": "Dealer",
+			"COMBO": {
+				"HIGH_CARD": "Carta alta: {{rank}}",
+				"PAIR": "Coppia di {{rank}}",
+				"TWO_PAIR": "Doppia coppia: {{rank}} e {{secondRank}}",
+				"THREE_OF_A_KIND": "Tris di {{rank}}",
+				"STRAIGHT": "Scala al {{rank}}",
+				"FLUSH": "Colore al {{rank}}",
+				"FULL_HOUSE": "Full di {{rank}} con {{secondRank}}",
+				"FOUR_OF_A_KIND": "Poker di {{rank}}",
+				"STRAIGHT_FLUSH": "Scala colore al {{rank}}",
+				"ROYAL_FLUSH": "Scala reale"
+			}
 		}
 	},
 	"ROOM": {

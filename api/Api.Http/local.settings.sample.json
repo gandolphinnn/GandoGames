@@ -1,0 +1,13 @@
+{
+	"IsEncrypted": false,
+	"Values": {
+		"AzureWebJobsStorage": "UseDevelopmentStorage=true",
+		"FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+		"AzureWebJobsDashboard": "UseDevelopmentStorage=true",
+		"PLAYFAB_TITLE_ID": "",
+		"PLAYFAB_SECRET_KEY": "",
+		"AzureSignalRConnectionString": "",
+		"AzureWebJobsSecretStorageType": "",
+		"VAPID_PRIVATE_KEY": ""
+	}
+}

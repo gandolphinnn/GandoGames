@@ -23,5 +23,3 @@ Il client usa `QUERY` con un corpo JSON per letture come `game/state`. OpenAPI 3
 | Stanze e partite | Due client entrano nella stessa stanza, eseguono azioni e ricevono il proprio stato pubblico via SignalR. Testare scritture concorrenti, reset single-player e multiplayer, uscita durante un turno e riconnessione. |
 | Servizi rimanenti | Portare profilo, amici, moderazione, chat, negoziazione SignalR e timer. Durante la convivenza assegnare il timer a una sola app per ambiente. |
 | Rilascio | In CI rigenerare il contratto, rilevare differenze inattese, compilare il frontend e confrontare risposte HTTP reali con lo schema. Provare in staging con dati di test, quindi commutare il backend mantenendo disponibile il precedente finché il formato persistito resta compatibile. |
-
-La migrazione del client può procedere indipendentemente usando lo stesso contratto pubblico. [Guida React](FRONTEND-REACT-MIGRATION.md)

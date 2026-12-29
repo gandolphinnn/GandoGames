@@ -15,7 +15,7 @@ export class SignalRService {
 	public readonly events = {
 		roomUpsert: new Subject<RoomData>(),
 		roomDeleted: new Subject<string>(),
-		gameStateUpdated: new Subject<{ roomId: string; state: GameState }>(),
+		gameStateUpdated: new Subject<{ roomId: string | null; state: GameState }>(),
 		chatMessage: new Subject<{ roomId: string; message: ChatMessage }>(),
 		roomInvite: new Subject<{ roomId: string; gameId: GameId }>(),
 		friendRequest: new Subject<Friend>(),

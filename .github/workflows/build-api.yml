@@ -1,0 +1,38 @@
+name: Build API
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      # C# 15 requires SDK 11. The worker and tests target .NET 10.
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Generate TypeScript contracts
+        run: dotnet run --project api/tools/Contracts/Contracts.csproj -c Release -- site/lib/generated
+
+      - name: Check committed DTOs
+        run: git diff --exit-code -- site/lib/generated
+
+      - name: Test API
+        run: dotnet test api/Api.Tests/Api.Tests.csproj -c Release
+
+      - name: Publish Azure Functions
+        run: dotnet publish api/Api.Http/Api.Http.csproj -c Release -o publish
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: functions-api
+          path: publish/
+          include-hidden-files: true
+          if-no-files-found: error

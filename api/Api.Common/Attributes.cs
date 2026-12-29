@@ -1,0 +1,9 @@
+namespace Api.Common;
+
+/// <summary>Exports the methods of an event interface as typed TypeScript argument tuples and handlers.</summary>
+[AttributeUsage(AttributeTargets.Interface, Inherited = false)]
+public sealed class TypeScriptEventsAttribute : Attribute;
+
+/// <summary>Exports a TypeScript string enum and preserves its member names in JSON.</summary>
+[AttributeUsage(AttributeTargets.Enum, Inherited = false)]
+public sealed class TypeScriptEnumAttribute : Attribute;

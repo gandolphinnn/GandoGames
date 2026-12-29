@@ -18,11 +18,17 @@ jobs:
             10.0.x
             11.0.x
 
+      - name: Generate TypeScript contracts
+        run: dotnet run --project api/tools/Contracts/Contracts.csproj -c Release -- site/lib/generated
+
+      - name: Check committed DTOs
+        run: git diff --exit-code -- site/lib/generated
+
       - name: Test API
         run: dotnet test api/Api.Tests/Api.Tests.csproj -c Release
 
       - name: Publish Azure Functions
-        run: dotnet publish api/api.csproj -c Release -o publish
+        run: dotnet publish api/Api.Http/Api.Http.csproj -c Release -o publish
 
       - uses: actions/upload-artifact@v7
         with:

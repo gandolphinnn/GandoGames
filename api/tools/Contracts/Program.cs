@@ -3,7 +3,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Xml.Linq;
-using api;
+using Api.Common;
+using Api.Http;
 
 string output = Path.GetFullPath(args.Single());
 Directory.CreateDirectory(output);

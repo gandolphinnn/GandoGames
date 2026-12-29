@@ -8,10 +8,10 @@
 		<NoWarn>$(NoWarn);1591</NoWarn>
 	</PropertyGroup>
 	<ItemGroup>
-		<Compile Include="../../src/model/**/*.cs" />
-		<Compile Include="../../src/Attributes.cs" />
-		<Compile Include="../../src/Endpoint.cs" />
-		<Compile Include="../../src/ContractJson.cs" />
+		<Compile Include="../../Api.Common/Models/**/*.cs" />
+		<Compile Include="../../Api.Common/Attributes.cs" />
+		<Compile Include="../../Api.Http/Endpoint.cs" />
+		<Compile Include="../../Api.Common/ContractJson.cs" />
 		<None Update="endpoint.template" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

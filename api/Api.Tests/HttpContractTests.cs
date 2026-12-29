@@ -1,10 +1,11 @@
 using System.Reflection;
-using api;
+using Api.Common;
+using Api.Http;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace GandoGames.Api.Tests;
+namespace Api.Tests;
 
 [TestClass]
 public sealed class HttpContractTests

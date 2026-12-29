@@ -1,6 +1,6 @@
 using PlayFab;
 
-namespace GandoGames.Api.Tests;
+namespace Api.Tests;
 
 internal sealed class FakeTransport : ITransportPlugin
 {

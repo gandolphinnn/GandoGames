@@ -1,13 +1,13 @@
 using System.Text.Json;
-using api;
+using Api.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PlayFab;
 using PlayFab.ServerModels;
-using static GandoGames.Api.Tests.GameEngineTests;
+using static Api.Tests.GameEngineTests;
 
-namespace GandoGames.Api.Tests;
+namespace Api.Tests;
 
 [TestClass]
 [DoNotParallelize]

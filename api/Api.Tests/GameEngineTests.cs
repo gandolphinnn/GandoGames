@@ -1,8 +1,8 @@
 using System.Text.Json;
-using api;
+using Api.Common;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace GandoGames.Api.Tests;
+namespace Api.Tests;
 
 [TestClass]
 public sealed class GameEngineTests

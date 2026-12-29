@@ -1,11 +1,11 @@
-using api;
+using Api.Common;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PlayFab;
 using PlayFab.ClientModels;
 
-namespace GandoGames.Api.Tests;
+namespace Api.Tests;
 
 [TestClass]
 [DoNotParallelize]
@@ -34,7 +34,7 @@ public sealed class AuthTests
 		PluginManager.SetPlugin(originalCompressed, PluginContract.PlayFab_Transport_Decompress);
 	}
 
-	private AuthService Service() => new(new(config), new(), NullLogger<AuthService>.Instance);
+	private AuthService Service() => new(new(config), NullLogger<AuthService>.Instance);
 
 	private static async Task ExpectError(Func<Task<AuthResponse>> action, ErrorCode code)
 	{

@@ -11,10 +11,6 @@
 #                 AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_MUSHROOM_027658110
 # The OIDC service principal must have Contributor on AZURE_RESOURCE_GROUP (create/delete apps + config + CORS).
 #
-# Security: uses `pull_request` (not pull_request_target), so the workflow definition is taken from the
-# `develop` base branch — a PR editing this file cannot run its modified version. PR-controlled npm steps
-# run BEFORE `azure/login`, so secrets/OIDC are never exposed to untrusted install/build/test code.
-
 name: PR Preview (Site + API)
 
 on:
@@ -32,8 +28,15 @@ env:
   SWA_ENVIRONMENT: pr${{ github.event.pull_request.number }}
 
 jobs:
+  build-api:
+    if: github.event.action != 'closed'
+    uses: ./.github/workflows/build-api.yml
+    permissions:
+      contents: read
+
   api:
-    name: Build, test & deploy API
+    name: Deploy API
+    needs: build-api
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
@@ -41,23 +44,11 @@ jobs:
       contents: read
       pull-requests: write # post the preview API URL comment
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      - uses: actions/download-artifact@v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: api/package-lock.json
+          name: functions-api
+          path: publish
 
-      # --- PR-controlled steps: NO secrets in env ---
-      - name: Install, build & test (gate)
-        working-directory: api
-        run: |
-          npm ci
-          npm run build
-          npm test
-
-      # --- Trusted deploy steps ---
       - name: Login to Azure
         uses: azure/login@v2
         with:
@@ -71,9 +62,9 @@ jobs:
             --name "$API_APP_NAME" \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
             --consumption-plan-location "${{ vars.AZURE_REGION }}" \
-            --runtime node --runtime-version 22 --functions-version 4 \
+            --runtime dotnet-isolated --runtime-version 10.0 --functions-version 4 \
             --storage-account "${{ vars.PREVIEW_STORAGE_ACCOUNT }}" \
-            --os-type Linux \
+            --os-type Windows \
             --tags purpose=pr-preview "pr=${{ github.event.pull_request.number }}" \
             --output none
 
@@ -83,7 +74,7 @@ jobs:
             --name "$API_APP_NAME" \
             --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
             --settings \
-              FUNCTIONS_WORKER_RUNTIME=node \
+              FUNCTIONS_WORKER_RUNTIME=dotnet-isolated \
               AzureFunctionsWebHost__hostId="$API_APP_NAME" \
               PLAYFAB_TITLE_ID="${{ secrets.PLAYFAB_TITLE_ID }}" \
               PLAYFAB_SECRET_KEY="${{ secrets.PLAYFAB_SECRET_KEY }}" \
@@ -100,7 +91,7 @@ jobs:
         uses: Azure/functions-action@v1
         with:
           app-name: ${{ env.API_APP_NAME }}
-          package: api
+          package: publish
 
       - name: Comment preview API URL
         uses: actions/github-script@v7

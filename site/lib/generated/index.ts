@@ -76,7 +76,6 @@ export enum ErrorCode {
 	RoomClosed = "RoomClosed",
 	GameNotFound = "GameNotFound",
 	PlayerNotFound = "PlayerNotFound",
-	PlayerNotFoundInRoom = "PlayerNotFoundInRoom",
 	RoomNotFound = "RoomNotFound",
 	AlreadyInRoom = "AlreadyInRoom",
 	EmailTaken = "EmailTaken",
@@ -162,7 +161,6 @@ export interface GuestLoginRequest {
 export interface HandRank {
 	category: number;
 	tiebreakers: number[];
-	description: string;
 }
 
 export interface IGameState {
@@ -278,6 +276,12 @@ export interface PlayerIcon {
 export type PlayerRole = "" | "moderator" | "admin";
 export type PlayerType = "guest" | "user" | "bot";
 
+export interface PokerCombo {
+	description: string;
+	rank?: string;
+	secondRank?: string;
+}
+
 export interface PokerGameState extends GameState<PokerPlayer> {
 	gamePhase: PokerPhase;
 	communityCards: Card[];
@@ -291,7 +295,6 @@ export interface PokerGameState extends GameState<PokerPlayer> {
 
 export interface PokerHandResult {
 	winners: string[];
-	hands: Record<string, string>;
 	potAmount: number;
 }
 export type PokerPhase = "pre-flop" | "flop" | "turn" | "river" | "showdown" | "game-over";
@@ -299,6 +302,7 @@ export type PokerPhase = "pre-flop" | "flop" | "turn" | "river" | "showdown" | "
 export interface PokerPlayer extends GamePlayer {
 	chips: number;
 	cards: Card[];
+	combo?: PokerCombo;
 	streetBet: number;
 	folded: boolean;
 	hasActed: boolean;
@@ -325,7 +329,7 @@ export interface ProviderLoginRequest {
 	provider: ProviderId;
 	register?: boolean;
 }
-export type Rank = "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "T" | "J" | "Q" | "K" | "A";
+export type Rank = "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A";
 
 export interface RegisterRequest {
 	username: string;

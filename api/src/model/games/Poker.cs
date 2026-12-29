@@ -13,19 +13,21 @@ public sealed class PokerPlayer : GamePlayer
 {
 	public int Chips { get; set; }
 	public Card[] Cards { get; set; } = [];
+	public PokerCombo? Combo { get; set; }
 	public int StreetBet { get; set; }
 	public bool Folded { get; set; }
 	public bool HasActed { get; set; }
 	public bool IsAllIn { get; set; }
 }
 
-public sealed record PokerHandResult(string[] Winners, Dictionary<string, string> Hands, int PotAmount);
+public sealed record PokerCombo(string Description, string? Rank = null, string? SecondRank = null);
+public sealed record PokerHandResult(string[] Winners, int PotAmount);
 public sealed record PokerGameState(GamePhase Phase, PokerPlayer[] Players, int CurrentPlayerIndex,
 	DateTimeOffset StartedAt, string? WinnerName, PokerPhase GamePhase, Card[] CommunityCards, Card[] Deck,
 	int Pot, int CurrentBet, int DealerIndex, int BigBlind, PokerHandResult? Result = null)
 	: GameState<PokerPlayer>(Phase, Players, CurrentPlayerIndex, StartedAt, WinnerName);
 
-public sealed record HandRank(int Category, int[] Tiebreakers, string Description);
+public sealed record HandRank(int Category, int[] Tiebreakers);
 
 public static class Poker
 {
@@ -80,7 +82,7 @@ public static class Poker
 	private static HandRank EvaluateFive(Card[] cards)
 	{
 		int[] values = cards.Select(c => (int)c.Rank).OrderDescending().ToArray();
-		bool flush = cards.All(c => c.Suit == cards[0].Suit);
+		bool flush = cards.Length == 5 && cards.All(c => c.Suit == cards[0].Suit);
 		IGrouping<int, int>[] groups = values.GroupBy(v => v)
 			.OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).ToArray();
 		bool wheel = values is [14, 5, 4, 3, 2];
@@ -90,35 +92,37 @@ public static class Poker
 		int top = groups.FirstOrDefault()?.Count() ?? 1;
 		int second = groups.ElementAtOrDefault(1)?.Count() ?? 0;
 
-		if (flush && straight) return new(8, straightValues, straightValues[0] == 14 ? "Royal Flush" : "Straight Flush");
-		if (top == 4) return new(7, tiebreakers, "Four of a Kind");
-		if (top == 3 && second == 2) return new(6, tiebreakers, "Full House");
-		if (flush) return new(5, values, "Flush");
-		if (straight) return new(4, straightValues, "Straight");
-		if (top == 3) return new(3, tiebreakers, "Three of a Kind");
-		if (top == 2 && second == 2) return new(2, tiebreakers, "Two Pair");
-		if (top == 2) return new(1, tiebreakers, "One Pair");
-		return new(0, values, "High Card");
+		if (flush && straight) return new(8, straightValues);
+		if (top == 4) return new(7, tiebreakers);
+		if (top == 3 && second == 2) return new(6, tiebreakers);
+		if (flush) return new(5, values);
+		if (straight) return new(4, straightValues);
+		if (top == 3) return new(3, tiebreakers);
+		if (top == 2 && second == 2) return new(2, tiebreakers);
+		if (top == 2) return new(1, tiebreakers);
+		return new(0, values);
 	}
 
-	public static string DescribeHand(HandRank rank)
+	public static PokerCombo DescribeHand(HandRank rank)
 	{
 		string Label(int index) => rank.Tiebreakers[index] switch
 		{
 			14 => "A", 13 => "K", 12 => "Q", 11 => "J",
 			int value => value.ToString()
 		};
+		const string prefix = "GAME.POKER.COMBO.";
 		return rank.Category switch
 		{
-			8 => rank.Description,
-			7 => $"Four of a Kind: {Label(0)}",
-			6 => $"Full House: {Label(0)} over {Label(3)}",
-			5 => $"Flush: {Label(0)}-high",
-			4 => $"Straight: {Label(0)}-high",
-			3 => $"Three of a Kind: {Label(0)}",
-			2 => $"Two Pair: {Label(0)} & {Label(2)}",
-			1 => $"Pair: {Label(0)}",
-			_ => $"High Card: {Label(0)}"
+			8 when rank.Tiebreakers[0] == 14 => new(prefix + "ROYAL_FLUSH"),
+			8 => new(prefix + "STRAIGHT_FLUSH", Label(0)),
+			7 => new(prefix + "FOUR_OF_A_KIND", Label(0)),
+			6 => new(prefix + "FULL_HOUSE", Label(0), Label(3)),
+			5 => new(prefix + "FLUSH", Label(0)),
+			4 => new(prefix + "STRAIGHT", Label(0)),
+			3 => new(prefix + "THREE_OF_A_KIND", Label(0)),
+			2 => new(prefix + "TWO_PAIR", Label(0), Label(2)),
+			1 => new(prefix + "PAIR", Label(0)),
+			_ => new(prefix + "HIGH_CARD", Label(0))
 		};
 	}
 }

@@ -15,7 +15,7 @@ public enum Rank
 	[JsonStringEnumMemberName("7")] Seven = 7,
 	[JsonStringEnumMemberName("8")] Eight = 8,
 	[JsonStringEnumMemberName("9")] Nine = 9,
-	[JsonStringEnumMemberName("T")] Ten = 10,
+	[JsonStringEnumMemberName("10")] Ten = 10,
 	[JsonStringEnumMemberName("J")] Jack = 11,
 	[JsonStringEnumMemberName("Q")] Queen = 12,
 	[JsonStringEnumMemberName("K")] King = 13,

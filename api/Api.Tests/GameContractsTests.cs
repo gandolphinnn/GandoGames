@@ -37,6 +37,7 @@ public sealed class GameContractsTests
 			string encoded = JsonSerializer.Serialize(card, json);
 			Assert.AreEqual(card, JsonSerializer.Deserialize<Card>(encoded, json));
 		}
+		Assert.AreEqual("\"10\"", JsonSerializer.Serialize(Rank.Ten, json));
 		Card ace = new(Suit.Spades, Rank.Ace);
 		Assert.AreEqual("""{"suit":"spades","rank":"A"}""", JsonSerializer.Serialize(ace, json));
 	}
@@ -95,22 +96,23 @@ public sealed class GameContractsTests
 	}
 
 	[DataTestMethod]
-	[DataRow("AKQJT", true, 8, "Royal Flush")]
-	[DataRow("A5432", true, 8, "Straight Flush")]
-	[DataRow("9999A", false, 7, "Four of a Kind: 9")]
-	[DataRow("KKKQQ27", false, 6, "Full House: K over Q")]
-	[DataRow("KJ852", true, 5, "Flush: K-high")]
-	[DataRow("A5432", false, 4, "Straight: 5-high")]
-	[DataRow("333K2", false, 3, "Three of a Kind: 3")]
-	[DataRow("KKQQ2", false, 2, "Two Pair: K & Q")]
-	[DataRow("AAK93", false, 1, "Pair: A")]
-	[DataRow("K9742", false, 0, "High Card: K")]
-	public void PokerChoosesBestHand(string ranks, bool flush, int category, string description)
+	[DataRow("A K Q J 10", true, 8, "ROYAL_FLUSH")]
+	[DataRow("A 5 4 3 2", true, 8, "STRAIGHT_FLUSH", "5")]
+	[DataRow("K Q J 10 9", true, 8, "STRAIGHT_FLUSH", "K")]
+	[DataRow("9 9 9 9 A", false, 7, "FOUR_OF_A_KIND", "9")]
+	[DataRow("K K K Q Q 2 7", false, 6, "FULL_HOUSE", "K", "Q")]
+	[DataRow("K J 8 5 2", true, 5, "FLUSH", "K")]
+	[DataRow("A 5 4 3 2", false, 4, "STRAIGHT", "5")]
+	[DataRow("3 3 3 K 2", false, 3, "THREE_OF_A_KIND", "3")]
+	[DataRow("K K Q Q 2", false, 2, "TWO_PAIR", "K", "Q")]
+	[DataRow("A A K 9 3", false, 1, "PAIR", "A")]
+	[DataRow("K 9 7 4 2", false, 0, "HIGH_CARD", "K")]
+	public void PokerChoosesBestHand(string ranks, bool flush, int category, string key, string? rank = null, string? secondRank = null)
 	{
-		Card[] cards = ranks.Select((r, i) => new Card(flush ? Suit.Spades : (Suit)(i % 4),
-			(Rank)("23456789TJQKA".IndexOf(r) + 2))).ToArray();
+		Card[] cards = ranks.Split(' ').Select((r, i) => new Card(flush ? Suit.Spades : (Suit)(i % 4),
+			JsonSerializer.Deserialize<Rank>($"\"{r}\"", json))).ToArray();
 		HandRank hand = Poker.EvaluateHand(cards);
 		Assert.AreEqual(category, hand.Category);
-		Assert.AreEqual(description, Poker.DescribeHand(hand));
+		Assert.AreEqual(new PokerCombo("GAME.POKER.COMBO." + key, rank, secondRank), Poker.DescribeHand(hand));
 	}
 }

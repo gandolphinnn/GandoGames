@@ -2,7 +2,6 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { IonButton } from '@ionic/angular';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PankovGameState, type PankovPlayer, INITIAL_LIVES, PANKOV_VALUE, ROLL_VALUES, type RollValue } from '@gandogames/shared/dto';
-import { getValidDeclarations } from '@gandogames/shared/pankov'; //TODO move this to dto
 import { GameComponent } from '@gandogames/lib/game-registry';
 import { buildTableSeats, GameTableComponent, GameTableSeatDef, TableSeat } from '@gandogames/lib/common/game-table';
 import { PlayerAvatarComponent } from '@gandogames/components';
@@ -72,7 +71,11 @@ export class PankovGameComponent implements GameComponent<PankovGameState> {
 	protected readonly validDeclarations = computed((): RollValue[] => {
 		const gs = this.gameState();
 		if (!gs) return [];
-		return getValidDeclarations(gs.previousTurn?.declaration || null);
+		const prev = gs.previousTurn?.declaration;
+		const getRank = (value: RollValue) => ROLL_VALUES.indexOf(value) ?? -1
+
+		const minRank = prev? getRank(prev) : 0;
+		return (ROLL_VALUES as readonly RollValue[]).filter(v => getRank(v) >= minRank);
 	});
 
 	protected readonly canRoll = computed(() => this.validDeclarations().length > 0);

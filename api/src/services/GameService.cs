@@ -101,7 +101,6 @@ public sealed class GameService(DbContext db, PlayerObjects objects, IGameEvents
 		await using IAsyncDisposable held = await locks.AcquireAsync(Key(player, body), ct);
 		if (body.RoomId == null) return await SingleAsync(player, null, true, ct);
 		RoomData room = await db.RoomAsync(body.RoomId, ct);
-		if (room.HostId != player.Id || room.GameId != body.GameId) throw new ApiException(ErrorCode.NotRoomHost);
 		IGameState state = NewGame(room);
 		await SaveAsync(room with { Phase = GamePhase.Waiting }, state, ct);
 		return View(state, player.Id);

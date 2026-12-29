@@ -235,7 +235,19 @@
 			"EVERYONE_FOLDED": "Everyone else folded, no cards shown.",
 			"SHOWDOWN": "Showdown",
 			"NEXT_HAND": "Next Hand",
-			"DEALER": "Dealer"
+			"DEALER": "Dealer",
+			"COMBO": {
+				"HIGH_CARD": "High Card: {{rank}}",
+				"PAIR": "Pair: {{rank}}",
+				"TWO_PAIR": "Two Pair: {{rank}} & {{secondRank}}",
+				"THREE_OF_A_KIND": "Three of a Kind: {{rank}}",
+				"STRAIGHT": "Straight: {{rank}}-high",
+				"FLUSH": "Flush: {{rank}}-high",
+				"FULL_HOUSE": "Full House: {{rank}} over {{secondRank}}",
+				"FOUR_OF_A_KIND": "Four of a Kind: {{rank}}",
+				"STRAIGHT_FLUSH": "Straight Flush: {{rank}}-high",
+				"ROYAL_FLUSH": "Royal Flush"
+			}
 		}
 	},
 	"ROOM": {

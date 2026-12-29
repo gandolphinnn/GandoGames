@@ -18,12 +18,16 @@ internal static class PokerGame
 
 	internal static PokerGameState View(PokerGameState state, string id)
 	{
+		bool betting = state.GamePhase is PreFlop or Flop or Turn or River;
 		bool reveal = state.GamePhase == Showdown && state.Players.Count(p => !p.Folded) > 1;
 		PokerPlayer[] players = Array.ConvertAll<PokerPlayer, PokerPlayer>(state.Players, p => new()
 		{
 			Id = p.Id, EntityId = p.EntityId, Type = p.Type, Name = p.Name, Theme = p.Theme,
 			Icon = p.Icon, Language = p.Language, Chips = p.Chips, Folded = p.Folded, HasActed = p.HasActed,
-			IsAllIn = p.IsAllIn, StreetBet = p.StreetBet, Cards = p.Id == id || reveal && !p.Folded ? p.Cards : []
+			IsAllIn = p.IsAllIn, StreetBet = p.StreetBet, Cards = p.Id == id || reveal && !p.Folded ? p.Cards : [],
+			Combo = !p.Folded && (reveal || betting && p.Id == id)
+				? p.Combo ?? DescribeHand(EvaluateHand([.. p.Cards, .. state.CommunityCards]))
+				: null
 		});
 		return state with { Players = players, Deck = [] };
 	}
@@ -56,6 +60,7 @@ internal static class PokerGame
 		foreach (PokerPlayer p in state.Players)
 		{
 			p.Cards = deck.Draw(2);
+			p.Combo = null;
 			p.StreetBet = 0;
 			p.Folded = p.HasActed = p.IsAllIn = false;
 		}
@@ -119,7 +124,7 @@ internal static class PokerGame
 	{
 		PokerPlayer[] contenders = state.Players.Where(p => !p.Folded).ToArray();
 		if (contenders.Length == 1)
-			return state with { GamePhase = Showdown, Result = new([contenders[0].Id], [], state.Pot) };
+			return state with { GamePhase = Showdown, Result = new([contenders[0].Id], state.Pot) };
 		if (state.Players.Any(p => Active(p) && (!p.HasActed || p.StreetBet != state.CurrentBet)))
 			return state with { CurrentPlayerIndex = Next(state, state.CurrentPlayerIndex) };
 
@@ -136,8 +141,8 @@ internal static class PokerGame
 				Dictionary<string, HandRank> ranks = contenders.ToDictionary(p => p.Id, p => EvaluateHand([.. p.Cards, .. state.CommunityCards]));
 				HandRank best = ranks.Values.Max(Comparer<HandRank>.Create(CompareHandRanks))!;
 				string[] winners = ranks.Where(pair => CompareHandRanks(pair.Value, best) == 0).Select(pair => pair.Key).ToArray();
-				Dictionary<string, string> hands = ranks.ToDictionary(pair => pair.Key, pair => DescribeHand(pair.Value));
-				return state with { GamePhase = Showdown, Result = new(winners, hands, state.Pot) };
+				foreach (PokerPlayer player in contenders) player.Combo = DescribeHand(ranks[player.Id]);
+				return state with { GamePhase = Showdown, Result = new(winners, state.Pot) };
 			}
 			int draw = state.GamePhase == PreFlop ? 3 : 1;
 			state = state with

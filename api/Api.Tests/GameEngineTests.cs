@@ -33,6 +33,20 @@ public sealed class GameEngineTests
 	}
 
 	[TestMethod]
+	public void PokerComboIsPrivateAndUpdatesWithTheBoard()
+	{
+		PokerGameState state = PokerGame.Start([User("a"), User("b")]);
+		state.Players[0].Cards = [new(Suit.Hearts, Rank.Ten), new(Suit.Hearts, Rank.Ace)];
+		Assert.AreEqual(new PokerCombo("GAME.POKER.COMBO.HIGH_CARD", "A"), PokerGame.View(state, "a").Players[0].Combo);
+		state = state with { GamePhase = PokerPhase.Flop, CommunityCards = [
+			new(Suit.Clubs, Rank.Ten), new(Suit.Spades, Rank.Five), new(Suit.Diamonds, Rank.Two)] };
+		Assert.AreEqual(new PokerCombo("GAME.POKER.COMBO.PAIR", "10"), PokerGame.View(state, "a").Players[0].Combo);
+		Assert.IsNull(PokerGame.View(state, "b").Players[0].Combo);
+		state.Players[0].Folded = true;
+		Assert.IsNull(PokerGame.View(state, "a").Players[0].Combo);
+	}
+
+	[TestMethod]
 	public void PokerAllInRevealsOnlyContenders()
 	{
 		PokerGameState state = PokerGame.Start([User("a"), User("b"), User("c")]);
@@ -43,6 +57,7 @@ public sealed class GameEngineTests
 		Assert.AreEqual(PokerPhase.Showdown, state.GamePhase);
 		Assert.AreEqual(5, state.CommunityCards.Length);
 		Assert.AreEqual(600, state.Result!.PotAmount);
+		CollectionAssert.AreEqual(new[] { false, true, true }, PokerGame.View(state, "c").Players.Select(p => p.Combo != null).ToArray());
 		CollectionAssert.AreEqual(new[] { 0, 2, 2 }, PokerGame.View(state, "c").Players.Select(p => p.Cards.Length).ToArray());
 	}
 

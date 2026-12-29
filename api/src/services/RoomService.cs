@@ -47,7 +47,7 @@ public sealed class RoomService(DbContext db, GameService games, IGameEvents eve
 	internal static bool Visible(RoomData room, string id, DateTimeOffset now) =>
 		room.Players.Any(p => p.Id == id) || room.Access == RoomAccessPolicy.Public && room.Phase == GamePhase.Waiting
 			&& GameOptions.GAMES_CONFIG[room.GameId].Category == GameCategory.Room
-			&& room.LastUpdate >= now.AddHours(-1) && !room.KickedPlayers.Contains(id);
+			&& room.LastUpdate >= now.Subtract(GameOptions.RoomTimeFilter) && !room.KickedPlayers.Contains(id);
 
 	private static RoomData View(RoomData room, string id) =>
 		room.Players.Any(p => p.Id == id) ? room : room with { Chat = [], KickedPlayers = [] };

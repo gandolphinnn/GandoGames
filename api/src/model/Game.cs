@@ -49,6 +49,8 @@ public sealed record GameConfig(int MinPlayers, int MaxPlayers, bool SupportsBot
 
 public static class GameOptions
 {
+	/// <summary>The time interval, elapsed since the last update, beyond which a room no longer appears in the list of rooms</summary>
+	public static readonly TimeSpan RoomTimeFilter = TimeSpan.FromHours(4);
 	public static readonly IReadOnlyDictionary<GameId, GameConfig> GAMES_CONFIG =
 		new Dictionary<GameId, GameConfig>
 		{

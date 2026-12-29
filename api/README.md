@@ -17,9 +17,19 @@ Le quattro POST restituiscono `{ player, sessionTicket }`. Per provare i flussi 
 creare account eseguire `dotnet test api/GandoGames.slnx` dalla radice del repository.
 Il progetto MSTest `Api.Tests` è disponibile in Esplora test di Visual Studio e sostituisce il trasporto HTTP di PlayFab con risposte simulate.
 
-Configurare in Api.Http/local.settings.json, sotto Values, FUNCTIONS_WORKER_RUNTIME=dotnet-isolated,
-AzureWebJobsStorage=UseDevelopmentStorage=true, PLAYFAB_TITLE_ID e PLAYFAB_SECRET_KEY.
-Per le notifiche su gameHub e la negoziazione configurare AzureSignalRConnectionString.
+## Configurazione dopo il clone
+
+Se manca `Api.Http/local.settings.json`, la build copia il modello nella cartella di output con il nome `local.settings.json`. Questo permette al worker `dotnet-isolated` di avviarsi e di rispondere su `/api/alive`.
+
+Per usare le credenziali della Function App **GandoGamesApi** nel gruppo **GandoGames**, installare Azure CLI ed eseguire dalla radice della repository
+
+```sh
+az login
+npm run fetch-secrets
+```
+
+Il comando crea o aggiorna `api/Api.Http/local.settings.json`, ignorato da Git ed escluso dalla pubblicazione. Importa `PLAYFAB_TITLE_ID`, `PLAYFAB_SECRET_KEY`, `AzureSignalRConnectionString` e, se presente, `VAPID_PRIVATE_KEY`. Mantiene lo storage locale e imposta il runtime a `dotnet-isolated`. Le credenziali importate puntano ai servizi di produzione. Per usare servizi diversi copiare manualmente `local.settings.sample.json` in `local.settings.json` e compilare i valori. Riavviare l’API dopo ogni aggiornamento.
+
 Con UseDevelopmentStorage=true avviare Azurite prima di usare stanze, amicizie e giochi.
 Le modifiche concorrenti sono serializzate con lease nel contenitore Blob room-locks.
 Senza AzureWebJobsStorage il blocco vale solo nel processo corrente.

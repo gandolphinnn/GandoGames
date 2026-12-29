@@ -3,6 +3,7 @@
 	"version": "1.0.0",
 	"scripts": {
 		"generate:api": "dotnet run --project api/tools/Contracts/Contracts.csproj -- site/lib/generated",
+		"fetch-secrets": "node api/tools/fetch-secrets.mjs",
 		"start-api": "cd api/Api.Http && dotnet build Api.Http.csproj -o bin/local && cd bin/local && func start --no-build --port 1213",
 		"start-site": "npm --prefix site start",
 		"gen-icons": "node scripts/gen-icons.mjs",

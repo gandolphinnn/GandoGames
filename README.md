@@ -29,7 +29,7 @@ dotnet restore api/GandoGames.slnx
 npm ci --prefix site
 ```
 
-Copy [local.settings.sample.json](api/Api.Http/local.settings.sample.json) to `api/Api.Http/local.settings.json` and configure PlayFab, SignalR and storage as described in the [API guide](api/README.md). Run `npm run generate:api` after changing the contracts.
+For PlayFab and SignalR, sign in with `az login` and run `npm run fetch-secrets` from the repository root. See the [API guide](api/README.md) for manual setup. Without local settings the build uses [local.settings.sample.json](api/Api.Http/local.settings.sample.json) to start the worker. Run `npm run generate:api` after changing the contracts.
 
 From the repository root, run these commands in separate terminals:
 

@@ -3,31 +3,25 @@ using Microsoft.Azure.Functions.Worker.Http;
 
 namespace api;
 
-public sealed class ModeratorController(ControllerServices services, RoomService rooms) : BaseController(services)
+public sealed partial class ModeratorController(ControllerServices services, RoomService rooms) : BaseController(services)
 {
-	[Function(Routes.ModeratorRoomsList.Name)]
+	[GandoFunc(nameof(Endpoints.ModeratorRoomsList))]
 	[AuthRequired(PlayerRole.Moderator)]
-	public Task<ModeratorRoomsListResponse> ListRooms(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.ModeratorRoomsList.Method, Route = Routes.ModeratorRoomsList.Path)]
-		HttpRequestData request, CancellationToken ct)
+	public partial Task<ModeratorRoomsListResponse> ListRooms(HttpRequestData request, CancellationToken ct)
 	{
 		return rooms.ListRoomsAsync(ct);
 	}
 
-	[Function(Routes.ModeratorRoomsDelete.Name)]
+	[GandoFunc(nameof(Endpoints.ModeratorRoomsDelete))]
 	[AuthRequired(PlayerRole.Moderator)]
-	public Task<ModeratorRoomsListResponse> DeleteRoom(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.ModeratorRoomsDelete.Method, Route = Routes.ModeratorRoomsDelete.Path)]
-		HttpRequestData request, string roomId, CancellationToken ct)
+	public partial Task<ModeratorRoomsListResponse> DeleteRoom(HttpRequestData request, string roomId, CancellationToken ct)
 	{
 		return rooms.DeleteRoomAsync(roomId, ct);
 	}
 
-	[Function(Routes.ModeratorRoomsGame_delete.Name)]
+	[GandoFunc(nameof(Endpoints.ModeratorRoomsGame_delete))]
 	[AuthRequired(PlayerRole.Moderator)]
-	public Task<ModeratorRoomsListResponse> DeleteGame(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.ModeratorRoomsGame_delete.Method, Route = Routes.ModeratorRoomsGame_delete.Path)]
-		HttpRequestData request, string roomId, [FromBody] ModeratorGameDeleteRequest body, CancellationToken ct)
+	public partial Task<ModeratorRoomsListResponse> DeleteGame(HttpRequestData request, string roomId, [FromBody] ModeratorGameDeleteRequest body, CancellationToken ct)
 	{
 		return rooms.DeleteGameAsync(roomId, body, ct);
 	}

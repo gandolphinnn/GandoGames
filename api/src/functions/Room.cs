@@ -3,103 +3,81 @@ using Microsoft.Azure.Functions.Worker.Http;
 
 namespace api;
 
-public sealed class RoomController(ControllerServices services, RoomService rooms) : BaseController(services)
+public sealed partial class RoomController(ControllerServices services, RoomService rooms) : BaseController(services)
 {
-	[Function(Routes.RoomsCreate.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsCreate))]
 	[AuthRequired]
-	public Task<RoomData> Create(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsCreate.Method, Route = Routes.RoomsCreate.Path)]
-		HttpRequestData request, [FromBody] RoomCreateRequest body, CancellationToken ct)
+	public partial Task<RoomData> Create(HttpRequestData request, [FromBody] RoomCreateRequest body, CancellationToken ct)
 	{
 		return rooms.CreateAsync(Player, body, ct);
 	}
 
-	[Function(Routes.RoomsList.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsList))]
 	[AuthRequired]
-	public Task<RoomData[]> List(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsList.Method, Route = Routes.RoomsList.Path)]
-		HttpRequestData request, CancellationToken ct)
+	public partial Task<RoomData[]> List(HttpRequestData request, CancellationToken ct)
 	{
 		return rooms.ListAsync(Player, ct);
 	}
 
-	[Function(Routes.RoomsGet.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsGet))]
 	[AuthRequired]
-	public Task<RoomData> Get(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsGet.Method, Route = Routes.RoomsGet.Path)]
-		HttpRequestData request, string roomId, CancellationToken ct)
+	public partial Task<RoomData> Get(HttpRequestData request, string roomId, CancellationToken ct)
 	{
 		return rooms.GetAsync(Player, roomId, ct);
 	}
 
-	[Function(Routes.RoomsJoin.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsJoin))]
 	[AuthRequired]
-	public Task<RoomData> Join(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsJoin.Method, Route = Routes.RoomsJoin.Path)]
-		HttpRequestData request, string roomId, CancellationToken ct)
+	public partial Task<RoomData> Join(HttpRequestData request, string roomId, CancellationToken ct)
 	{
 		return rooms.JoinAsync(Player, roomId, ct);
 	}
 
-	[Function(Routes.RoomsLeave.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsLeave))]
 	[AuthRequired]
-	public Task<Empty> Leave(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsLeave.Method, Route = Routes.RoomsLeave.Path)]
-		HttpRequestData request, string roomId, CancellationToken ct)
+	public partial Task<Empty> Leave(HttpRequestData request, string roomId, CancellationToken ct)
 	{
 		return rooms.LeaveAsync(Player, roomId, ct);
 	}
 
-	[Function(Routes.RoomsStart.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsStart))]
 	[AuthRequired]
-	public Task<RoomData> Start(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsStart.Method, Route = Routes.RoomsStart.Path)]
-		HttpRequestData request, string roomId, CancellationToken ct)
+	public partial Task<RoomData> Start(HttpRequestData request, string roomId, CancellationToken ct)
 	{
 		return rooms.StartAsync(Player, roomId, ct);
 	}
 
-	[Function(Routes.RoomsSetAccess.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsSetAccess))]
 	[AuthRequired]
-	public Task<RoomData> SetAccess(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsSetAccess.Method, Route = Routes.RoomsSetAccess.Path)]
-		HttpRequestData request, string roomId, [FromBody] RoomAccessSetRequest body, CancellationToken ct)
+	public partial Task<RoomData> SetAccess(HttpRequestData request, string roomId, [FromBody] RoomAccessSetRequest body, CancellationToken ct)
 	{
 		return rooms.SetAccessAsync(Player, roomId, body, ct);
 	}
 
-	[Function(Routes.RoomsInvite.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsInvite))]
 	[AuthRequired]
-	public Task<Empty> Invite(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsInvite.Method, Route = Routes.RoomsInvite.Path)]
-		HttpRequestData request, string roomId, [FromBody] RoomInviteRequest body, CancellationToken ct)
+	public partial Task<Empty> Invite(HttpRequestData request, string roomId, [FromBody] RoomInviteRequest body, CancellationToken ct)
 	{
 		return rooms.InviteAsync(Player, roomId, body, ct);
 	}
 
-	[Function(Routes.RoomsKick.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsKick))]
 	[AuthRequired]
-	public Task<RoomData> Kick(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsKick.Method, Route = Routes.RoomsKick.Path)]
-		HttpRequestData request, string roomId, string playerId, CancellationToken ct)
+	public partial Task<RoomData> Kick(HttpRequestData request, string roomId, string playerId, CancellationToken ct)
 	{
 		return rooms.KickAsync(Player, roomId, playerId, ct);
 	}
 
-	[Function(Routes.RoomsAddBot.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsAddBot))]
 	[AuthRequired]
-	public Task<Empty> AddBot(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsAddBot.Method, Route = Routes.RoomsAddBot.Path)]
-		HttpRequestData request, string roomId, CancellationToken ct)
+	public partial Task<Empty> AddBot(HttpRequestData request, string roomId, CancellationToken ct)
 	{
 		return rooms.AddBotAsync(Player, roomId, ct);
 	}
 
-	[Function(Routes.RoomsDelete.Name)]
+	[GandoFunc(nameof(Endpoints.RoomsDelete))]
 	[AuthRequired]
-	public Task<Empty> Delete(
-		[HttpTrigger(AuthorizationLevel.Anonymous, Routes.RoomsDelete.Method, Route = Routes.RoomsDelete.Path)]
-		HttpRequestData request, string roomId, CancellationToken ct)
+	public partial Task<Empty> Delete(HttpRequestData request, string roomId, CancellationToken ct)
 	{
 		return rooms.DeleteAsync(Player, roomId, ct);
 	}

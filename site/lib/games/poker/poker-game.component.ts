@@ -1,13 +1,11 @@
 import { Component, computed, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { IonButton } from '@ionic/angular';
-import { type Card } from '@gandogames/shared/common/cards';
-import { BLINDS_DOUBLING_MINUTES, type PokerGameState, type PokerPlayer, describeHand, evaluateHand } from '@gandogames/shared/poker';
+import { BLINDS_DOUBLING_MINUTES, type Card, type PokerGameState, type PokerPlayer } from '@gandogames/shared/dto';
 import { GameComponent } from '@gandogames/lib/game-registry';
 import { buildTableSeats, GameTableComponent, GameTableSeatDef, TableSeat } from '@gandogames/lib/common/game-table';
 import { FrenchCardComponent } from '@gandogames/lib/common/french-card';
 import { PlayerAvatarComponent } from '@gandogames/components';
-import { ToastService } from '@gandogames/services';
 
 /** Seconds each street lingers before the next one is revealed during an all-in run-out. */
 const REVEAL_DELAY_MS = 2000;
@@ -25,7 +23,6 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 	public readonly gameAction = output<{ action: string; data?: unknown }>();
 	public readonly playAgain = output<void>();
 
-	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
 
 	protected readonly myPlayer = computed(() => {
@@ -185,21 +182,6 @@ export class PokerGameComponent implements GameComponent<PokerGameState> {
 
 	// ── Insights ────────────────────────────────────────────────────────────────
 
-	/** True on the flop/turn/river — community cards are out, so we can show the "your hand" hint. */
-	private readonly boardRevealed = computed(() => {
-		const phase = this.gameState()?.gamePhase;
-		const community = this.gameState()?.communityCards ?? [];
-		return (phase === 'flop' || phase === 'turn' || phase === 'river') && community.length >= 3;
-	});
-
-	/** The player's best current hand once the flop is out, e.g. "Two Pair: K & Q" (shown during betting). */
-	protected readonly myCombo = computed(() => {
-		const gs = this.gameState();
-		const me = this.myPlayer();
-		if (!gs || !me || me.folded || me.cards.length < 2 || !this.boardRevealed()) return null;
-		return describeHand(evaluateHand([...me.cards, ...gs.communityCards]));
-	});
-	
 	protected readonly someoneAllIn = computed<boolean>(() => {
 		const gs = this.gameState();
 		if (!gs) return false;

@@ -5,7 +5,7 @@ Hobby multiplayer web app for playing games with friends. [Play GandoGames](http
 | Layer | Technology |
 |---|---|
 | Frontend | Angular 22, Ionic 9, SCSS |
-| API | Azure Functions v4, TypeScript |
+| API | Azure Functions v4, .NET 10 isolated |
 | Auth and persistence | PlayFab |
 | Real-time updates | Azure SignalR Service |
 | Site hosting | Azure Static Web Apps |
@@ -18,32 +18,18 @@ Hobby multiplayer web app for playing games with friends. [Play GandoGames](http
 | `pankov` | Pankov | Room, with bot support | 2–6 |
 | `poker` | Texas Hold'em | Room | 2–8 |
 
-The shared configuration lives in [game_config.ts](shared/dto/game_config.ts). Both room and single-player pages use `GameShellComponent` to mount the component from the [frontend registry](site/lib/game-registry.ts). The backend constructs the corresponding game through `Game.Factory`.
+The shared configuration lives in [GameOptions](api/Api.Common/Models/Game.cs). Both room and single-player pages use `GameShellComponent` to mount the component from the [frontend registry](site/lib/game-registry.ts). The backend constructs the corresponding game through `GameService`.
 
 ## Local development
 
-Install Node.js 22 and Azure Functions Core Tools v4. From the repository root, install both packages:
+Install Node.js 22, .NET SDK 11, the .NET 10 runtime and Azure Functions Core Tools v4.
 
 ```sh
-npm ci --prefix api
+dotnet restore api/GandoGames.slnx
 npm ci --prefix site
 ```
 
-Create `api/local.settings.json` with settings for a development PlayFab title and SignalR instance. Git ignores this file.
-
-```json
-{
-  "IsEncrypted": false,
-  "Values": {
-    "FUNCTIONS_WORKER_RUNTIME": "node",
-    "PLAYFAB_TITLE_ID": "YOUR_TITLE_ID",
-    "PLAYFAB_SECRET_KEY": "YOUR_SECRET_KEY",
-    "AzureSignalRConnectionString": "YOUR_SIGNALR_CONNECTION_STRING"
-  }
-}
-```
-
-Configure `AzureWebJobsStorage` for the timer-triggered cleaner and to enable Blob-backed room locks. For local SignalR, you can use the emulator connection string from [local.settings.sample.json](api/local.settings.sample.json) and adjust it to match your emulator.
+Copy [local.settings.sample.json](api/Api.Http/local.settings.sample.json) to `api/Api.Http/local.settings.json` and configure PlayFab, SignalR and storage as described in the [API guide](api/README.md). Run `npm run generate:api` after changing the contracts.
 
 From the repository root, run these commands in separate terminals:
 
@@ -52,16 +38,16 @@ npm run start-api
 npm run start-site
 ```
 
-Open [http://localhost:1212](http://localhost:1212). The Angular dev server proxies `/api` to the Functions host on port 7071.
+Open [http://localhost:1212](http://localhost:1212). The local Functions host listens on port 1213 and allows CORS from `http://localhost:1212`. The Angular proxy also forwards `/api` to this host.
 
 ## Tests
 
 ```sh
-npm test --prefix api
+dotnet test api/Api.Tests
 npm test --prefix site
 ```
 
-The API unit tests use Jest. The site unit tests use ChromeHeadless. Site browser tests run through Playwright with `npm run test:e2e --prefix site`.
+The API unit tests use MSTest. The site unit tests use ChromeHeadless. Site browser tests run through Playwright with `npm run test:e2e --prefix site`.
 
 ## Project documentation
 
@@ -76,4 +62,4 @@ The API unit tests use Jest. The site unit tests use ChromeHeadless. Site browse
 - **Staging** — pushes to `staging` affecting `site/**` deploy the site to the Static Web Apps `staging` environment.
 - **PR previews** — PRs to `develop` run checks for both packages and provision an ephemeral Function App and a Static Web Apps preview. The preview workflow posts the URLs to the PR and tears down the resources when the PR closes. PRs to `master` affecting `site/**` have a separate site preview.
 
-The three production and staging deploy workflows support manual dispatch. For a change confined to `shared/**`, dispatch the relevant deploy workflows manually because their push filters only cover the package directories.
+The three production and staging deploy workflows support manual dispatch.

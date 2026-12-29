@@ -63,7 +63,9 @@
 	<!-- Footer: hero hand + action bar / result -->
 	<div table-footer class="pk-footer">
 		@let me = myPlayer();
-		@if (myCombo()) { <span class="pk-combo">{{ myCombo() }}</span> }
+		@if (isBettingPhase() && me?.combo; as combo) {
+			<span class="pk-combo">{{ combo.description | translate: combo }}</span>
+		}
 
 		@if (isBettingPhase()) {
 			@if (isMyTurn()) {
@@ -119,7 +121,9 @@
 							@for (p of showdownPlayers(); track p.id) {
 								<div class="showdown-row" [class.showdown-row-winner]="gs.result?.winners?.includes(p.id)">
 									<span class="showdown-name">{{ p.name }}</span>
-									<span class="showdown-rank">{{ gs.result?.hands?.[p.id] }}</span>
+									@if (p.combo; as combo) {
+										<span class="showdown-rank">{{ combo.description | translate: combo }}</span>
+									}
 								</div>
 							}
 						</div>

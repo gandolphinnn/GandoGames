@@ -114,7 +114,7 @@ export class RoomComponent implements OnInit {
 
 	public async closeRoom(): Promise<void> {
 		const msg = this.translate.instant('ROOM.CLOSE_CONFIRM') as string;
-		const confirmed = await this.toast.yesNo(msg).result;
+		const confirmed = await this.toast.yesNo(msg, 0).result;
 		if (!confirmed) return;
 
 		await this.roomService.deleteRoom(this.roomId());

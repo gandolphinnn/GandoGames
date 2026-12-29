@@ -1,6 +1,6 @@
 {
-	"/api": {
-		"target": "http://localhost:7071",
+	"/api/**": {
+		"target": "http://127.0.0.1:1213",
 		"secure": false
 	}
 }

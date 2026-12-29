@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import type { Card } from '@gandogames/shared/common/cards';
+import type { Card } from '@gandogames/shared/dto';
 
 const SUIT_SYMBOL: Record<string, string> = {
 	spades: '♠',

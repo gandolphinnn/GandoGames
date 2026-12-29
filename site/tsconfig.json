@@ -5,8 +5,7 @@
 	"compilerOptions": {
 		"rootDir": "..",
 		"paths": {
-			"@gandogames/shared/dto": ["../shared/dto/"],
-			"@gandogames/shared/*": ["../shared/games/*"],
+			"@gandogames/shared/dto": ["./lib/generated/"],
 			"@gandogames/lib/*": ["./lib/*"],
 			"@gandogames/services": ["./src/app/services/_index"],
 			"@gandogames/components": ["./src/app/components/index"],

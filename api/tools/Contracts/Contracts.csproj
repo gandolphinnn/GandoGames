@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);1591</NoWarn>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Include="../../Api.Common/Models/**/*.cs" />
+		<Compile Include="../../Api.Common/Attributes.cs" />
+		<Compile Include="../../Api.Http/Endpoint.cs" />
+		<Compile Include="../../Api.Common/ContractJson.cs" />
+		<None Update="endpoint.template" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+</Project>

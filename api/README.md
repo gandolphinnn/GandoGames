@@ -38,9 +38,10 @@ Non versionare le credenziali.
 
 ## Autorizzazioni
 
-Conservare la chiave role nei dati **ReadOnly** PlayFab del giocatore. I valori riconosciuti
-sono admin e moderator. Prima del passaggio in produzione verificare gli account autorizzati
-e assegnare i ruoli lato server. I vecchi dati UserData non concedono privilegi.
+Il login e la verifica del ticket leggono la chiave `role` da `UserData` di PlayFab.
+I valori riconosciuti sono `admin` e `moderator`. Prima del deploy verificare che la policy
+PlayFab impedisca ai client di modificare il ruolo tramite `Client/UpdateUserData`.
+Verificare anche i ruoli già assegnati. Il server aggiorna le preferenze tramite `Server/UpdateUserData`.
 Un amministratore può accedere anche alle funzioni riservate ai moderatori.
 
 ## Progetti

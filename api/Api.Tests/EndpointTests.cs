@@ -40,7 +40,7 @@ public sealed class EndpointTests : IGameEvents
 		PluginManager.SetPlugin(transport, PluginContract.PlayFab_Transport);
 		PluginManager.SetPlugin(transport, PluginContract.PlayFab_Transport_Decompress);
 		transport.Reply = Reply;
-		db = new(config);
+		db = new(config, NullLogger<PlayFabDbContext>.Instance);
 		ResourceLock locks = new(config, NullLogger<ResourceLock>.Instance);
 		games = new(db, this, locks);
 		rooms = new(db, games, this, locks);
@@ -86,7 +86,7 @@ public sealed class EndpointTests : IGameEvents
 			case GetUserAccountInfoRequest user:
 				return JsonSerializer.Serialize(new { UserInfo = new { user.PlayFabId, Username = "user" } });
 			case AuthenticateSessionTicketRequest:
-				return """{"UserInfo":{"PlayFabId":"ABC"}}""";
+				return """{"UserInfo":{"PlayFabId":"ABC","TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}""";
 			case GetFriendsListRequest list:
 				return JsonSerializer.Serialize(new
 				{

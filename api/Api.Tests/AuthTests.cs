@@ -34,7 +34,7 @@ public sealed class AuthTests
 		PluginManager.SetPlugin(originalCompressed, PluginContract.PlayFab_Transport_Decompress);
 	}
 
-	private AuthService Service() => new(new(config), NullLogger<AuthService>.Instance);
+	private AuthService Service() => new(new(config, NullLogger<PlayFabDbContext>.Instance));
 
 	private static async Task ExpectError(Func<Task<AuthResponse>> action, ErrorCode code)
 	{
@@ -43,18 +43,17 @@ public sealed class AuthTests
 	}
 
 	[TestMethod]
-	public async Task LoginWithUsernameReturnsProfileAndReadOnlyRole()
+	public async Task LoginWithUsernameReturnsProfileAndUserDataRole()
 	{
 		const string registered = """
 			{"AccountInfo":{"Username":"test","PrivateInfo":{"Email":"test@example.com"}},
-			"PlayerProfile":{"DisplayName":"Test"},"UserData":{"role":{"Value":"admin"},"theme":{"Value":"light"}},
-			"UserReadOnlyData":{"role":{"Value":"moderator"}}}
+			"PlayerProfile":{"DisplayName":"Test"},"UserData":{"role":{"Value":"admin"},"theme":{"Value":"light"}}}
 			""";
 		transport.Profile = registered;
 		AuthResponse login = await Service().LoginAsync(new("test", "password"), default);
 		Assert.IsTrue(transport.Requests.Single() is LoginWithPlayFabRequest { Username: "test" }, "Username login");
 		Assert.IsTrue(login.SessionTicket == "ticket" && login.Player is
-			{ Name: "Test", Type: PlayerType.User, Role: PlayerRole.Moderator, Theme: Theme.Light }, "Profile or role");
+			{ Name: "Test", Type: PlayerType.User, Role: PlayerRole.Admin, Theme: Theme.Light }, "Profile or role");
 	}
 
 	[TestMethod]
@@ -112,6 +111,33 @@ public sealed class AuthTests
 		await ExpectError(() => Service().GuestLoginAsync(new(" "), default), ErrorCode.InvalidData);
 		await ExpectError(() => Service().ProviderLoginAsync(new("", ProviderId.Google, false), default), ErrorCode.InvalidProviderCredential);
 		Assert.AreEqual(0, transport.Requests.Count);
+	}
+
+	[TestMethod]
+	public async Task TicketLoadsRoleWithProfile()
+	{
+		transport.Reply = request => request switch
+		{
+			PlayFab.ServerModels.AuthenticateSessionTicketRequest =>
+				"""{"UserInfo":{"PlayFabId":"ABC","TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}""",
+			PlayFab.ServerModels.GetUserDataRequest data when data.Keys.Contains("role") =>
+				"""{"Data":{"role":{"Value":"moderator"},"theme":{"Value":"light"}}}""",
+			_ => throw new InvalidOperationException("Unexpected PlayFab request")
+		};
+
+		Player? player = await Service().AuthenticateAsync("ticket", default);
+		Assert.AreEqual(2, transport.Requests.Count);
+		Assert.IsTrue(player is { Role: PlayerRole.Moderator, Theme: Theme.Light, EntityId: "entity" });
+	}
+
+	[TestMethod]
+	public async Task GuestLoginAssignsInitialDisplayName()
+	{
+		transport.NewAccount = true;
+		AuthResponse response = await Service().GuestLoginAsync(new("guest-id"), default);
+		Assert.IsTrue(response.Player is { Type: PlayerType.Guest, Name: "GUEST064578", Role: PlayerRole.None });
+		Assert.IsTrue(transport.Requests.Last() is PlayFab.AdminModels.UpdateUserTitleDisplayNameRequest
+			{ PlayFabId: "ABC", DisplayName: "GUEST064578" });
 	}
 
 	[TestMethod]

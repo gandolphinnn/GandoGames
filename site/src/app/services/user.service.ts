@@ -1,6 +1,6 @@
 import { computed, effect, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { API, AuthResponse, GuestLoginRequest, LangCode, LANGUAGES, LoginRequest, Player, PlayerData, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
+import { API, AuthResponse, LangCode, LANGUAGES, LoginRequest, Player, PlayerData, ProviderAddRequest, ProviderAddResponse, ProviderLoginRequest, RegisterRequest, Theme } from '@gandogames/shared/dto';
 import { BackendService, StorageService } from '@gandogames/services';
 
 @Service()
@@ -13,7 +13,6 @@ export class UserService {
 	public readonly player = this._player.asReadonly();
 	public readonly id = computed(() => this.player()?.id ?? '');
 	public readonly isLoggedIn = computed(() => this.player() !== null);
-	public readonly isGuest = computed(() => this.player()?.type == 'guest');
 	public readonly role = computed(() => this.player()?.role ?? '');
 	public readonly isAdmin = computed(() => this.role() === 'admin');
 
@@ -42,21 +41,12 @@ export class UserService {
 		this.authLanguage.set(await this.storage.getString('authLanguage'));
 		try {
 			const ticket = await this.storage.getString('sessionTicket');
-			if (!ticket) return; //! If there is not the sesssion ticket, don't log automatically as guest.
+			if (!ticket) return;
 
 			const player = await this.backend.call(API.auth.check);
-			await this.setSession({ player: player, sessionTicket: ticket });
+			await this.setSession({ player, sessionTicket: ticket });
 		} catch {
 			await this.storage.remove('sessionTicket');
-			const guestId = await this.storage.getString('guestId');
-			if (!guestId) return;
-			try {
-				const request: GuestLoginRequest = { customId: guestId };
-				const result = await this.backend.call(API.auth.guestLogin, { body: request });
-				await this.setSession(result);
-			} catch {
-				await this.storage.remove('guestId');
-			}
 		}
 	}
 	//#endregion Init
@@ -81,20 +71,6 @@ export class UserService {
 	public async register(username: string, email: string, password: string): Promise<void> {
 		const request: RegisterRequest = { username, email, password };
 		const result = await this.backend.call(API.auth.register, { body: request });
-		await this.setSession(result);
-	}
-
-	public async loginAsGuest(): Promise<void> {
-		let customId = await this.storage.getString('guestId');
-		console.log('@314384:', customId);
-		if (!customId) {
-			customId = typeof crypto.randomUUID === 'function'
-				? crypto.randomUUID()
-				: Array.from({ length: 4 }, () => Math.random().toString(36).slice(2)).join('-');
-			await this.storage.setString('guestId', customId);
-		}
-		const request: GuestLoginRequest = { customId };
-		const result = await this.backend.call(API.auth.guestLogin, { body: request });
 		await this.setSession(result);
 	}
 
@@ -127,21 +103,17 @@ export class UserService {
 		const player = this.player();
 		if (!player) return;
 		const methods: ProviderAddResponse = await this.backend.call(API.profile.addMethod, { body });
-		if (player.type === 'guest') await this.storage.remove('guestId');
-		this._player.set({ ...player, ...methods, type: 'user' });
+		this._player.set({ ...player, ...methods });
 	}
 
 	public async deleteAccount(): Promise<void> {
 		const player = this._player();
 		if (!player) return;
 		await this.backend.call(API.profile.delete);
-		if (player.type === 'guest') await this.storage.remove('guestId');
 		await this.logout();
 	}
 
 	private async setSession(response: AuthResponse): Promise<void> {
-		// player.isGuest is the server's authoritative guest flag; derive AuthUser.isGuest from it
-		// so the two never diverge (e.g. a guest restored via /auth/check stays a guest).
 		const saved = this.storage.setString('sessionTicket', response.sessionTicket);
 		this._player.set(response.player);
 		await saved;

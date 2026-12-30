@@ -23,9 +23,6 @@ public static class Endpoints
 	public static readonly Endpoint<RegisterRequest, AuthResponse> AuthRegister =
 		new("auth.register", "auth_register", "POST", "auth/register");
 
-	public static readonly Endpoint<GuestLoginRequest, AuthResponse> AuthGuestLogin =
-		new("auth.guestLogin", "auth_guestLogin", "POST", "auth/guestLogin");
-
 	public static readonly Endpoint<Empty, Player> AuthCheck =
 		new("auth.check", "auth_check", "GET", "auth/check");
 

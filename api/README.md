@@ -7,13 +7,12 @@ Il progetto usa .NET 10 e C# 15. Per compilare serve un SDK con compilatore C# 1
 - GET /api/alive restituisce `{"status":"alive"}` anche senza PlayFab e SignalR.
 - POST /api/auth/login accetta `term` (username o email) e `password`.
 - POST /api/auth/register accetta `username`, `email` e `password`.
-- POST /api/auth/guestLogin accetta `customId` e crea l’ospite al primo accesso.
 - POST /api/auth/provider accetta `provider: "google"`, `idToken` e l’opzione `register`.
   La creazione di un account è abilitata solo con `register: true`.
 - GET /api/auth/check richiede `Authorization: Bearer <sessionTicket>` e restituisce il profilo privato.
   Un ticket assente o scaduto produce HTTP 401 e `{"error":"SessionExpired"}`.
 
-Le quattro POST restituiscono `{ player, sessionTicket }`. Per provare i flussi senza
+Le tre POST restituiscono `{ player, sessionTicket }`. Per provare i flussi senza
 creare account eseguire `dotnet test api/GandoGames.slnx` dalla radice del repository.
 Il progetto MSTest `Api.Tests` è disponibile in Esplora test di Visual Studio e sostituisce il trasporto HTTP di PlayFab con risposte simulate.
 
@@ -53,7 +52,7 @@ Un amministratore può accedere anche alle funzioni riservate ai moderatori.
 ## Sviluppo
 
 Definire i contratti pubblici in `Api.Common/Models` e registrare metodo, percorso, nome e tipi in
-`Api.Http/Endpoint.cs`. Tutti i 32 contratti HTTP hanno una funzione corrispondente.
+`Api.Http/Endpoint.cs`. Tutti i 31 contratti HTTP hanno una funzione corrispondente.
 Profilo, amicizie, stanze, chat, giochi, moderazione e negoziazione SignalR richiedono un ticket.
 Per leggere lo stato di gioco usare QUERY /api/game/state con un body JSON contenente gameId e,
 per Poker e Pankov, roomId. Mastermind usa gli oggetti PlayFab del singolo giocatore.

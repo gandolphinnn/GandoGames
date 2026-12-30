@@ -125,7 +125,6 @@ export class RoomLobbyComponent {
 
 	/** Friend requests target registered players only, and never yourself or existing friends/requests. */
 	public canAddFriend(slot: GamePlayer): boolean {
-		if (this.user.isGuest()) return false;
 		if (slot.id === this.myId() || slot.type !== 'user') return false;
 		return this.friendService.relationship(slot.id) === 'none';
 	}

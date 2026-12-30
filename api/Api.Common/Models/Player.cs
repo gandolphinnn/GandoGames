@@ -5,7 +5,7 @@ namespace Api.Common;
 public enum Theme { Dark, Light }
 public enum IconType { Profile, Luck, Cookie, Paw, Pizza, Bot }
 public enum LangCode { En, It }
-public enum PlayerType { Guest, User, Bot }
+public enum PlayerType { User, Bot }
 public enum PlayerRole { None, Moderator, Admin }
 public enum ProviderId { Google }
 

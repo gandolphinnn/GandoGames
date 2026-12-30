@@ -154,10 +154,6 @@ export interface GoogleProvider {
 	idToken: string;
 }
 
-export interface GuestLoginRequest {
-	customId: string;
-}
-
 export interface HandRank {
 	category: number;
 	tiebreakers: number[];
@@ -274,7 +270,7 @@ export interface PlayerIcon {
 	reserved?: boolean;
 }
 export type PlayerRole = "" | "moderator" | "admin";
-export type PlayerType = "guest" | "user" | "bot";
+export type PlayerType = "user" | "bot";
 
 export interface PokerCombo {
 	description: string;
@@ -438,7 +434,6 @@ export const API = {
 		login: endpoint<LoginRequest, AuthResponse>()("auth_login", "POST", "auth/login"),
 		providerLogin: endpoint<ProviderLoginRequest, AuthResponse>()("auth_providerLogin", "POST", "auth/provider"),
 		register: endpoint<RegisterRequest, AuthResponse>()("auth_register", "POST", "auth/register"),
-		guestLogin: endpoint<GuestLoginRequest, AuthResponse>()("auth_guestLogin", "POST", "auth/guestLogin"),
 		check: endpoint<void, Player>()("auth_check", "GET", "auth/check"),
 	},
 	chat: {

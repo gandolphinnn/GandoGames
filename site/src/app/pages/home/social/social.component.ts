@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Friend } from '@gandogames/shared/dto';
 import { BASE_IMPORTS } from '@gandogames/lib/ion-imports';
-import { FriendService, UserService, ToastService } from '@gandogames/services';
+import { FriendService, ToastService } from '@gandogames/services';
 import { RefreshableContentComponent, PlayerAvatarComponent } from '@gandogames/components';
 
 @Component({
@@ -14,11 +14,9 @@ import { RefreshableContentComponent, PlayerAvatarComponent } from '@gandogames/
 })
 export class SocialComponent {
 	private readonly friendService = inject(FriendService);
-	private readonly user = inject(UserService);
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
 
-	public readonly isGuest = this.user.isGuest;
 	public readonly friends = this.friendService.friends;
 	public readonly incoming = this.friendService.incoming;
 	public readonly outgoing = this.friendService.outgoing;
@@ -26,7 +24,7 @@ export class SocialComponent {
 	public readonly busyId = signal<string | null>(null);
 
 	public async refreshFn() {
-		if (!this.isGuest()) await this.friendService.loadFriends();
+		await this.friendService.loadFriends();
 	};
 
 	public async accept(id: string): Promise<void> {

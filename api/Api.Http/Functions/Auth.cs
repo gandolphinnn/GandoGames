@@ -19,12 +19,6 @@ public sealed partial class AuthController(ControllerServices services) : BaseCo
 	}
 
 
-	[GandoFunc(nameof(Endpoints.AuthGuestLogin))]
-	public partial Task<AuthResponse> GuestLogin(HttpRequestData request, [FromBody] GuestLoginRequest body, CancellationToken ct)
-	{
-		return Auth.GuestLoginAsync(body, ct);
-	}
-
 
 	[GandoFunc(nameof(Endpoints.AuthProviderLogin))]
 	public partial Task<AuthResponse> ProviderLogin(HttpRequestData request, [FromBody] ProviderLoginRequest body, CancellationToken ct)

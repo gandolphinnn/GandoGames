@@ -108,7 +108,6 @@ public sealed class AuthTests
 	public async Task RejectsMissingCredentialsBeforeCallingPlayFab()
 	{
 		await ExpectError(() => Service().LoginAsync(new("", "password"), default), ErrorCode.InvalidCredentials);
-		await ExpectError(() => Service().GuestLoginAsync(new(" "), default), ErrorCode.InvalidData);
 		await ExpectError(() => Service().ProviderLoginAsync(new("", ProviderId.Google, false), default), ErrorCode.InvalidProviderCredential);
 		Assert.AreEqual(0, transport.Requests.Count);
 	}
@@ -119,7 +118,7 @@ public sealed class AuthTests
 		transport.Reply = request => request switch
 		{
 			PlayFab.ServerModels.AuthenticateSessionTicketRequest =>
-				"""{"UserInfo":{"PlayFabId":"ABC","TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}""",
+				"""{"UserInfo":{"PlayFabId":"ABC","Username":"alice","TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}""",
 			PlayFab.ServerModels.GetUserDataRequest data when data.Keys.Contains("role") =>
 				"""{"Data":{"role":{"Value":"moderator"},"theme":{"Value":"light"}}}""",
 			_ => throw new InvalidOperationException("Unexpected PlayFab request")
@@ -131,21 +130,21 @@ public sealed class AuthTests
 	}
 
 	[TestMethod]
-	public async Task GuestLoginAssignsInitialDisplayName()
+	public async Task RejectsLegacyGuestTicketBeforeLoadingProfile()
 	{
-		transport.NewAccount = true;
-		AuthResponse response = await Service().GuestLoginAsync(new("guest-id"), default);
-		Assert.IsTrue(response.Player is { Type: PlayerType.Guest, Name: "GUEST064578", Role: PlayerRole.None });
-		Assert.IsTrue(transport.Requests.Last() is PlayFab.AdminModels.UpdateUserTitleDisplayNameRequest
-			{ PlayFabId: "ABC", DisplayName: "GUEST064578" });
+		transport.Reply = _ => """{"UserInfo":{"PlayFabId":"ABC","CustomIdInfo":{"CustomId":"old"},"TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}""";
+		Assert.IsNull(await Service().AuthenticateAsync("ticket", default));
+		Assert.AreEqual(1, transport.Requests.Count);
 	}
 
 	[TestMethod]
-	public async Task GuestLoginKeepsExistingGuest()
+	public async Task AcceptsGoogleTicketWithoutCredentials()
 	{
-		transport.NewAccount = false;
-		await Service().GuestLoginAsync(new("guest-id"), default);
-		Assert.IsTrue(transport.Requests.Count == 1, "Existing guest must not be re-registered");
+		transport.Reply = request => request is PlayFab.ServerModels.AuthenticateSessionTicketRequest
+			? """{"UserInfo":{"PlayFabId":"ABC","OpenIdInfo":[{"ConnectionId":"google"}],"TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}"""
+			: "{}";
+		Player? player = await Service().AuthenticateAsync("ticket", default);
+		Assert.IsTrue(player is { Type: PlayerType.User, Providers: [ProviderId.Google] });
 	}
 
 	[TestMethod]

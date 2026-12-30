@@ -11,89 +11,77 @@
 	<div class="social-page">
 		<div class="social-content">
 
-			@if (isGuest()) {
-				<div class="social-section">
-					<div class="empty-state">
-						<ion-icon name="person-circle" class="empty-state-icon" />
-						<p class="empty-state-text">{{ 'SOCIAL.GUEST_CTA' | translate }}</p>
-					</div>
-				</div>
-			} @else {
+			<div class="social-section">
+				<h2 class="section-title">
+					<ion-icon name="person-add" />
+					{{ 'SOCIAL.FRIEND_REQUESTS' | translate }}
+					@if (incoming().length) {
+						<span class="section-count">{{ incoming().length }}</span>
+					}
+				</h2>
 
-				<div class="social-section">
-					<h2 class="section-title">
-						<ion-icon name="person-add" />
-						{{ 'SOCIAL.FRIEND_REQUESTS' | translate }}
-						@if (incoming().length) {
-							<span class="section-count">{{ incoming().length }}</span>
-						}
-					</h2>
-
-					@if (incoming().length || outgoing().length) {
-						@for (f of incoming(); track f.id) {
+				@if (incoming().length || outgoing().length) {
+					@for (f of incoming(); track f.id) {
+						<div class="friend-row">
+							<gg-player-avatar class="friend-row-avatar" [player]="f" />
+							<span class="friend-row-name">{{ f.name }}</span>
+							<div class="friend-row-actions">
+								<button class="friend-action friend-action-accept" [disabled]="busyId() === f.id" (click)="accept(f.id)" [title]="'SOCIAL.ACCEPT' | translate">
+									<ion-icon name="checkmark" />
+								</button>
+								<button class="friend-action friend-action-danger" [disabled]="busyId() === f.id" (click)="remove(f, 'decline')" [title]="'SOCIAL.DECLINE' | translate">
+									<ion-icon name="close" />
+								</button>
+							</div>
+						</div>
+					}
+					@if (outgoing().length) {
+						<p class="friend-subheading">{{ 'SOCIAL.SENT' | translate }}</p>
+						@for (f of outgoing(); track f.id) {
 							<div class="friend-row">
 								<gg-player-avatar class="friend-row-avatar" [player]="f" />
 								<span class="friend-row-name">{{ f.name }}</span>
+								<span class="friend-row-pending">{{ 'SOCIAL.PENDING' | translate }}</span>
 								<div class="friend-row-actions">
-									<button class="friend-action friend-action-accept" [disabled]="busyId() === f.id" (click)="accept(f.id)" [title]="'SOCIAL.ACCEPT' | translate">
-										<ion-icon name="checkmark" />
-									</button>
-									<button class="friend-action friend-action-danger" [disabled]="busyId() === f.id" (click)="remove(f, 'decline')" [title]="'SOCIAL.DECLINE' | translate">
+									<button class="friend-action friend-action-danger" [disabled]="busyId() === f.id" (click)="remove(f, 'cancel')" [title]="'SOCIAL.CANCEL_REQUEST' | translate">
 										<ion-icon name="close" />
 									</button>
 								</div>
 							</div>
 						}
-						@if (outgoing().length) {
-							<p class="friend-subheading">{{ 'SOCIAL.SENT' | translate }}</p>
-							@for (f of outgoing(); track f.id) {
-								<div class="friend-row">
-									<gg-player-avatar class="friend-row-avatar" [player]="f" />
-									<span class="friend-row-name">{{ f.name }}</span>
-									<span class="friend-row-pending">{{ 'SOCIAL.PENDING' | translate }}</span>
-									<div class="friend-row-actions">
-										<button class="friend-action friend-action-danger" [disabled]="busyId() === f.id" (click)="remove(f, 'cancel')" [title]="'SOCIAL.CANCEL_REQUEST' | translate">
-											<ion-icon name="close" />
-										</button>
-									</div>
-								</div>
-							}
-						}
-					} @else {
-						<div class="empty-state">
-							<ion-icon name="file-tray" class="empty-state-icon" />
-							<p class="empty-state-text">{{ 'SOCIAL.NO_PENDING' | translate }}</p>
-						</div>
 					}
-				</div>
+				} @else {
+					<div class="empty-state">
+						<ion-icon name="file-tray" class="empty-state-icon" />
+						<p class="empty-state-text">{{ 'SOCIAL.NO_PENDING' | translate }}</p>
+					</div>
+				}
+			</div>
 
-				<div class="social-section">
-					<h2 class="section-title">
-						<ion-icon name="people" />
-						{{ 'SOCIAL.FRIENDS' | translate }}
-					</h2>
-					@if (friends().length) {
-						@for (f of friends(); track f.id) {
-							<div class="friend-row">
-								<gg-player-avatar class="friend-row-avatar" [player]="f" />
-								<span class="friend-row-name">{{ f.name }}</span>
-								<div class="friend-row-actions">
-									<button class="friend-action friend-action-danger" [disabled]="busyId() === f.id" (click)="remove(f, 'unfriend')" [title]="'SOCIAL.REMOVE_FRIEND' | translate">
-										<ion-icon name="person-remove" />
-									</button>
-								</div>
+			<div class="social-section">
+				<h2 class="section-title">
+					<ion-icon name="people" />
+					{{ 'SOCIAL.FRIENDS' | translate }}
+				</h2>
+				@if (friends().length) {
+					@for (f of friends(); track f.id) {
+						<div class="friend-row">
+							<gg-player-avatar class="friend-row-avatar" [player]="f" />
+							<span class="friend-row-name">{{ f.name }}</span>
+							<div class="friend-row-actions">
+								<button class="friend-action friend-action-danger" [disabled]="busyId() === f.id" (click)="remove(f, 'unfriend')" [title]="'SOCIAL.REMOVE_FRIEND' | translate">
+									<ion-icon name="person-remove" />
+								</button>
 							</div>
-						}
-					} @else {
-						<div class="empty-state">
-							<ion-icon name="people" class="empty-state-icon" />
-							<p class="empty-state-text">{{ 'SOCIAL.NO_FRIENDS' | translate }}</p>
 						</div>
 					}
-				</div>
-
-			}
-
+				} @else {
+					<div class="empty-state">
+						<ion-icon name="people" class="empty-state-icon" />
+						<p class="empty-state-text">{{ 'SOCIAL.NO_FRIENDS' | translate }}</p>
+					</div>
+				}
+			</div>
 		</div>
 	</div>
 </gg-refreshable-content>

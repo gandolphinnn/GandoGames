@@ -26,11 +26,6 @@ public sealed class AuthService(PlayFabDbContext db)
 		return db.RegisterAsync(request, ct);
 	}
 
-	public Task<AuthResponse> GuestLoginAsync(GuestLoginRequest request, CancellationToken ct)
-	{
-		return db.GuestLoginAsync(request, ct);
-	}
-
 	public Task<AuthResponse> ProviderLoginAsync(ProviderLoginRequest request, CancellationToken ct)
 	{
 		return db.ProviderLoginAsync(request, ct);

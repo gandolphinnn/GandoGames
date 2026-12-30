@@ -64,21 +64,12 @@ gg-player-avatar.profile-avatar {
 	font-size: 1.75rem;
 }
 
-.guest-badge, .method-status {
+.method-status {
 	justify-self: start;
 	width: fit-content;
 	padding: $s1 $s2;
 	border-radius: $radius-full;
 	font-size: $text-sm;
-}
-
-.guest-badge {
-	background: $color-warning-bg;
-	color: $color-warning;
-	border: 1px solid $color-warning-border;
-}
-
-.method-status {
 	background: $accent-tint;
 	color: $text;
 }

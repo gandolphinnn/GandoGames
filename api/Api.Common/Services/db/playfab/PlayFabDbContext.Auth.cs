@@ -51,20 +51,6 @@ public sealed partial class PlayFabDbContext
 		return new(player, result.SessionTicket);
 	}
 
-	public async Task<AuthResponse> GuestLoginAsync(GuestLoginRequest request, CancellationToken ct)
-	{
-		if (string.IsNullOrWhiteSpace(request.CustomId)) throw new ApiException(ErrorCode.InvalidData);
-
-		PlayFabResult<LoginResult> pfResult = await Client.LoginWithCustomIDAsync(new()
-		{
-			CustomId = request.CustomId,
-			CreateAccount = true,
-			InfoRequestParameters = InfoRequestParameters,
-		}).WaitAsync(ct);
-		LoginResult result = ErrorCatcher(pfResult, ErrorCode.LoginFailed);
-		return await CompleteLoginAsync(result, PlayerType.Guest, ct);
-	}
-
 	public async Task<AuthResponse> ProviderLoginAsync(ProviderLoginRequest request, CancellationToken ct)
 	{
 		if (request.Provider != ProviderId.Google || string.IsNullOrWhiteSpace(request.IdToken))
@@ -78,7 +64,24 @@ public sealed partial class PlayFabDbContext
 			InfoRequestParameters = InfoRequestParameters,
 		}).WaitAsync(ct);
 		LoginResult result = ErrorCatcher(pfResult, request.Register ? ErrorCode.InvalidProviderCredential : ErrorCode.LoginFailed);
-		return await CompleteLoginAsync(result, PlayerType.User, ct);
+
+		if (!result.NewlyCreated)
+			return ToAuthResponse(result);
+
+		string id = result.PlayFabId;
+		int hash = 0;
+		foreach (char c in id) hash = (hash * 31 + c) % 1_000_000;
+		string name = $"USER{hash:D6}";
+		try
+		{
+			await SetDisplayNameAsync(id, name, ct);
+		}
+		catch (Exception ex) when (!ct.IsCancellationRequested)
+		{
+			log.LogWarning(ex, "Unable to persist initial display name");
+		}
+
+		return ToAuthResponse(result, name);
 	}
 
 	public async Task SetDisplayNameAsync(string id, string name, CancellationToken ct)
@@ -111,6 +114,10 @@ public sealed partial class PlayFabDbContext
 			return null;
 
 		ServerModels.UserAccountInfo user = result.UserInfo;
+		if (string.IsNullOrWhiteSpace(user.Username) && string.IsNullOrWhiteSpace(user.PrivateInfo?.Email)
+			&& user.OpenIdInfo?.Any(provider => provider.ConnectionId == "google") != true)
+			return null;
+
 		Dictionary<string, ServerModels.UserDataRecord> data = await ProfileAsync(id, ct);
 		Session.ClientSessionTicket = ticket;
 		return ToPlayer(id, entityId, user.TitleInfo.DisplayName,
@@ -128,35 +135,6 @@ public sealed partial class PlayFabDbContext
 		return result.Data ?? [];
 	}
 
-	internal static PlayerRole ParseRole(string? value) => value switch
-	{
-		"admin" => PlayerRole.Admin,
-		"moderator" => PlayerRole.Moderator,
-		_ => PlayerRole.None
-	};
-
-	private async Task<AuthResponse> CompleteLoginAsync(LoginResult result, PlayerType type, CancellationToken ct)
-	{
-		string? name = result.NewlyCreated ? await AssignNameAsync(result.PlayFabId, type, ct) : null;
-		return ToAuthResponse(result, name);
-	}
-
-	private async Task<string> AssignNameAsync(string id, PlayerType type, CancellationToken ct)
-	{
-		int hash = 0;
-		foreach (char c in id) hash = (hash * 31 + c) % 1_000_000;
-		string name = $"{type.ToString().ToUpperInvariant()}{hash:D6}";
-		try
-		{
-			await SetDisplayNameAsync(id, name, ct);
-		}
-		catch (Exception ex) when (!ct.IsCancellationRequested)
-		{
-			log.LogWarning(ex, "Unable to persist initial display name");
-		}
-		return name;
-	}
-
 	private static AuthResponse ToAuthResponse(LoginResult result, string? name = null)
 	{
 		GetPlayerCombinedInfoResultPayload payload = result.InfoResultPayload;
@@ -170,12 +148,9 @@ public sealed partial class PlayFabDbContext
 	private static Player ToPlayer(string id, string entityId, string? name, string? username,
 		string? email, IEnumerable<string?>? connections, Func<string, string?> data)
 	{
-		bool registered = !string.IsNullOrEmpty(email) || !string.IsNullOrEmpty(username)
-			|| connections?.Any(connection => connection != null) == true;
-
-		T Preference<T>(string key) where T : struct, Enum =>
+		T GetData<T>(string key, string fallback = "") where T : struct, Enum =>
 			Enum.GetValues<T>().FirstOrDefault(value =>
-				value.ToString().Equals(data(key), StringComparison.OrdinalIgnoreCase));
+				value.ToString().Equals(data(key) ?? fallback, StringComparison.OrdinalIgnoreCase));
 
 		return new()
 		{
@@ -185,11 +160,11 @@ public sealed partial class PlayFabDbContext
 			Username = username,
 			Email = email,
 			Providers = connections?.Contains("google") == true ? [ProviderId.Google] : [],
-			Type = registered ? PlayerType.User : PlayerType.Guest,
-			Role = ParseRole(data("role")),
-			Theme = Preference<Theme>("theme"),
-			Icon = Preference<IconType>("icon"),
-			Language = Preference<LangCode>("language")
+			Type = PlayerType.User,
+			Role = GetData<PlayerRole>("role", "none"),
+			Theme = GetData<Theme>("theme"),
+			Icon = GetData<IconType>("icon"),
+			Language = GetData<LangCode>("language")
 		};
 	}
 }

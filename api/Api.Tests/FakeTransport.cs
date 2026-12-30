@@ -24,8 +24,7 @@ internal sealed class FakeTransport : ITransportPlugin
 		}
 		string data = Reply?.Invoke(request) ?? request switch
 		{
-			PlayFab.ServerModels.GetTitleDataRequest => """{"Data":{"guest_player_ids":"[\"old\"]"}}""",
-			PlayFab.AdminModels.UpdateUserTitleDisplayNameRequest or PlayFab.ServerModels.SetTitleDataRequest => "{}",
+			PlayFab.AdminModels.UpdateUserTitleDisplayNameRequest => "{}",
 			_ => $$$"""
 				{"PlayFabId":"ABC","SessionTicket":"ticket","EntityToken":{"Entity":{"Id":"entity"}},
 				"NewlyCreated":{{{NewAccount.ToString().ToLowerInvariant()}}},"InfoResultPayload":{{{Profile}}} }

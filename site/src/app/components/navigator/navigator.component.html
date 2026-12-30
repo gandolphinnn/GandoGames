@@ -18,9 +18,6 @@
 					routerLinkActive="selected">
 					<gg-player-avatar slot="start" [player]="p" />
 					<ion-label>{{ p.name }}</ion-label>
-					@if (p.type === 'guest') {
-						<span slot="end" class="menu-user-badge">{{ 'COMMON.GUEST' | translate }}</span>
-					}
 					<!-- <ion-icon name="chevron-forward" slot="end" class="menu-user-chevron" /> -->
 				</ion-item>
 				@if (isAdmin()) {

@@ -86,7 +86,7 @@ public sealed class EndpointTests : IGameEvents
 			case GetUserAccountInfoRequest user:
 				return JsonSerializer.Serialize(new { UserInfo = new { user.PlayFabId, Username = "user" } });
 			case AuthenticateSessionTicketRequest:
-				return """{"UserInfo":{"PlayFabId":"ABC","TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}""";
+				return """{"UserInfo":{"PlayFabId":"ABC","Username":"alice","TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}""";
 			case GetFriendsListRequest list:
 				return JsonSerializer.Serialize(new
 				{

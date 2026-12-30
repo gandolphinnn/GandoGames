@@ -45,10 +45,6 @@
 
 			<gg-providers method="login" [loading]="loading()" [locale]="user.language()"
 				(credential)="authenticateProvider($event)" />
-			<ion-button fill="outline" expand="block" type="button" [disabled]="loading()" (click)="continueAsGuest()" aria-describedby="guest-notice">
-				{{ 'AUTH.CONTINUE_AS_GUEST' | translate }}
-			</ion-button>
-			<p id="guest-notice" class="auth-footer">{{ 'AUTH.GUEST_NOTICE' | translate }}</p>
 			<p class="auth-footer">{{ 'AUTH.NO_ACCOUNT' | translate }} <a class="auth-link" routerLink="/signup" queryParamsHandling="preserve">{{ 'AUTH.SIGN_UP' | translate }}</a></p>
 		</div>
 	</div>

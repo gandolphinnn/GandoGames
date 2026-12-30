@@ -26,7 +26,6 @@ public sealed class FriendsService(PlayFabDbContext db, IGameEvents events, Reso
 
 	private async Task<Empty> ChangeAsync(Player player, string friendId, string? tag, CancellationToken ct)
 	{
-		if (player.Type == PlayerType.Guest) throw new ApiException(ErrorCode.Forbidden);
 		if (string.IsNullOrWhiteSpace(friendId) || player.Id.Equals(friendId, StringComparison.OrdinalIgnoreCase))
 			throw new ApiException(ErrorCode.PlayerNotFound);
 		if (tag == Outgoing)

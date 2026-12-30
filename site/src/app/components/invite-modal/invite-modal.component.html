@@ -12,8 +12,6 @@
 	<div class="modal-body">
 		@if (!isHost()) {
 			<p class="empty-msg">{{ 'INVITE_MODAL.HOST_ONLY' | translate }}</p>
-		} @else if (isGuest()) {
-			<p class="empty-msg">{{ 'INVITE_MODAL.GUEST_CTA' | translate }}</p>
 		} @else {
 			<div class="invite-section">
 				<input

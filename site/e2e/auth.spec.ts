@@ -1,15 +1,14 @@
 import { test, expect, Page } from '@playwright/test';
-import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '../../shared/dto/profile';
+import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '../lib/generated';
 
 const MOCK_AUTH = {
 	sessionTicket: 'e2e-session-ticket',
-	player: { id: 'e2e-player', name: 'E2EGuest', icon: 'profile', theme: 'dark', language: 'en' },
+	player: { id: 'e2e-player', name: 'Alice', type: 'user', icon: 'profile', theme: 'dark', language: 'en' },
 };
 
 async function mockApiDefaults(page: Page): Promise<void> {
 	// GET auth/check returns just the player (the ticket travels in the Authorization header).
 	await page.route('**/api/auth/check', route => route.fulfill({ json: MOCK_AUTH.player }));
-	await page.route('**/api/auth/guestLogin', route => route.fulfill({ json: MOCK_AUTH }));
 	await page.route('**/api/auth/login', route => route.fulfill({ json: MOCK_AUTH }));
 	// GET rooms (the list endpoint).
 	await page.route('**/api/rooms', route => route.fulfill({ json: [] }));
@@ -33,7 +32,7 @@ test.describe('Login page', () => {
 		await expect(page.locator('ion-input[formcontrolname="term"]')).toBeVisible();
 		await expect(page.locator('ion-input[formcontrolname="password"]')).toBeVisible();
 		await expect(page.getByRole('button', { name: /log in/i })).toBeVisible();
-		await expect(page.getByRole('button', { name: /continue as guest/i })).toBeVisible();
+		await expect(page.getByRole('button', { name: /continue as guest/i })).toHaveCount(0);
 	});
 
 	test('shows signup link', async ({ page }) => {
@@ -71,12 +70,6 @@ test.describe('Login page', () => {
 		await input.click();
 		await input.press('Tab');
 		await expect(page.locator('.field-error').first()).toHaveText('Enter your username or email');
-	});
-
-	test('guest login succeeds and redirects to /games', async ({ page }) => {
-		await page.goto('/login');
-		await page.getByRole('button', { name: /continue as guest/i }).click();
-		await expect(page).toHaveURL(/\/games/, { timeout: 10_000 });
 	});
 
 	for (const [kind, term] of [['username', 'alice'], ['email', 'alice@example.com']]) {

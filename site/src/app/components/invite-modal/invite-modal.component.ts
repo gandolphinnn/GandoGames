@@ -3,7 +3,7 @@ import { IonButton, IonIcon } from '@ionic/angular';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Friend, GameId, RoomData } from '@gandogames/shared/dto';
 import { PlayerAvatarComponent } from '@gandogames/components';
-import { FriendService, RoomService, UserService, ToastService } from '@gandogames/services';
+import { FriendService, RoomService, ToastService } from '@gandogames/services';
 import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 
 @Component({
@@ -15,7 +15,6 @@ import { GAME_REGISTRY } from '@gandogames/lib/game-registry';
 export class InviteModalComponent {
 	private readonly friendService = inject(FriendService);
 	private readonly roomService = inject(RoomService);
-	private readonly user = inject(UserService);
 	private readonly toast = inject(ToastService);
 	private readonly translate = inject(TranslateService);
 	
@@ -36,7 +35,6 @@ export class InviteModalComponent {
 	/** Friends invited during this session, to show a confirmed state. */
 	public readonly invited = signal<string[]>([]);
 
-	public readonly isGuest = this.user.isGuest;
 	public readonly isFull = computed(() => this.playerCount() >= this.maxPlayers());
 	public readonly gameInfo = computed(() => {
 		const g = this.room().gameId;

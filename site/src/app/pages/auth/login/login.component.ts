@@ -49,10 +49,6 @@ export class LoginComponent {
 		await this.run(() => this.user.login(term.trim(), password));
 	}
 
-	public async continueAsGuest(): Promise<void> {
-		await this.run(() => this.user.loginAsGuest());
-	}
-
 	private async run(fn: () => Promise<void>): Promise<void> {
 		if (this.loading()) return;
 		this.loading.set(true);

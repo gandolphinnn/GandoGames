@@ -27,10 +27,9 @@ export class FriendService {
 	private loadedForUserId: string | null = null;
 
 	constructor() {
-		// Friends are a registered-user feature: load on login, clear on logout / for guests.
 		effect(() => {
 			const id = this.user.id();
-			if (this.user.isGuest() || !id) return this.clear();
+			if (!id) return this.clear();
 			if (id === this.loadedForUserId) return;
 			this.loadedForUserId = id;
 			void this.loadFriends();
@@ -58,7 +57,6 @@ export class FriendService {
 	}
 
 	public async loadFriends(): Promise<void> {
-		if (this.user.isGuest()) return;
 		const result = await this.backend.call(API.friends.list);
 		this.friends.set(result.friends);
 		this.incoming.set(result.incoming);

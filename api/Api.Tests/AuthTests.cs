@@ -110,20 +110,8 @@ public sealed class AuthTests
 	{
 		await ExpectError(() => Service().LoginAsync(new("", "password"), default), ErrorCode.InvalidCredentials);
 		await ExpectError(() => Service().GuestLoginAsync(new(" "), default), ErrorCode.InvalidData);
-		await ExpectError(() => Service().ProviderLoginAsync(new("", ProviderId.Google), default), ErrorCode.InvalidProviderCredential);
+		await ExpectError(() => Service().ProviderLoginAsync(new("", ProviderId.Google, false), default), ErrorCode.InvalidProviderCredential);
 		Assert.AreEqual(0, transport.Requests.Count);
-	}
-
-	[TestMethod]
-	public async Task GuestLoginRegistersNewGuest()
-	{
-		transport.NewAccount = true;
-		AuthResponse guest = await Service().GuestLoginAsync(new("guest-id"), default);
-		Assert.IsTrue(guest.Player is { Name: "GUEST064578", Type: PlayerType.Guest }, "Generated guest profile");
-		Assert.IsTrue(transport.Requests is [LoginWithCustomIDRequest { CreateAccount: true },
-			PlayFab.AdminModels.UpdateUserTitleDisplayNameRequest { DisplayName: "GUEST064578" },
-			PlayFab.ServerModels.GetTitleDataRequest,
-			PlayFab.ServerModels.SetTitleDataRequest { Key: "guest_player_ids", Value: "[\"old\",\"ABC\"]" }], "Guest registry");
 	}
 
 	[TestMethod]
@@ -138,7 +126,7 @@ public sealed class AuthTests
 	public async Task GoogleLoginDoesNotCreateAccount()
 	{
 		transport.Profile = """{"AccountInfo":{"OpenIdInfo":[{"ConnectionId":"google"}]}}""";
-		AuthResponse google = await Service().ProviderLoginAsync(new("token", ProviderId.Google), default);
+		AuthResponse google = await Service().ProviderLoginAsync(new("token", ProviderId.Google, false), default);
 		Assert.IsTrue(google.Player is { Type: PlayerType.User, Providers: [ProviderId.Google] }
 			&& transport.Requests.Last() is LoginWithOpenIdConnectRequest { CreateAccount: false, ConnectionId: "google" }, "Google login");
 	}
@@ -156,7 +144,7 @@ public sealed class AuthTests
 	public async Task GoogleLoginRejectsUnknownAccount()
 	{
 		transport.Error = PlayFabErrorCode.AccountNotFound;
-		await ExpectError(() => Service().ProviderLoginAsync(new("token", ProviderId.Google), default),
+		await ExpectError(() => Service().ProviderLoginAsync(new("token", ProviderId.Google, false), default),
 			ErrorCode.LoginFailed);
 	}
 }

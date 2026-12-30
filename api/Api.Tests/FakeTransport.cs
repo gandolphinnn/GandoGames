@@ -9,12 +9,14 @@ internal sealed class FakeTransport : ITransportPlugin
 	public List<object> Requests { get; } = [];
 	public string Profile { get; set; } = "{}";
 	public bool NewAccount { get; set; }
+	public Func<object, PlayFabError?>? Failure { get; set; }
 	public PlayFabErrorCode? Error { get; set; }
 
 	public Task<object> DoPost(string fullPath, object request, Dictionary<string, string> headers)
 	{
 		Requests.Add(request);
 		Headers.Add(new(headers));
+		if (Failure?.Invoke(request) is PlayFabError failure) return Task.FromResult<object>(failure);
 		if (Error is PlayFabErrorCode error)
 		{
 			Error = null;

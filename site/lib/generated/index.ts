@@ -327,7 +327,7 @@ export type ProviderId = "google";
 export interface ProviderLoginRequest {
 	idToken: string;
 	provider: ProviderId;
-	register?: boolean;
+	register: boolean;
 }
 export type Rank = "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A";
 

@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Api.Common;
 
-public sealed class GameService(DbContext db, PlayerObjects objects, IGameEvents events, ResourceLock locks)
+public sealed class GameService(PlayFabDbContext db, IGameEvents events, ResourceLock locks)
 {
 	private static string Key(Player player, GameRequest request)
 	{
@@ -58,10 +58,10 @@ public sealed class GameService(DbContext db, PlayerObjects objects, IGameEvents
 
 	private async Task<MastermindGameState> SingleAsync(Player player, GameActionRequest? action, bool reset, CancellationToken ct)
 	{
-		string? saved = reset ? null : await objects.ReadAsync(player.EntityId, ct);
+		string? saved = reset ? null : await db.ReadObjectAsync(player.EntityId, ct);
 		MastermindGame game = MastermindGame.Load(saved, player);
 		if (action != null) game.Apply(action);
-		if (saved == null || action != null || game.Restarted) await objects.SaveAsync(player.EntityId, game.Serialize(), ct);
+		if (saved == null || action != null || game.Restarted) await db.SaveObjectAsync(player.EntityId, game.Serialize(), ct);
 		MastermindGameState state = game.View();
 		if (reset || action != null) await events.StateAsync(player.Id, null, state, ct);
 		return state;

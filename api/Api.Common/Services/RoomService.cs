@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 namespace Api.Common;
 
-public sealed class RoomService(DbContext db, GameService games, IGameEvents events, ResourceLock locks)
+public sealed class RoomService(PlayFabDbContext db, GameService games, IGameEvents events, ResourceLock locks)
 {
 	private static string GenerateRoomId() =>
 		RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", Limits.ROOM_ID_LENGTH);

@@ -2,7 +2,7 @@ using PlayFab.ServerModels;
 
 namespace Api.Common;
 
-public sealed class FriendsService(DbContext db, IGameEvents events, ResourceLock locks)
+public sealed class FriendsService(PlayFabDbContext db, IGameEvents events, ResourceLock locks)
 {
 	private const string Accepted = "accepted", Incoming = "incoming", Outgoing = "outgoing";
 

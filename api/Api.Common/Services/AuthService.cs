@@ -3,7 +3,7 @@ using PlayFab.ClientModels;
 
 namespace Api.Common;
 
-public sealed class AuthService(DbContext db, ILogger<AuthService> log)
+public sealed class AuthService(PlayFabDbContext db, ILogger<AuthService> log)
 {
 	public async Task<Player?> AuthenticateAsync(string ticket, CancellationToken ct)
 	{
@@ -52,14 +52,6 @@ public sealed class AuthService(DbContext db, ILogger<AuthService> log)
 		if (!result.NewlyCreated) return Response(result);
 
 		string name = await AssignNameAsync(result.PlayFabId, PlayerType.Guest, ct);
-		try
-		{
-			await db.TrackGuestAsync(result.PlayFabId, ct);
-		}
-		catch (Exception ex) when (!ct.IsCancellationRequested)
-		{
-			log.LogWarning(ex, "Unable to update guest registry");
-		}
 		return Response(result, name);
 	}
 
@@ -67,7 +59,7 @@ public sealed class AuthService(DbContext db, ILogger<AuthService> log)
 	{
 		if (request.Provider != ProviderId.Google || string.IsNullOrWhiteSpace(request.IdToken))
 			throw new ApiException(ErrorCode.InvalidProviderCredential);
-		LoginResult result = await db.ProviderLoginAsync(request.IdToken, request.Register == true, ct);
+		LoginResult result = await db.ProviderLoginAsync(request.IdToken, request.Register, ct);
 		string? name = result.NewlyCreated ? await AssignNameAsync(result.PlayFabId, PlayerType.User, ct) : null;
 		return Response(result, name);
 	}
@@ -95,7 +87,7 @@ public sealed class AuthService(DbContext db, ILogger<AuthService> log)
 		Player player = Profile(result.PlayFabId, result.EntityToken.Entity.Id, name ?? payload?.PlayerProfile?.DisplayName,
 			info?.Username, info?.PrivateInfo?.Email, info?.OpenIdInfo?.Select(p => p.ConnectionId),
 			key => payload?.UserData?.GetValueOrDefault(key)?.Value,
-			DbContext.ParseRole(payload?.UserReadOnlyData?.GetValueOrDefault("role")?.Value));
+			PlayFabDbContext.ParseRole(payload?.UserReadOnlyData?.GetValueOrDefault("role")?.Value));
 		return new(player, result.SessionTicket);
 	}
 

@@ -29,7 +29,7 @@ public sealed class EndpointTests : IGameEvents
 			? "UseDevelopmentStorage=true" : null
 	}).Build();
 	private string? single;
-	private DbContext db = null!;
+	private PlayFabDbContext db = null!;
 	private GameService games = null!;
 	private RoomService rooms = null!;
 	private FriendsService friends = null!;
@@ -42,7 +42,7 @@ public sealed class EndpointTests : IGameEvents
 		transport.Reply = Reply;
 		db = new(config);
 		ResourceLock locks = new(config, NullLogger<ResourceLock>.Instance);
-		games = new(db, new(config), this, locks);
+		games = new(db, this, locks);
 		rooms = new(db, games, this, locks);
 		friends = new(db, this, locks);
 	}
@@ -106,6 +106,75 @@ public sealed class EndpointTests : IGameEvents
 	{
 		ApiException error = await Assert.ThrowsExceptionAsync<ApiException>(action);
 		Assert.AreEqual(code, error.Code);
+	}
+
+	[TestMethod]
+	public async Task InvalidUsernameAlwaysOverridesTheFallback()
+	{
+		transport.Failure = _ => new() { Error = PlayFabErrorCode.InvalidUsername, HttpCode = 400 };
+		await Expect(ErrorCode.InvalidName, () => db.LoginAsync(new("user", "bad"), default));
+		await Expect(ErrorCode.InvalidName, () => db.AccountAsync(host.Id, default));
+		await Expect(ErrorCode.InvalidName, () => db.ProfileAsync(host.Id, default));
+	}
+
+	[TestMethod]
+	public async Task InvalidParamsDependsOnOperation()
+	{
+		transport.Failure = _ => new() { Error = PlayFabErrorCode.InvalidParams, HttpCode = 400 };
+		Assert.IsNull(await db.AuthenticateAsync("bad", default));
+		await Expect(ErrorCode.PlayerNotFound, () => db.AccountAsync(host.Id, default));
+		await Expect(ErrorCode.InvalidName, () => db.SetDisplayNameAsync(host.Id, "name", default));
+		await Expect(ErrorCode.InvalidCredentials, () => db.LoginAsync(new("user", "bad"), default));
+		await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => db.ProfileAsync(host.Id, default));
+	}
+
+	[DataTestMethod]
+	[DataRow(429, PlayFabErrorCode.InvalidUsernameOrPassword)]
+	[DataRow(503, PlayFabErrorCode.InvalidUsernameOrPassword)]
+	[DataRow(400, PlayFabErrorCode.InvalidTitleId)]
+	public async Task ServiceErrorsTakePriorityOverLoginFallback(int status, PlayFabErrorCode error)
+	{
+		transport.Failure = _ => new() { HttpCode = status, Error = error };
+		await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => db.LoginAsync(new("test", "secret"), default));
+	}
+
+	[TestMethod]
+	public async Task LinkingUsesSpecificErrorBeforeProviderFallback()
+	{
+		await db.AuthenticateAsync("ticket", default);
+		GoogleProvider provider = new("token");
+		transport.Error = PlayFabErrorCode.AccountAlreadyLinked;
+		await Expect(ErrorCode.LoginMethodAlreadyLinked, () => db.LinkAsync(provider, default));
+		transport.Error = PlayFabErrorCode.InvalidParams;
+		await Expect(ErrorCode.InvalidProviderCredential, () => db.LinkAsync(provider, default));
+	}
+
+	[TestMethod]
+	public async Task OnlyIdempotentFriendErrorsAreIgnored()
+	{
+		transport.Error = PlayFabErrorCode.UsersAlreadyFriends;
+		await db.SetFriendAsync(host.Id, guest.Id, "accepted", default);
+		Assert.IsInstanceOfType<SetFriendTagsRequest>(transport.Requests.Last());
+		transport.Error = PlayFabErrorCode.UserNotFriend;
+		await db.SetFriendAsync(host.Id, guest.Id, null, default);
+		transport.Error = PlayFabErrorCode.UsersAlreadyFriends;
+		await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => db.SetFriendAsync(host.Id, guest.Id, null, default));
+	}
+
+	[DataTestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ExpiredTokenIsRefreshedAtMostOnce(bool rejectRetry)
+	{
+		int reads = 0;
+		transport.Failure = request => request is PlayFab.DataModels.GetObjectsRequest && (++reads == 1 || rejectRetry)
+			? new() { Error = PlayFabErrorCode.EntityTokenExpired, HttpCode = 401 } : null;
+		if (rejectRetry)
+			await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => db.ReadObjectAsync(host.EntityId, default));
+		else
+			Assert.IsNull(await db.ReadObjectAsync(host.EntityId, default));
+		Assert.AreEqual(2, reads);
+		Assert.AreEqual(2, transport.Requests.OfType<PlayFab.AuthenticationModels.GetEntityTokenRequest>().Count());
 	}
 
 	[TestMethod]

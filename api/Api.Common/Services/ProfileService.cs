@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Api.Common;
 
-public sealed class ProfileService(DbContext db)
+public sealed class ProfileService(PlayFabDbContext db)
 {
 	public async Task<PlayerData> UpdateAsync(Player player, ProfileUpdateRequest body, CancellationToken ct)
 	{

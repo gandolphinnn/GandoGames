@@ -98,8 +98,7 @@
 			"LUCK": "Clover",
 			"COOKIE": "Cookie",
 			"PAW": "Paw",
-			"PIZZA": "Pizza",
-			"BOT": "Bot"
+			"PIZZA": "Pizza"
 		}
 	},
 	"SOCIAL": {
@@ -287,7 +286,6 @@
 		"SEND": "Send"
 	},
 	"INVITE_MODAL": {
-		"ADD_BOT": "Add bot",
 		"TITLE": "Invite to Room",
 		"HOST_ONLY": "Only the host can invite players to this room.",
 		"SEARCH_PLACEHOLDER": "Search friends…",

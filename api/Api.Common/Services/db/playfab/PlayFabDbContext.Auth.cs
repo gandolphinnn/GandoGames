@@ -160,7 +160,6 @@ public sealed partial class PlayFabDbContext
 			Username = username,
 			Email = email,
 			Providers = connections?.Contains("google") == true ? [ProviderId.Google] : [],
-			Type = PlayerType.User,
 			Role = GetData<PlayerRole>("role", "none"),
 			Theme = GetData<Theme>("theme"),
 			Icon = GetData<IconType>("icon"),

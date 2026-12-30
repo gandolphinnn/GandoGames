@@ -52,7 +52,7 @@ Un amministratore può accedere anche alle funzioni riservate ai moderatori.
 ## Sviluppo
 
 Definire i contratti pubblici in `Api.Common/Models` e registrare metodo, percorso, nome e tipi in
-`Api.Http/Endpoint.cs`. Tutti i 31 contratti HTTP hanno una funzione corrispondente.
+`Api.Http/Endpoint.cs`. Tutti i 30 contratti HTTP hanno una funzione corrispondente.
 Profilo, amicizie, stanze, chat, giochi, moderazione e negoziazione SignalR richiedono un ticket.
 Per leggere lo stato di gioco usare QUERY /api/game/state con un body JSON contenente gameId e,
 per Poker e Pankov, roomId. Mastermind usa gli oggetti PlayFab del singolo giocatore.

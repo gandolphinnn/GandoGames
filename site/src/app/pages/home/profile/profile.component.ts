@@ -56,7 +56,7 @@ export class ProfileComponent implements ViewDidLeave, OnDestroy {
 	private readonly credentialsForm = viewChild(CredentialsFormComponent);
 	public readonly theme = this.user.theme;
 
-	public readonly icons: PlayerIcon[] = PLAYER_ICONS.filter(i => !i.reserved);
+	public readonly icons: readonly PlayerIcon[] = PLAYER_ICONS;
 
 	/** Leaving the page drops any unsaved preview, restoring the saved settings. */
 	public ionViewDidLeave(): void {

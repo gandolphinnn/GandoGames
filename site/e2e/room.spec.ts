@@ -5,7 +5,7 @@ const MOCK_AUTH: AuthResponse = {
 	sessionTicket: 'e2e-session-ticket',
 	player: {
 		id: 'e2e-player', entityId: 'e2e-entity', name: 'E2EPlayer',
-		icon: 'profile', theme: 'dark', language: 'en', type: 'user', role: '',
+		icon: 'profile', theme: 'dark', language: 'en', role: '',
 	},
 };
 

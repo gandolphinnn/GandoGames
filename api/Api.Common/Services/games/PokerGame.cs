@@ -10,7 +10,7 @@ internal static class PokerGame
 	{
 		PokerPlayer[] seats = Array.ConvertAll<GamePlayer, PokerPlayer>(players, p => new()
 		{
-			Id = p.Id, EntityId = p.EntityId, Type = p.Type, Name = p.Name, Theme = p.Theme,
+			Id = p.Id, EntityId = p.EntityId, Name = p.Name, Theme = p.Theme,
 			Icon = p.Icon, Language = p.Language, Chips = DEFAULT_BIG_BLIND * STARTING_BLINDS
 		});
 		return Deal(new(GamePhase.Playing, seats, 0, DateTimeOffset.UtcNow, null, PreFlop, [], [], 0, 0, 0, DEFAULT_BIG_BLIND));
@@ -22,7 +22,7 @@ internal static class PokerGame
 		bool reveal = state.GamePhase == Showdown && state.Players.Count(p => !p.Folded) > 1;
 		PokerPlayer[] players = Array.ConvertAll<PokerPlayer, PokerPlayer>(state.Players, p => new()
 		{
-			Id = p.Id, EntityId = p.EntityId, Type = p.Type, Name = p.Name, Theme = p.Theme,
+			Id = p.Id, EntityId = p.EntityId, Name = p.Name, Theme = p.Theme,
 			Icon = p.Icon, Language = p.Language, Chips = p.Chips, Folded = p.Folded, HasActed = p.HasActed,
 			IsAllIn = p.IsAllIn, StreetBet = p.StreetBet, Cards = p.Id == id || reveal && !p.Folded ? p.Cards : [],
 			Combo = !p.Folded && (reveal || betting && p.Id == id)

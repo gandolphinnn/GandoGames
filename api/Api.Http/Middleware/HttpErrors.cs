@@ -7,7 +7,6 @@ internal static class HttpErrors
 {
 	public static HttpStatusCode Status(this ErrorCode code) => code switch
 	{
-		ErrorCode.BotsNotSupported or
 		ErrorCode.CannotKickSelf or
 		ErrorCode.InvalidData or
 		ErrorCode.InvalidEmail or

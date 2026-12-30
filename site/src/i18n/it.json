@@ -98,8 +98,7 @@
 			"LUCK": "Quadrifoglio",
 			"COOKIE": "Biscotto",
 			"PAW": "Zampa",
-			"PIZZA": "Pizza",
-			"BOT": "Bot"
+			"PIZZA": "Pizza"
 		}
 	},
 	"SOCIAL": {
@@ -287,7 +286,6 @@
 		"SEND": "Invia"
 	},
 	"INVITE_MODAL": {
-		"ADD_BOT": "Aggiungi bot",
 		"TITLE": "Invita nella stanza",
 		"HOST_ONLY": "Solo l'host può invitare giocatori in questa stanza.",
 		"SEARCH_PLACEHOLDER": "Cerca amici…",

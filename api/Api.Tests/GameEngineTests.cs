@@ -9,7 +9,7 @@ public sealed class GameEngineTests
 {
 	internal static Player User(string id) => new()
 	{
-		Id = id, EntityId = $"entity-{id}", Name = id, Type = PlayerType.User, Email = "private@example.org"
+		Id = id, EntityId = $"entity-{id}", Name = id, Email = "private@example.org"
 	};
 
 	[TestMethod]

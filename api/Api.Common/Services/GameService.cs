@@ -30,7 +30,7 @@ public sealed class GameService(PlayFabDbContext db, IGameEvents events, Resourc
 	};
 
 	private Task NotifyAsync(RoomData room, IGameState state, CancellationToken ct) =>
-		Task.WhenAll(room.Players.Where(p => p.Type != PlayerType.Bot)
+		Task.WhenAll(room.Players
 			.Select(p => events.StateAsync(p.Id, room.Id, View(state, p.Id), ct)));
 
 	private async Task<RoomData> SaveAsync(RoomData room, IGameState state, CancellationToken ct)

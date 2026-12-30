@@ -1,4 +1,4 @@
-using static Api.Common.Pankov;
+/* using static Api.Common.Pankov;
 
 namespace Api.Common;
 
@@ -47,3 +47,4 @@ internal sealed class PankovBot
 		return choices[^1];
 	}
 }
+ */

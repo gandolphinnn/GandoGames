@@ -15,7 +15,7 @@ Hobby multiplayer web app for playing games with friends. [Play GandoGames](http
 | ID | Game | Mode | Players |
 |---|---|---|---|
 | `mastermind` | Mastermind | Single-player | 1 |
-| `pankov` | Pankov | Room, with bot support | 2–6 |
+| `pankov` | Pankov | Room | 2–6 |
 | `poker` | Texas Hold'em | Room | 2–8 |
 
 The shared configuration lives in [GameOptions](api/Api.Common/Models/Game.cs). Both room and single-player pages use `GameShellComponent` to mount the component from the [frontend registry](site/lib/game-registry.ts). The backend constructs the corresponding game through `GameService`.

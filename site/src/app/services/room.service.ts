@@ -99,7 +99,4 @@ export class RoomService {
 		return this.backend.call(API.rooms.invite, { params: { roomId }, body: request });
 	}
 
-	public addBot(roomId: string): Promise<void> {
-		return this.backend.call(API.rooms.addBot, { params: { roomId } });
-	}
 }

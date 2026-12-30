@@ -10,11 +10,11 @@ internal static class PankovGame
 	{
 		PankovPlayer[] seats = Array.ConvertAll<GamePlayer, PankovPlayer>(players, p => new()
 		{
-			Id = p.Id, EntityId = p.EntityId, Name = p.Name, Type = p.Type,
+			Id = p.Id, EntityId = p.EntityId, Name = p.Name,
 			Icon = p.Icon, Theme = p.Theme, Language = p.Language
 		});
-		return Bots(new(GamePhase.Playing, seats, Random.Shared.Next(seats.Length), DateTimeOffset.UtcNow,
-			null, TurnStart, null, null, 0));
+		return new(GamePhase.Playing, seats, Random.Shared.Next(seats.Length), DateTimeOffset.UtcNow,
+			null, TurnStart, null, null, 0);
 	}
 
 	internal static PankovGameState View(PankovGameState state, string id) => state with
@@ -28,7 +28,7 @@ internal static class PankovGame
 		if (action == "continue" && state.GamePhase == Result && state.RevealResult is RevealResult reveal)
 		{
 			int loser = reveal.LoserIndex;
-			return Bots(NextRound(state, state.Players[loser].Lives > 0 ? loser : Next(state, loser)));
+			return NextRound(state, state.Players[loser].Lives > 0 ? loser : Next(state, loser));
 		}
 		if (state.Players[state.CurrentPlayerIndex].Id != id) return state;
 		if (state.GamePhase == TurnStart)
@@ -39,7 +39,7 @@ internal static class PankovGame
 		if (action == "declare" && state.GamePhase == Rolled && data.ValueKind == JsonValueKind.Object
 			&& data.TryGetProperty("declaration", out JsonElement value) && value.ValueKind == JsonValueKind.Number
 			&& value.TryGetInt32(out int roll) && GetValidDeclarations(state.PreviousTurn?.Declaration).Contains((RollValue)roll))
-			return Bots(Declare(state, (RollValue)roll));
+			return Declare(state, (RollValue)roll);
 		return state;
 	}
 
@@ -96,24 +96,11 @@ internal static class PankovGame
 			state = state with { CurrentPlayerIndex = Next(state, state.CurrentPlayerIndex) };
 		if (players.Count(p => p.Lives > 0) <= 1 || state.PreviousTurn?.PlayerIndex == index
 			|| state.RevealResult?.LoserIndex == index || current && state.GamePhase == Rolled)
-			return Bots(NextRound(state, state.CurrentPlayerIndex));
-		return Bots(state with
+			return NextRound(state, state.CurrentPlayerIndex);
+		return state with
 		{
 			PreviousTurn = state.PreviousTurn is PankovTurn turn ? turn with { PlayerIndex = Adjust(turn.PlayerIndex) } : null,
 			RevealResult = state.RevealResult is RevealResult result ? result with { LoserIndex = Adjust(result.LoserIndex) } : null
-		});
-	}
-
-	private static PankovGameState Bots(PankovGameState state)
-	{
-		while (state.GamePhase == TurnStart && state.Players[state.CurrentPlayerIndex] is { Type: PlayerType.Bot } bot)
-		{
-			PankovBot strategy = new(bot.Id);
-			if (state.PreviousTurn != null && strategy.Challenge(state.PreviousTurn)) return Challenge(state);
-			RollValue roll = RollPankovDices();
-			RollValue declaration = strategy.Declare(roll, GetValidDeclarations(state.PreviousTurn?.Declaration));
-			state = Declare(state with { CurrentRoll = roll }, declaration);
-		}
-		return state;
+		};
 	}
 }

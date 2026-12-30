@@ -68,13 +68,6 @@ public sealed partial class RoomController(ControllerServices services, RoomServ
 		return rooms.KickAsync(Player, roomId, playerId, ct);
 	}
 
-	[GandoFunc(nameof(Endpoints.RoomsAddBot))]
-	[AuthRequired]
-	public partial Task<Empty> AddBot(HttpRequestData request, string roomId, CancellationToken ct)
-	{
-		return rooms.AddBotAsync(Player, roomId, ct);
-	}
-
 	[GandoFunc(nameof(Endpoints.RoomsDelete))]
 	[AuthRequired]
 	public partial Task<Empty> Delete(HttpRequestData request, string roomId, CancellationToken ct)

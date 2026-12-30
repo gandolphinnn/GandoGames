@@ -5,7 +5,6 @@ namespace Api.Common;
 public enum ErrorCode
 {
 	// 400 - Bad Request
-	BotsNotSupported,
 	CannotKickSelf,
 	InvalidData,
 	InvalidEmail,

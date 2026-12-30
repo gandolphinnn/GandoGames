@@ -95,9 +95,6 @@ public static class Endpoints
 	public static readonly Endpoint<Empty, RoomData> RoomsKick =
 		new("rooms.kick", "room_kick", "DELETE", "rooms/{roomId}/players/{playerId}");
 
-	public static readonly Endpoint<Empty, Empty> RoomsAddBot =
-		new("rooms.addBot", "room_add_bot", "POST", "rooms/{roomId}/add_bot");
-
 	public static readonly Endpoint<Empty, Empty> RoomsDelete =
 		new("rooms.delete", "room_delete", "DELETE", "rooms/{roomId}");
 

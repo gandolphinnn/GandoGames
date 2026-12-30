@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using PlayFab;
 using PlayFab.ServerModels;
 
@@ -39,9 +40,27 @@ public sealed partial class PlayFabDbContext
 		return ErrorCatcher(result);
 	}
 
+	// Old Pankov saves can contain seats with an icon no longer in the contract.
+	private static JsonNode? LegacyRoom(string value)
+	{
+		if (!value.Contains("\"bot\"", StringComparison.Ordinal)) return null;
+		JsonNode? record = JsonNode.Parse(value);
+		if (record?["players"] is not JsonArray players) return null;
+		int count = players.Count;
+		for (int i = count - 1; i >= 0; i--)
+		{
+			if ((string?)players[i]?["type"] == "bot" || (string?)players[i]?["icon"] == "bot")
+				players.RemoveAt(i);
+		}
+		if (players.Count == count) return null;
+		record["phase"] = "waiting";
+		return record;
+	}
+
 	private static RoomData ParseRoom(string value)
 	{
-		RoomData room = JsonSerializer.Deserialize<RoomData>(value, Json) ?? throw new ApiException(ErrorCode.RoomNotFound);
+		RoomData room = LegacyRoom(value)?.Deserialize<RoomData>(Json)
+			?? JsonSerializer.Deserialize<RoomData>(value, Json) ?? throw new ApiException(ErrorCode.RoomNotFound);
 		return room with { Chat = room.Chat ?? [], KickedPlayers = room.KickedPlayers ?? [] };
 	}
 
@@ -75,7 +94,7 @@ public sealed partial class PlayFabDbContext
 	internal async Task<IGameState?> GameAsync(RoomData room, CancellationToken ct)
 	{
 		string? value = (await ReadAsync(GamesIndex(room.GameId), room.Id, ct)).GetValueOrDefault(room.Id)?.Value;
-		if (value == null) return null;
+		if (value == null || LegacyRoom(value) != null) return null;
 		return room.GameId switch
 		{
 			GameId.Poker => JsonSerializer.Deserialize<PokerGameState>(value, Json),
@@ -100,6 +119,7 @@ public sealed partial class PlayFabDbContext
 		List<ModeratorGameState> result = [];
 		foreach ((string id, SharedGroupDataRecord entry) in entries)
 		{
+			if (LegacyRoom(entry.Value) != null) continue;
 			GameState<GamePlayer>? state = JsonSerializer.Deserialize<GameState<GamePlayer>>(entry.Value, Json);
 			if (state != null) result.Add(new(state.Phase, state.Players, state.CurrentPlayerIndex, state.StartedAt,
 				state.WinnerName, id, game));

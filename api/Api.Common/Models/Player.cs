@@ -3,9 +3,8 @@ using System.Text.Json.Serialization;
 namespace Api.Common;
 
 public enum Theme { Dark, Light }
-public enum IconType { Profile, Luck, Cookie, Paw, Pizza, Bot }
+public enum IconType { Profile, Luck, Cookie, Paw, Pizza }
 public enum LangCode { En, It }
-public enum PlayerType { User, Bot }
 public enum PlayerRole { None, Moderator, Admin }
 public enum ProviderId { Google }
 
@@ -25,7 +24,6 @@ public class GamePlayer : PlayerData
 	public required string Id { get; init; }
 	/// <summary>Title player account ID.</summary>
 	public required string EntityId { get; init; }
-	public required PlayerType Type { get; init; }
 }
 
 /// <summary>Private profile of the authenticated player.</summary>
@@ -46,7 +44,7 @@ public sealed record GoogleProvider(string IdToken) : ProviderAddRequest;
 public sealed record CredentialsProvider(string Username, string Email, string Password) : ProviderAddRequest;
 public sealed record ProviderAddResponse(string? Username, string? Email, ProviderId[]? Providers);
 
-public sealed record PlayerIcon(IconType Id, string Label, string Class, bool? Reserved = null);
+public sealed record PlayerIcon(IconType Id, string Label, string Class);
 public sealed record LangDefinition(LangCode Value, string Text, string Locale);
 
 public static class PlayerOptions
@@ -61,7 +59,6 @@ public static class PlayerOptions
 		new(IconType.Luck, "Clover", "fas fa-clover"),
 		new(IconType.Cookie, "Cookie", "fas fa-cookie-bite"),
 		new(IconType.Paw, "Paw", "fas fa-paw"),
-		new(IconType.Pizza, "Pizza", "fas fa-pizza-slice"),
-		new(IconType.Bot, "Bot", "fas fa-robot", Reserved: true)
+		new(IconType.Pizza, "Pizza", "fas fa-pizza-slice")
 	]);
 }

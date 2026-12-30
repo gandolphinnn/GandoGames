@@ -45,7 +45,7 @@ public sealed record NegotiateResponse(string Url, string AccessToken);
 public sealed record NegotiateQuery(string UserId);
 
 public enum GameCategory { Single, Room }
-public sealed record GameConfig(int MinPlayers, int MaxPlayers, bool SupportsBots, GameCategory Category);
+public sealed record GameConfig(int MinPlayers, int MaxPlayers, GameCategory Category);
 
 public static class GameOptions
 {
@@ -54,8 +54,8 @@ public static class GameOptions
 	public static readonly IReadOnlyDictionary<GameId, GameConfig> GAMES_CONFIG =
 		new Dictionary<GameId, GameConfig>
 		{
-			[GameId.Pankov] = new(2, 6, true, GameCategory.Room),
-			[GameId.Poker] = new(2, 8, false, GameCategory.Room),
-			[GameId.Mastermind] = new(1, 1, false, GameCategory.Single)
+			[GameId.Pankov] = new(2, 6, GameCategory.Room),
+			[GameId.Poker] = new(2, 8, GameCategory.Room),
+			[GameId.Mastermind] = new(1, 1, GameCategory.Single)
 		}.AsReadOnly();
 }

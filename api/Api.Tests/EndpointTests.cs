@@ -186,7 +186,6 @@ public sealed class EndpointTests : IGameEvents
 		Assert.IsFalse(groups["ROOMS_INDEX"][id].Contains("private@example.org"));
 		await Expect(ErrorCode.NotEnoughPlayers, () => rooms.StartAsync(host, id, default));
 		await Expect(ErrorCode.NotRoomHost, () => rooms.DeleteAsync(guest, id, default));
-		await Expect(ErrorCode.BotsNotSupported, () => rooms.AddBotAsync(host, id, default));
 		await Expect(ErrorCode.NotInRoom, () => rooms.SendAsync(guest, id, new("hello"), default));
 		await rooms.JoinAsync(guest, id, default);
 		await Expect(ErrorCode.MessageEmpty, () => rooms.SendAsync(guest, id, new(" "), default));
@@ -212,7 +211,28 @@ public sealed class EndpointTests : IGameEvents
 	}
 
 	[TestMethod]
-	public async Task RoomVisibilityKicksInvitationsBotsAndModeration()
+	public async Task LegacyPankovRoomReturnsToLobbyWithOnlyRealPlayers()
+	{
+		string id = (await rooms.CreateAsync(host, new(GameId.Pankov), default)).Id;
+		await rooms.JoinAsync(guest, id, default);
+		await rooms.StartAsync(host, id, default);
+		foreach (string index in new[] { "ROOMS_INDEX", "PANKOV_GAMES_INDEX" })
+		{
+			groups[index][id] = groups[index][id].Replace("\"players\":[",
+				"\"players\":[{\"id\":\"old\",\"type\":\"bot\",\"icon\":\"bot\"},");
+		}
+
+		RoomData room = await rooms.GetAsync(host, id, default);
+		Assert.AreEqual(GamePhase.Waiting, room.Phase);
+		CollectionAssert.AreEqual(new[] { host.Id, guest.Id }, room.Players.Select(p => p.Id).ToArray());
+		Assert.IsNull(await games.StateAsync(host, new(GameId.Pankov, id), default));
+		Assert.AreEqual(0, (await rooms.ListRoomsAsync(default)).Games.Length);
+		await rooms.StartAsync(host, id, default);
+		Assert.AreEqual(2, (await games.StateAsync(host, new(GameId.Pankov, id), default))!.Players.Length);
+	}
+
+	[TestMethod]
+	public async Task RoomVisibilityKicksInvitationsAndModeration()
 	{
 		string id = (await rooms.CreateAsync(host, new(GameId.Pankov), default)).Id;
 		await rooms.SetAccessAsync(host, id, new(RoomAccessPolicy.Closed), default);
@@ -224,10 +244,9 @@ public sealed class EndpointTests : IGameEvents
 		await Expect(ErrorCode.RoomClosed, () => rooms.JoinAsync(guest, id, default));
 		await rooms.InviteAsync(host, id, new(guest.Id), default);
 		await rooms.JoinAsync(guest, id, default);
-		await rooms.AddBotAsync(host, id, default);
 		await rooms.StartAsync(host, id, default);
 		ModeratorRoomsListResponse list = await rooms.ListRoomsAsync(default);
-		Assert.AreEqual(3, list.Rooms.Single().Players.Length);
+		Assert.AreEqual(2, list.Rooms.Single().Players.Length);
 		Assert.AreEqual(id, list.Games.Single().RoomId);
 		Assert.AreEqual(0, (await rooms.DeleteGameAsync(id, new(GameId.Pankov), default)).Games.Length);
 		Assert.AreEqual(0, (await rooms.DeleteRoomAsync(id, default)).Rooms.Length);
@@ -268,7 +287,7 @@ public sealed class EndpointTests : IGameEvents
 	public async Task ProfileValidatesBeforeWriteAndLinksUsingAuthenticatedTicket()
 	{
 		ProfileService profile = new(db);
-		await Expect(ErrorCode.InvalidIcon, () => profile.UpdateAsync(host, new(null, null, IconType.Bot, null), default));
+		await Expect(ErrorCode.InvalidIcon, () => profile.UpdateAsync(host, new(null, null, (IconType)999, null), default));
 		await Expect(ErrorCode.InvalidName, () => profile.UpdateAsync(host, new("  a ", null, null, null), default));
 		Assert.AreEqual(0, transport.Requests.Count);
 		PlayerData updated = await profile.UpdateAsync(host, new("  Alice ", Theme.Light, IconType.Paw, LangCode.It), default);

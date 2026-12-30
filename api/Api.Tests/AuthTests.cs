@@ -53,7 +53,7 @@ public sealed class AuthTests
 		AuthResponse login = await Service().LoginAsync(new("test", "password"), default);
 		Assert.IsTrue(transport.Requests.Single() is LoginWithPlayFabRequest { Username: "test" }, "Username login");
 		Assert.IsTrue(login.SessionTicket == "ticket" && login.Player is
-			{ Name: "Test", Type: PlayerType.User, Role: PlayerRole.Admin, Theme: Theme.Light }, "Profile or role");
+			{ Name: "Test", Role: PlayerRole.Admin, Theme: Theme.Light }, "Profile or role");
 	}
 
 	[TestMethod]
@@ -144,7 +144,7 @@ public sealed class AuthTests
 			? """{"UserInfo":{"PlayFabId":"ABC","OpenIdInfo":[{"ConnectionId":"google"}],"TitleInfo":{"TitlePlayerAccount":{"Id":"entity"}}}}"""
 			: "{}";
 		Player? player = await Service().AuthenticateAsync("ticket", default);
-		Assert.IsTrue(player is { Type: PlayerType.User, Providers: [ProviderId.Google] });
+		Assert.IsTrue(player is { Providers: [ProviderId.Google] });
 	}
 
 	[TestMethod]
@@ -152,7 +152,7 @@ public sealed class AuthTests
 	{
 		transport.Profile = """{"AccountInfo":{"OpenIdInfo":[{"ConnectionId":"google"}]}}""";
 		AuthResponse google = await Service().ProviderLoginAsync(new("token", ProviderId.Google, false), default);
-		Assert.IsTrue(google.Player is { Type: PlayerType.User, Providers: [ProviderId.Google] }
+		Assert.IsTrue(google.Player is { Providers: [ProviderId.Google] }
 			&& transport.Requests.Last() is LoginWithOpenIdConnectRequest { CreateAccount: false, ConnectionId: "google" }, "Google login");
 	}
 

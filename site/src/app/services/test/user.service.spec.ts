@@ -5,9 +5,9 @@ import { BackendService } from '../backend.service';
 import { StorageService } from '../storage.service';
 import { ToastService } from '../toast.service';
 import { API } from '@gandogames/shared/dto';
-import type { AuthResponse, Player, PlayerType } from '@gandogames/shared/dto';
+import type { AuthResponse, Player } from '@gandogames/shared/dto';
 
-function makePlayer(id: string, name: string, type: PlayerType): Player {
+function makePlayer(id: string, name: string): Player {
 	return {
 		id,
 		name,
@@ -15,12 +15,11 @@ function makePlayer(id: string, name: string, type: PlayerType): Player {
 		icon: 'profile',
 		theme: 'dark',
 		language: 'en',
-		type,
 		role: '',
 	};
 }
 
-const MOCK_PLAYER: Player = makePlayer('player-1', 'Alice', 'user');
+const MOCK_PLAYER: Player = makePlayer('player-1', 'Alice');
 
 const MOCK_RESPONSE: AuthResponse = {
 	sessionTicket: 'ticket-123',
@@ -75,7 +74,7 @@ describe('UserService', () => {
 			await service.login('alice@example.com', 'pw');
 			expect(backendSpy.call).toHaveBeenCalledWith(API.auth.login, { body: { term: 'alice@example.com', password: 'pw' } });
 			expect(localStorage.getItem('gg_session_ticket')).toBe('ticket-123');
-			expect(service.player()?.type).toBe('user');
+			expect(service.player()).toEqual(MOCK_PLAYER);
 			expect(service.isLoggedIn()).toBeTrue();
 		});
 
@@ -90,7 +89,7 @@ describe('UserService', () => {
 			backendSpy.call.and.returnValue(Promise.resolve(MOCK_RESPONSE));
 			await service.register('alice', 'alice@example.com', 'pw');
 			expect(backendSpy.call).toHaveBeenCalledWith(API.auth.register, { body: { username: 'alice', email: 'alice@example.com', password: 'pw' } });
-			expect(service.player()?.type).toBe('user');
+			expect(service.player()).toEqual(MOCK_PLAYER);
 		});
 
 		it('logout() clears user signal and removes session ticket', async () => {

@@ -3,7 +3,7 @@ import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '../lib/generated';
 
 const MOCK_AUTH = {
 	sessionTicket: 'e2e-session-ticket',
-	player: { id: 'e2e-player', name: 'Alice', type: 'user', icon: 'profile', theme: 'dark', language: 'en' },
+	player: { id: 'e2e-player', name: 'Alice', icon: 'profile', theme: 'dark', language: 'en' },
 };
 
 async function mockApiDefaults(page: Page): Promise<void> {

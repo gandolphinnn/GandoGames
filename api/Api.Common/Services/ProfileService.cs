@@ -7,7 +7,7 @@ public sealed class ProfileService(PlayFabDbContext db)
 {
 	public async Task<PlayerData> UpdateAsync(Player player, ProfileUpdateRequest body, CancellationToken ct)
 	{
-		if (body.Icon is IconType icon && !PlayerOptions.PLAYER_ICONS.Any(i => i.Id == icon && i.Reserved != true))
+		if (body.Icon is IconType icon && !PlayerOptions.PLAYER_ICONS.Any(i => i.Id == icon))
 			throw new ApiException(ErrorCode.InvalidIcon);
 		if (body.Language is LangCode language && !PlayerOptions.LANGUAGES.Any(l => l.Value == language))
 			throw new ApiException(ErrorCode.InvalidLanguage);

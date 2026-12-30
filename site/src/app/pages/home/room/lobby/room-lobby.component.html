@@ -83,7 +83,6 @@
 		@if (showInviteModal() && room()) {
 			<gg-invite-modal
 				[room]="room()"
-				[gameId]="room()!.gameId"
 				[isHost]="isHost()"
 				[playerCount]="room()!.players.length"
 				[maxPlayers]="gameInfo()?.maxPlayers ?? 0"

@@ -7,7 +7,7 @@ import { ProfileComponent } from './profile.component';
 const account: AuthResponse = {
 	sessionTicket: 'test-ticket',
 	player: {
-		id: 'alice', entityId: 'player-entity', name: 'Alice', type: 'user', role: '',
+		id: 'alice', entityId: 'player-entity', name: 'Alice', role: '',
 		icon: 'profile', theme: 'dark', language: 'en',
 	},
 };
